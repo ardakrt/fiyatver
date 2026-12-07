@@ -148,6 +148,10 @@ export default function Footer() {
           <div className="gf__meta">
             <span className="gf__copy">&copy; {new Date().getFullYear()} FiyatVer</span>
             <span className="gf__sep" aria-hidden="true">·</span>
+            <Link href="/gizlilik" className="gf__link">Gizlilik</Link>
+            <span className="gf__sep" aria-hidden="true">·</span>
+            <Link href="/kullanim-kosullari" className="gf__link">Kullanım Koşulları</Link>
+            <span className="gf__sep" aria-hidden="true">·</span>
             <p className="gf__disclaimer">
               Veriler resmi distribütörlerin kamuya açık tavsiye edilen fiyat listelerinden derlenir; bilgi amaçlıdır.
             </p>

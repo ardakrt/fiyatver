@@ -7,6 +7,9 @@ export const AUTH_ERROR_MESSAGES: Record<string, string> = {
   auth_callback_failed: 'Kimlik doğrulama tamamlanamadı. Lütfen tekrar deneyin.',
   google_auth_disabled: 'Google ile giriş bu sunucuda aktif değil. Lütfen e-posta ve şifre ile devam edin.',
   google_auth_failed: 'Google ile giriş başlatılamadı.',
+  google_auth_cancelled: 'Google ile giriş iptal edildi.',
+  google_email_unverified: 'Google hesabınızın e-posta adresi doğrulanmamış. Lütfen doğrulanmış bir hesapla deneyin.',
+  too_many_attempts: 'Çok fazla deneme yapıldı. Lütfen birkaç dakika bekleyip tekrar deneyin.',
   session_expired: 'Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.',
   unauthorized: 'Bu sayfaya erişmek için giriş yapmalısınız.',
 };

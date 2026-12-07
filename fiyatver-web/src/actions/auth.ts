@@ -125,8 +125,9 @@ export async function logout() {
   redirect('/login?message=logged_out');
 }
 
-export async function signInWithGoogle() {
-  redirect('/login?error=google_auth_disabled');
+export async function signInWithGoogle(formData?: FormData) {
+  const next = sanitizeNextPath(formData?.get('next'));
+  redirect(`/api/auth/google/start?next=${encodeURIComponent(next)}`);
 }
 
 export async function forgotPassword(_prevState: unknown, formData: FormData): Promise<AuthActionResult> {
