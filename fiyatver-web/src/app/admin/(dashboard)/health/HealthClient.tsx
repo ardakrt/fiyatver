@@ -1,411 +1,412 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import Link from 'next/link';
 import useSWR from 'swr';
 import {
-  HeartPulse,
-  CheckCircle2,
   AlertTriangle,
-  XCircle,
-  Play,
-  Loader2,
-  RefreshCw,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Car,
-  Package,
-  Building2,
-  Cpu,
-  MemoryStick,
-  Clock,
+  Edit3,
+  ImageOff,
+  RefreshCw,
+  Search,
   Server,
-  Activity,
-  Zap,
+  X,
+  XCircle,
 } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 
-interface BrandHealth {
+export interface BrandAuditItem {
+  id: string;
   name: string;
   slug: string;
   modelCount: number;
   trimCount: number;
+  optionCount: number;
+  campaignCount: number;
   latestPriceDate: string | null;
+  daysSinceSync: number | null;
   status: 'ok' | 'warning' | 'error';
-  warnings: string[];
+  issues: string[];
+  missingPhotoModels: Array<{ id: string; name: string }>;
+  unpricedModels: Array<{ id: string; name: string }>;
 }
 
-interface HealthData {
+export interface CatalogAuditData {
   totalBrands: number;
   totalModels: number;
   totalTrims: number;
   okCount: number;
   warnCount: number;
   errCount: number;
-  brands: BrandHealth[];
+  totalMissingImages: number;
+  staleBrands: number;
+  brands: BrandAuditItem[];
 }
 
 interface ServerMetrics {
   cpu: { pct: number; cores: number; model: string };
   memory: { totalMb: number; usedMb: number; freeMb: number; pct: number };
   uptime: { seconds: number };
-  platform: string;
-  nodeVersion: string;
-  loadAvg: number[];
 }
 
-function formatUptime(sec: number) {
+type AuditFilter = 'ALL' | 'issues' | 'missing-photo' | 'ok';
+
+function formatUptime(sec: number): string {
   const d = Math.floor(sec / 86400);
   const h = Math.floor((sec % 86400) / 3600);
   const m = Math.floor((sec % 3600) / 60);
-  if (d > 0) return `${d}g ${h}s`;
-  if (h > 0) return `${h}s ${m}dk`;
-  return `${m}dk`;
+  if (d > 0) return `${d} gün ${h} saat`;
+  if (h > 0) return `${h} saat ${m} dk`;
+  return `${m} dakika`;
 }
 
-function RadialGauge({
-  pct,
-  size = 72,
-  stroke = 7,
-  color,
-  label,
-  value,
-}: {
-  pct: number;
-  size?: number;
-  stroke?: number;
-  color: string;
-  label: string;
-  value: string;
-}) {
-  const r = (size - stroke * 2) / 2;
-  const circ = 2 * Math.PI * r;
-  const offset = circ * (1 - pct / 100);
-  return (
-    <div className="rg-wrap">
-      <svg width={size} height={size} className="rg-svg">
-        <circle cx={size / 2} cy={size / 2} r={r} className="rg-bg" strokeWidth={stroke} />
-        <circle
-          cx={size / 2} cy={size / 2} r={r}
-          className="rg-fg"
-          strokeWidth={stroke}
-          stroke={color}
-          strokeDasharray={circ}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-          style={{ transform: 'rotate(-90deg)', transformOrigin: '50% 50%', transition: 'stroke-dashoffset 0.8s cubic-bezier(.4,0,.2,1)' }}
-        />
-        <text x="50%" y="46%" dominantBaseline="middle" textAnchor="middle" className="rg-pct-text">
-          {pct}%
-        </text>
-        <text x="50%" y="68%" dominantBaseline="middle" textAnchor="middle" className="rg-lbl-text">
-          {label}
-        </text>
-      </svg>
-      <span className="rg-val">{value}</span>
-    </div>
-  );
-}
+export default function HealthClient({ data }: { data: CatalogAuditData }) {
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<AuditFilter>('ALL');
+  const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
 
-export default function HealthClient({ data }: { data: HealthData }) {
-  const [expandedBrand, setExpandedBrand] = useState<string | null>(null);
-
-  const {
-    data: metrics,
-    error: metricsErr,
-    isLoading: metricsLoading,
-    mutate: refreshMetrics,
-  } = useSWR<ServerMetrics>(
+  const { data: metrics } = useSWR<ServerMetrics>(
     '/api/server-metrics',
     async (url: string) => {
       const res = await fetch(url);
-      if (!res.ok) throw new Error('Failed to load server metrics');
+      if (!res.ok) throw new Error('Failed');
       return res.json();
     },
-    { refreshInterval: 5000 }
+    { refreshInterval: 15000, revalidateOnFocus: false }
   );
-  const metricsError = Boolean(metricsErr);
 
-  const formatDate = (dateStr: string | null) => {
-    if (!dateStr) return '—';
-    return new Date(dateStr).toLocaleDateString('tr-TR', {
-      day: 'numeric', month: 'short', year: 'numeric',
+  const filteredBrands = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return data.brands.filter((b) => {
+      if (filter === 'issues' && b.status === 'ok') return false;
+      if (filter === 'missing-photo' && b.missingPhotoModels.length === 0) return false;
+      if (filter === 'ok' && b.status !== 'ok') return false;
+      if (q && !b.name.toLowerCase().includes(q)) return false;
+      return true;
     });
+  }, [data.brands, search, filter]);
+
+  const completenessPct =
+    data.totalBrands > 0 ? Math.round((data.okCount / data.totalBrands) * 100) : 100;
+
+  const formatFreshness = (b: BrandAuditItem) => {
+    if (!b.latestPriceDate) return 'Fiyat kaydı yok';
+    const dateStr = new Date(b.latestPriceDate).toLocaleDateString('tr-TR', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+    if (b.daysSinceSync === 0) return `Bugün (${dateStr})`;
+    if (b.daysSinceSync === 1) return `Dün (${dateStr})`;
+    return `${dateStr} (${b.daysSinceSync} gün önce)`;
   };
-
-  const StatusDot = ({ status }: { status: string }) => {
-    const cls = status === 'ok' ? 'hl-dot--ok' : status === 'warning' ? 'hl-dot--warn' : 'hl-dot--err';
-    return <span className={`hl-dot ${cls}`} />;
-  };
-
-  const healthPct = data.totalBrands > 0
-    ? Math.round((data.okCount / data.totalBrands) * 100)
-    : 0;
-
-  const cpuColor = metrics
-    ? metrics.cpu.pct >= 80 ? '#f87171' : metrics.cpu.pct >= 50 ? '#fbbf24' : '#4ade80'
-    : '#4ade80';
-  const memColor = metrics
-    ? metrics.memory.pct >= 85 ? '#f87171' : metrics.memory.pct >= 60 ? '#fbbf24' : '#60a5fa'
-    : '#60a5fa';
 
   return (
-    <div className="hl" style={{ animation: 'fadeUp .4s ease both' }}>
-
-      {/* ── Header ── */}
-      <div className="hl-header">
+    <div className="adm-page">
+      {/* Header */}
+      <header className="adm-page-head">
         <div>
-          <h1 className="page-title">Sistem Sağlığı</h1>
-          <p className="hl-sub">Scraper durumu, veri bütünlüğü ve marka bazlı sağlık kontrolü.</p>
+          <h1 className="adm-title">Katalog &amp; Veri Kalitesi Denetimi</h1>
+          <p className="adm-subtitle">
+            Her markanın model bütünlüğünü, eksik araç görsellerini, fiyatsız paketleri ve son resmi liste güncelliğini tek ekranda denetleyin.
+          </p>
         </div>
-        <Link href="/admin/scraper" className="hl-run-btn" style={{ textDecoration: 'none' }}>
-          <Play size={16} /> Scraper Yönetimine Git
-        </Link>
-      </div>
-
-      {/* ── Top Grid: Score | Stats | Server ── */}
-      <div className="hl-top-grid">
-
-        {/* ── Col 1: Health Score ── */}
-        <div className="glass-panel hl-score-card">
-          <div className="hl-score-header">
-            <HeartPulse size={15} className="hl-ico--ok" />
-            <span>Veri Sağlığı</span>
-          </div>
-          <div className="hl-score-body">
-            <div className="hl-score-ring-wrap">
-              <svg viewBox="0 0 100 100" className="hl-ring-svg">
-                <circle cx="50" cy="50" r="42" className="hl-ring-bg" />
-                <circle cx="50" cy="50" r="42" className="hl-ring-fg"
-                  style={{
-                    strokeDasharray: `${2 * Math.PI * 42}`,
-                    strokeDashoffset: `${2 * Math.PI * 42 * (1 - healthPct / 100)}`,
-                  }}
-                />
-              </svg>
-              <div className="hl-ring-label">
-                <span className="hl-ring-pct">{healthPct}%</span>
-                <span className="hl-ring-txt">sağlıklı</span>
-              </div>
-            </div>
-            <div className="hl-score-legend">
-              <div className="hl-legend-row">
-                <span className="hl-dot hl-dot--ok" />
-                <span className="hl-legend-lbl">Sağlıklı</span>
-                <span className="hl-legend-val">{data.okCount}</span>
-              </div>
-              <div className="hl-legend-row">
-                <span className="hl-dot hl-dot--warn" />
-                <span className="hl-legend-lbl">Uyarı</span>
-                <span className="hl-legend-val">{data.warnCount}</span>
-              </div>
-              <div className="hl-legend-row">
-                <span className="hl-dot hl-dot--err" />
-                <span className="hl-legend-lbl">Hata</span>
-                <span className="hl-legend-val">{data.errCount}</span>
-              </div>
-            </div>
-          </div>
+        <div className="adm-head-actions">
+          {data.totalMissingImages > 0 && (
+            <Link href="/admin/models?filter=missing-image" className="adm-btn">
+              <ImageOff size={15} />
+              <span>Eksik Görseller ({data.totalMissingImages})</span>
+            </Link>
+          )}
+          <Link href="/admin/scraper" className="adm-btn adm-btn--primary">
+            <RefreshCw size={15} />
+            <span>Fiyat Güncellemeye Git</span>
+          </Link>
         </div>
+      </header>
 
-        {/* ── Col 2: Data Stats ── */}
-        <div className="hl-stats-col">
-          {[
-            { icon: <Building2 size={18} />, val: data.totalBrands, lbl: 'Toplam Marka', accent: '#a78bfa' },
-            { icon: <Car size={18} />, val: data.totalModels.toLocaleString('tr-TR'), lbl: 'Toplam Model', accent: '#60a5fa' },
-            { icon: <Package size={18} />, val: data.totalTrims.toLocaleString('tr-TR'), lbl: 'Toplam Paket', accent: '#34d399' },
-          ].map((s, i) => (
-            <div key={i} className="glass-panel hl-stat-card">
-              <div className="hl-stat-icon" style={{ '--accent': s.accent } as React.CSSProperties}>
-                {s.icon}
-              </div>
-              <div className="hl-stat-info">
-                <span className="hl-stat-val">{s.val}</span>
-                <span className="hl-stat-lbl">{s.lbl}</span>
-              </div>
-            </div>
-          ))}
+      {/* Summary Ledger */}
+      <section className="adm-ledger">
+        <div className="adm-ledger__cell">
+          <span className="adm-ledger__label">Eksiksiz Markalar</span>
+          <strong className="adm-ledger__value" style={{ color: 'var(--adm-accent)' }}>
+            {data.okCount} / {data.totalBrands} (%{completenessPct})
+          </strong>
+          <span className="adm-ledger__detail">
+            Görseli, modeli ve güncel fiyatı tam olan markalar
+          </span>
         </div>
+        <div className="adm-ledger__cell">
+          <span className="adm-ledger__label">İyileştirme Bekleyen Marka</span>
+          <strong className="adm-ledger__value">
+            {data.warnCount + data.errCount} Marka
+          </strong>
+          <span className="adm-ledger__detail">
+            {data.warnCount} kısmi eksik · {data.errCount} kritik veri eksiği
+          </span>
+        </div>
+        <div className="adm-ledger__cell">
+          <span className="adm-ledger__label">Eksik Araç Fotoğrafı</span>
+          <strong className="adm-ledger__value">{data.totalMissingImages} Model</strong>
+          <span className="adm-ledger__detail">
+            Stüdyo görseli tamamlanmayı bekleyen modeller
+          </span>
+        </div>
+        <div className="adm-ledger__cell">
+          <span className="adm-ledger__label">Liste Güncelliği</span>
+          <strong className="adm-ledger__value">
+            {data.staleBrands === 0 ? 'Güncel' : `${data.staleBrands} Marka Eski`}
+          </strong>
+          <span className="adm-ledger__detail">
+            {data.staleBrands === 0
+              ? 'Tüm markalar son 7 gün içinde kontrol edildi'
+              : '7 günden eski fiyat kaydı bulunan markalar'}
+          </span>
+        </div>
+      </section>
 
-        {/* ── Col 3: Server Metrics ── */}
-        <div className="glass-panel hl-server-card">
-          <div className="hl-server-header">
-            <Server size={15} />
-            <span>Sunucu Kaynakları</span>
-            <button
-              type="button"
-              className="hl-refresh-mini"
-              onClick={() => void refreshMetrics()}
-              title="Yenile"
-              aria-label="Sunucu metriklerini yenile"
-            >
-              <RefreshCw size={12} />
-            </button>
+      {/* Filter & Search Toolbar */}
+      <div className="adm-toolbar">
+        <div className="adm-toolbar__group" style={{ flex: 1 }}>
+          <div className="adm-search">
+            <Search size={15} />
+            <input
+              type="text"
+              placeholder="Denetlenecek markayı ara..."
+              aria-label="Marka ara"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="adm-search__input"
+            />
+            {search && (
+              <button
+                type="button"
+                className="adm-search__clear"
+                onClick={() => setSearch('')}
+                aria-label="Aramayı temizle"
+              >
+                <X size={14} />
+              </button>
+            )}
           </div>
 
-          {metricsLoading && (
-            <div className="hl-server-loading">
-              <Loader2 size={20} className="hl-spin" />
-              <span>Yükleniyor...</span>
-            </div>
-          )}
-
-          {metricsError && !metricsLoading && (
-            <div className="hl-server-err">
-              <XCircle size={15} className="hl-ico--err" />
-              <span>Metrikler alınamadı</span>
-            </div>
-          )}
-
-          {metrics && !metricsLoading && (
-            <div className="hl-server-body">
-              <div className="hl-gauges">
-                <RadialGauge
-                  pct={metrics.cpu.pct}
-                  color={cpuColor}
-                  label="CPU"
-                  value={`${metrics.cpu.cores} çekirdek`}
-                />
-                <RadialGauge
-                  pct={metrics.memory.pct}
-                  color={memColor}
-                  label="RAM"
-                  value={`${metrics.memory.usedMb.toLocaleString('tr-TR')} / ${metrics.memory.totalMb.toLocaleString('tr-TR')} MB`}
-                />
-              </div>
-
-              <div className="hl-bars">
-                <div className="hl-bar-row">
-                  <div className="hl-bar-label">
-                    <Cpu size={12} />
-                    <span>İşlemci</span>
-                    <span className="hl-bar-pct" style={{ color: cpuColor }}>{metrics.cpu.pct}%</span>
-                  </div>
-                  <div className="hl-bar-track">
-                    <div className="hl-bar-fill" style={{ width: `${metrics.cpu.pct}%`, background: cpuColor }} />
-                  </div>
-                </div>
-                <div className="hl-bar-row">
-                  <div className="hl-bar-label">
-                    <MemoryStick size={12} />
-                    <span>Bellek</span>
-                    <span className="hl-bar-pct" style={{ color: memColor }}>{metrics.memory.pct}%</span>
-                  </div>
-                  <div className="hl-bar-track">
-                    <div className="hl-bar-fill" style={{ width: `${metrics.memory.pct}%`, background: memColor }} />
-                  </div>
-                </div>
-              </div>
-
-              <div className="hl-chips">
-                <div className="hl-chip">
-                  <Clock size={11} />
-                  <span>{formatUptime(metrics.uptime.seconds)}</span>
-                  <span className="hl-chip-lbl">Çalışma</span>
-                </div>
-                <div className="hl-chip">
-                  <Activity size={11} />
-                  <span>{metrics.loadAvg[0]?.toFixed(2)}</span>
-                  <span className="hl-chip-lbl">Yük</span>
-                </div>
-                <div className="hl-chip">
-                  <Zap size={11} />
-                  <span>{metrics.nodeVersion}</span>
-                  <span className="hl-chip-lbl">Node</span>
-                </div>
-                <div className="hl-chip">
-                  <Server size={11} />
-                  <span>{metrics.platform}</span>
-                  <span className="hl-chip-lbl">Platform</span>
-                </div>
-              </div>
-            </div>
-          )}
+          <div className="adm-tabs" role="tablist" aria-label="Denetim filtresi">
+            {(
+              [
+                { key: 'ALL', label: `Tümü (${data.totalBrands})` },
+                { key: 'issues', label: `Eksik Olanlar (${data.warnCount + data.errCount})` },
+                { key: 'missing-photo', label: 'Fotoğrafı Eksikler' },
+                { key: 'ok', label: `Sorunsuzlar (${data.okCount})` },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                role="tab"
+                aria-selected={filter === t.key}
+                className={`adm-tab${filter === t.key ? ' adm-tab--active' : ''}`}
+                onClick={() => setFilter(t.key)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* ── Brand Table ── */}
-      <div className="glass-panel hl-table-panel">
-        <div className="hl-table-header">
-          <div className="hl-table-title">
-            <HeartPulse size={18} />
-            <h2>Marka Bazlı Durum</h2>
+      {/* Brand Completeness Table */}
+      <div className="adm-sheet adm-table-wrap">
+        {filteredBrands.length === 0 ? (
+          <div className="adm-empty">
+            <p className="adm-empty__title">Bu filtrede marka bulunmuyor</p>
           </div>
-          <span className="hl-badge">{data.brands.length} marka</span>
-        </div>
+        ) : (
+          <table className="adm-table">
+            <thead>
+              <tr>
+                <th>Marka</th>
+                <th>Model / Paket / Opsiyon</th>
+                <th>Son Resmi Fiyat Tarihi</th>
+                <th>Kalite Durumu</th>
+                <th style={{ textAlign: 'right' }}>İncele &amp; Onar</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredBrands.map((b) => {
+                const isOpen = expandedSlug === b.slug;
+                const hasDetails =
+                  b.missingPhotoModels.length > 0 ||
+                  b.unpricedModels.length > 0 ||
+                  b.issues.length > 0;
 
-        <div className="hl-col-head">
-          <span></span>
-          <span>Marka</span>
-          <span>Model</span>
-          <span>Paket</span>
-          <span>Son Fiyat</span>
-          <span></span>
-          <span></span>
-        </div>
-
-        <div className="hl-rows">
-          {data.brands.map(brand => {
-            const isExpanded = expandedBrand === brand.slug;
-
-            return (
-              <div key={brand.slug} className="hl-row-group">
-                <div
-                  className={`hl-row hl-row--${brand.status}`}
-                  onClick={() => setExpandedBrand(isExpanded ? null : brand.slug)}
-                >
-                  <StatusDot status={brand.status} />
-                  <span className="hl-row__name">{brand.name}</span>
-                  <span className="hl-row__num">{brand.modelCount}</span>
-                  <span className="hl-row__num">{brand.trimCount}</span>
-                  <span className="hl-row__date">{formatDate(brand.latestPriceDate)}</span>
-                  <span>
-                    <Link
-                      href="/admin/scraper"
-                      className="hl-scrape-btn"
-                      onClick={e => e.stopPropagation()}
-                      title={`${brand.name} verilerini güncelle`}
-                    >
-                      <RefreshCw size={13} />
-                    </Link>
-                  </span>
-                  <span className="hl-row__chevron">
-                    {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                  </span>
-                </div>
-
-                {isExpanded && (
-                  <div className="hl-detail">
-                    <div className="hl-detail-inner">
-                      {brand.warnings.length > 0 ? (
-                        <div className="hl-warns">
-                          {brand.warnings.map((w, i) => (
-                            <div key={i} className="hl-warn-item">
-                              <AlertTriangle size={12} className="hl-ico--warn" />
-                              <span>{w}</span>
-                            </div>
-                          ))}
+                return (
+                  <Fragment key={b.id}>
+                    <tr>
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                          <div style={{ width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <BrandLogo name={b.name} slug={b.slug} />
+                          </div>
+                          <div>
+                            <div style={{ fontWeight: 700 }}>{b.name}</div>
+                            {b.campaignCount > 0 && (
+                              <div style={{ fontSize: '0.72rem', color: 'var(--adm-accent)', fontWeight: 600 }}>
+                                {b.campaignCount} aktif kampanyalı paket
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      ) : (
-                        <div className="hl-ok-msg">
-                          <CheckCircle2 size={12} className="hl-ico--ok" />
-                          <span>Sorun bulunamadı</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                      </td>
 
-          {data.brands.length === 0 && (
-            <div className="hl-empty">
-              <HeartPulse size={36} strokeWidth={1} />
-              <p>Henüz marka eklenmemiş</p>
-            </div>
-          )}
-        </div>
+                      <td>
+                        <strong>{b.modelCount}</strong> model · <strong>{b.trimCount}</strong> paket
+                        {b.optionCount > 0 && (
+                          <span style={{ color: 'var(--adm-ink-3)', fontSize: '0.77rem' }}>
+                            {' '}
+                            · {b.optionCount} opsiyon
+                          </span>
+                        )}
+                      </td>
+
+                      <td style={{ fontSize: '0.8rem', color: 'var(--adm-ink-2)' }}>
+                        {formatFreshness(b)}
+                      </td>
+
+                      <td>
+                        {b.status === 'ok' ? (
+                          <span className="adm-pill adm-pill--emerald">
+                            <CheckCircle2 size={12} /> Eksiksiz &amp; Güncel
+                          </span>
+                        ) : b.status === 'warning' ? (
+                          <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                            {b.issues.map((issue, idx) => (
+                              <span key={idx} className="adm-pill adm-pill--amber">
+                                <AlertTriangle size={11} /> {issue}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                            {b.issues.map((issue, idx) => (
+                              <span key={idx} className="adm-pill adm-pill--danger">
+                                <XCircle size={11} /> {issue}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </td>
+
+                      <td>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.4rem' }}>
+                          <Link
+                            href={`/admin/models?brand=${encodeURIComponent(b.slug)}`}
+                            className="adm-btn adm-btn--sm"
+                          >
+                            Modeller
+                          </Link>
+                          {hasDetails && (
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn--sm"
+                              onClick={() => setExpandedSlug(isOpen ? null : b.slug)}
+                            >
+                              <span>Detay</span>
+                              {isOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+
+                    {isOpen && hasDetails && (
+                      <tr>
+                        <td
+                          colSpan={5}
+                          style={{
+                            background: 'var(--adm-surface-2)',
+                            padding: '0.9rem 1.25rem',
+                          }}
+                        >
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                            {b.missingPhotoModels.length > 0 && (
+                              <div>
+                                <div style={{ fontSize: '0.78rem', fontWeight: 700, marginBottom: '0.35rem' }}>
+                                  Stüdyo Görseli Eksik Modeller (Tıklayarak görsel ekleyin):
+                                </div>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                                  {b.missingPhotoModels.map((m) => (
+                                    <Link
+                                      key={m.id}
+                                      href={`/admin/models/${m.id}`}
+                                      className="adm-btn adm-btn--sm"
+                                    >
+                                      <Edit3 size={12} /> {b.name} {m.name}
+                                    </Link>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {b.unpricedModels.length > 0 && (
+                              <div>
+                                <div style={{ fontSize: '0.78rem', fontWeight: 700, marginBottom: '0.35rem' }}>
+                                  Fiyatı Girilmemiş Modeller:
+                                </div>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                                  {b.unpricedModels.map((m) => (
+                                    <Link
+                                      key={m.id}
+                                      href={`/admin/trims?q=${encodeURIComponent(`${b.name} ${m.name}`)}`}
+                                      className="adm-btn adm-btn--sm"
+                                    >
+                                      {b.name} {m.name} — Fiyatlara Git
+                                    </Link>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
       </div>
+
+      {/* Quiet Server Status Footer Strip */}
+      {metrics && (
+        <section
+          className="adm-sheet"
+          style={{
+            padding: '0.85rem 1.25rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '0.75rem',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.82rem' }}>
+            <Server size={15} style={{ color: 'var(--adm-accent)' }} />
+            <strong>Altyapı Durumu:</strong>
+            <span style={{ color: 'var(--adm-ink-2)' }}>Kesintisiz Çalışıyor</span>
+          </div>
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', fontSize: '0.78rem', color: 'var(--adm-ink-2)' }}>
+            <span>Çalışma süresi: <strong>{formatUptime(metrics.uptime.seconds)}</strong></span>
+            <span>·</span>
+            <span>İşlemci yükü: <strong>%{metrics.cpu.pct}</strong></span>
+            <span>·</span>
+            <span>Bellek kullanımı: <strong>%{metrics.memory.pct}</strong></span>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

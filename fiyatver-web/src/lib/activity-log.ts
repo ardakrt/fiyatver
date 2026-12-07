@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma';
 
 interface LogActivityParams {
   action: 'create' | 'update' | 'delete';
-  entity: 'brand' | 'model' | 'trim' | 'price' | 'user';
+  entity: 'brand' | 'model' | 'trim' | 'price' | 'user' | 'cache' | 'scraper';
   entityId?: string;
   entityName: string;
   details?: string;

@@ -172,8 +172,8 @@ async function main() {
       // Deduplicate trims within same model
       const seenTrimNames = new Set<string>();
       for (const r of recs) {
-        let tName = (r.trim || 'Standart').trim();
-        let key = tName.toLowerCase();
+        const tName = (r.trim || 'Standart').trim();
+        const key = tName.toLowerCase();
         if (seenTrimNames.has(key)) continue;
         seenTrimNames.add(key);
 

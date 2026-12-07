@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, Bike, Tag } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { prisma } from '@/lib/prisma';
 import { getMotorcycleBrandDetail } from '@/lib/motorcycles';
 import { MOTO_LICENSE_META } from '@/lib/vehicle-specs';
@@ -62,7 +63,6 @@ export default async function MotoBrandPage({
   const minPrice = Math.min(...data.models.map((m) => m.minPrice));
   const maxPrice = Math.max(...data.models.map((m) => m.maxPrice));
   const campCount = data.models.filter((m) => m.hasCampaign).length;
-  const baseUrl = getSiteUrl();
 
   const breadcrumbLd = buildBreadcrumbJsonLd([
     { name: 'Ana Sayfa', path: '/' },
@@ -86,12 +86,22 @@ export default async function MotoBrandPage({
         </nav>
 
         <header className="mb-head">
-          <div>
-            <span className="mb-kicker">RESMİ DİSTRİBÜTÖR LİSTESİ · 2026</span>
-            <h1 className="mb-title">{data.name} Motosiklet Fiyat Listesi</h1>
-            <p className="mb-lead">
-              {data.name} Türkiye güncel sıfır motosiklet ve scooter modelleri, ehliyet sınıfı uyumluluğu ve 2026 ÖTV dilimleri.
-            </p>
+          <div className="mb-head__row">
+            <div className="mb-head__id">
+              <div className="mb-head__logo">
+                <BrandLogo name={data.name} slug={data.slug} />
+              </div>
+              <div>
+                <h1 className="mb-title">{data.name} Motosiklet Fiyat Listesi</h1>
+                <p className="mb-lead">
+                  {data.name} Türkiye güncel sıfır motosiklet ve scooter modelleri, ehliyet sınıfı uyumluluğu ve 2026 ÖTV dilimleri.
+                </p>
+              </div>
+            </div>
+            <Link href={`/motosiklet?brand=${data.slug}`} className="mb-vitrin-btn">
+              <span>Model Vitrini</span>
+              <ArrowUpRight size={14} />
+            </Link>
           </div>
         </header>
 
@@ -239,7 +249,11 @@ export default async function MotoBrandPage({
         .mb-crumb a:hover { color: var(--fg-primary); }
         .mb-crumb strong { color: var(--fg-primary); }
         .mb-head { padding-bottom: 1.35rem; border-bottom: 1px solid var(--border-subtle); }
-        .mb-kicker { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.09em; color: var(--fg-muted); margin-bottom: 0.4rem; }
+        .mb-head__row { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; flex-wrap: wrap; }
+        .mb-head__id { display: flex; align-items: center; gap: 1rem; }
+        .mb-head__logo { padding: 0.55rem 0.85rem; border-radius: 14px; border: 1px solid var(--border-subtle); background: var(--bg-glass); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .mb-vitrin-btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.55rem 0.95rem; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-glass); color: var(--fg-primary); font-size: 0.82rem; font-weight: 700; text-decoration: none; transition: border-color 0.15s; }
+        .mb-vitrin-btn:hover { border-color: var(--border-highlight); }
         .mb-title { margin: 0; font-size: clamp(1.85rem, 3.2vw, 2.5rem); font-weight: 800; letter-spacing: -0.03em; color: var(--fg-primary); }
         .mb-lead { margin: 0.5rem 0 0; font-size: 0.93rem; color: var(--fg-secondary); max-width: 64ch; }
         .mb-ledger { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 2rem; border-bottom: 1px solid var(--border-subtle); }

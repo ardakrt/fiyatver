@@ -1,17 +1,13 @@
 import { prisma } from '@/lib/prisma';
-import UsersClient from './UsersClient';
+import UsersClient, { type AdminUserRow } from './UsersClient';
 import { requireAdminPage } from '@/lib/admin-guard';
 import { sanitizeAvatarUrl } from '@/lib/auth-shared';
 
 export const metadata = {
-  title: 'Kullanıcı Yönetimi - FiyatVer Admin',
+  title: 'Üyeler & Yetkiler — FiyatVer Yönetim',
 };
 
-function defaultAvatarUrl(label: string) {
-  return `https://ui-avatars.com/api/?name=${encodeURIComponent(label)}&background=random`;
-}
-
-async function getUsers() {
+async function getUsers(): Promise<AdminUserRow[]> {
   const users = await prisma.profile.findMany({
     orderBy: { createdAt: 'desc' },
     select: {
@@ -19,15 +15,34 @@ async function getUsers() {
       email: true,
       fullName: true,
       role: true,
+      googleId: true,
       createdAt: true,
       avatarUrl: true,
+      _count: {
+        select: {
+          favorites: true,
+          priceAlerts: { where: { isActive: true } },
+        },
+      },
+      sessions: {
+        orderBy: { createdAt: 'desc' },
+        take: 1,
+        select: { createdAt: true },
+      },
     },
   });
+
   return users.map((u) => ({
-    ...u,
-    avatarUrl:
-      sanitizeAvatarUrl(u.avatarUrl, u.id) ||
-      defaultAvatarUrl(u.fullName || u.email.split('@')[0] || 'U'),
+    id: u.id,
+    email: u.email,
+    fullName: u.fullName,
+    role: u.role,
+    hasGoogle: Boolean(u.googleId),
+    createdAtIso: u.createdAt.toISOString(),
+    lastSessionIso: u.sessions[0]?.createdAt ? u.sessions[0].createdAt.toISOString() : null,
+    avatarUrl: sanitizeAvatarUrl(u.avatarUrl, u.id) || null,
+    favoriteCount: u._count.favorites,
+    alertCount: u._count.priceAlerts,
   }));
 }
 

@@ -1,30 +1,59 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState, useEffect, Suspense, useMemo, useRef, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import useSWR from 'swr';
 import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpDown,
   ArrowUpRight,
   Bike,
-  Filter,
+  ChevronDown,
   Search,
-  SlidersHorizontal,
-  Sparkles,
+  ShieldCheck,
   Tag,
-  X,
+  Zap,
 } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import FavoriteButton from '@/components/FavoriteButton';
+import PriceChartButton from '@/components/PriceChartButton';
+import { SearchInput } from '@/components/SearchInput';
+import { useSearch } from '@/hooks/useSearch';
+import { getBrandTheme } from '@/lib/brand-colors';
+import { triggerRouteStart } from '@/lib/route-transition';
 import {
   MOTO_LICENSE_META,
   type MotoLicenseClass,
 } from '@/lib/vehicle-specs';
-import type { MotoCatalogSummary, MotoModelCard } from '@/lib/motorcycles';
+import type {
+  MotoBrandSummary,
+  MotoCatalogSummary,
+  MotoModelCard,
+} from '@/lib/motorcycles';
 
-const FMT = new Intl.NumberFormat('tr-TR', {
-  style: 'currency',
-  currency: 'TRY',
-  maximumFractionDigits: 0,
+const PriceHistoryChart = dynamic(() => import('@/components/PriceHistoryChart'), {
+  ssr: false,
+  loading: () => (
+    <div className="ph-chart ph-chart--loading">
+      <span>Grafik hazırlanıyor...</span>
+    </div>
+  ),
 });
+
+interface FavoriteMapResponse {
+  favorites: Record<string, boolean>;
+}
+
+type Step = 'brand' | 'model';
+type BrandSort = 'name' | 'models-desc' | 'models-asc' | 'price-asc';
+type ModelSort = 'name' | 'price-asc' | 'price-desc' | 'cc-desc' | 'discount';
+
+const BRAND_SEARCH_KEYS: (keyof MotoBrandSummary)[] = ['name'];
+const MODEL_SEARCH_KEYS: (keyof MotoModelCard)[] = ['name', 'brandName', 'bodyLabel'];
 
 const BODY_ORDER = [
   'Scooter',
@@ -37,1078 +66,1059 @@ const BODY_ORDER = [
   'Cross',
   'Moped',
   'ATV',
-];
+] as const;
 
-const BODY_SHORT: Record<string, string> = {
+const BODY_LABELS: Record<string, string> = {
   Scooter: 'Scooter',
   Naked: 'Naked',
   Supersport: 'Supersport',
-  Touring: 'Touring',
-  Enduro: 'Enduro',
-  Cruiser: 'Cruiser',
-  Commuter: 'Commuter',
-  Cross: 'Cross',
+  Touring: 'Touring / Adventure',
+  Enduro: 'Enduro / Dual-Sport',
+  Cruiser: 'Cruiser / Chopper',
+  Commuter: 'Commuter / Klasik',
+  Cross: 'Cross / Motokros',
   Moped: 'Moped / Cub',
   ATV: 'ATV / UTV',
 };
 
-type SortMode = 'price_asc' | 'price_desc' | 'cc_desc' | 'discount' | 'alpha';
-type OtvFilter = 'ALL' | '8' | '37' | 'EV';
+const PRICE_FORMATTER = new Intl.NumberFormat('tr-TR', {
+  style: 'currency',
+  currency: 'TRY',
+  maximumFractionDigits: 0,
+});
 
-export default function MotoHubClient({ catalog }: { catalog: MotoCatalogSummary }) {
-  const [query, setQuery] = useState('');
-  const [selectedBrand, setSelectedBrand] = useState<string>('ALL');
-  const [licenseFilter, setLicenseFilter] = useState<'ALL' | MotoLicenseClass>('ALL');
+function HighlightedText({ text, query }: { text: string; query: string }) {
+  if (!query.trim()) return <>{text}</>;
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const parts = text.split(new RegExp(`(${escaped})`, 'gi'));
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.toLowerCase() === query.toLowerCase() ? (
+          <mark
+            key={i}
+            style={{
+              background: 'rgba(16,185,129,0.28)',
+              color: 'inherit',
+              borderRadius: 2,
+              padding: '0 2px',
+            }}
+          >
+            {part}
+          </mark>
+        ) : (
+          part
+        )
+      )}
+    </>
+  );
+}
+
+function MotoHubContent({ catalog }: { catalog: MotoCatalogSummary }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlBrandSlug = searchParams.get('brand');
+  const urlLicenseParam = searchParams.get('license');
+
+  const [optimisticNav, setOptimisticNav] = useState<{
+    fromUrl: string | null;
+    targetSlug: string | null;
+  } | null>(null);
+
+  const activeBrandSlug =
+    optimisticNav && optimisticNav.fromUrl === urlBrandSlug
+      ? optimisticNav.targetSlug
+      : urlBrandSlug;
+
+  const selectedBrand = useMemo(
+    () =>
+      activeBrandSlug
+        ? catalog.brands.find((b) => b.slug === activeBrandSlug) ?? null
+        : null,
+    [activeBrandSlug, catalog.brands]
+  );
+  const step: Step = selectedBrand ? 'model' : 'brand';
+
+  const [licenseFilter, setLicenseFilter] = useState<'ALL' | MotoLicenseClass>(() =>
+    urlLicenseParam === 'B' ||
+    urlLicenseParam === 'A1' ||
+    urlLicenseParam === 'A2' ||
+    urlLicenseParam === 'A'
+      ? urlLicenseParam
+      : 'ALL'
+  );
   const [bodyFilter, setBodyFilter] = useState<string>('ALL');
-  const [otvFilter, setOtvFilter] = useState<OtvFilter>('ALL');
   const [onlyCampaign, setOnlyCampaign] = useState(false);
-  const [sortMode, setSortMode] = useState<SortMode>('price_asc');
-  const [visibleCount, setVisibleCount] = useState(36);
+  const [brandSort, setBrandSort] = useState<BrandSort>('name');
+  const [modelSort, setModelSort] = useState<ModelSort>('name');
+  const [sortOpen, setSortOpen] = useState(false);
+  const [expandedModelId, setExpandedModelId] = useState<string | null>(null);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+  const [searchFocused, setSearchFocused] = useState(false);
 
-  const licenseCounts = useMemo(() => {
-    const counts: Record<MotoLicenseClass, number> = { B: 0, A1: 0, A2: 0, A: 0 };
-    for (const m of catalog.models) {
-      counts[m.licenseClass]++;
+  const sortRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const searchWrapRef = useRef<HTMLDivElement>(null);
+
+  // Models for currently selected brand
+  const brandModels = useMemo(() => {
+    if (!selectedBrand) return [];
+    return catalog.models.filter((m) => m.brandSlug === selectedBrand.slug);
+  }, [catalog.models, selectedBrand]);
+
+  const brandSearch = useSearch<MotoBrandSummary>({
+    items: catalog.brands,
+    keys: BRAND_SEARCH_KEYS,
+    threshold: 0.6,
+    limit: 50,
+    debounceMs: 100,
+  });
+
+  const modelSearch = useSearch<MotoModelCard>({
+    items: brandModels,
+    keys: MODEL_SEARCH_KEYS,
+    threshold: 0.6,
+    limit: 120,
+    debounceMs: 100,
+  });
+
+  const appliedUrlQueryRef = useRef<string | null>(null);
+  useEffect(() => {
+    const q = searchParams.get('q')?.trim() ?? '';
+    if (q && appliedUrlQueryRef.current !== q) {
+      appliedUrlQueryRef.current = q;
+      brandSearch.setQuery(q);
     }
-    return counts;
-  }, [catalog.models]);
+  }, [searchParams, brandSearch]);
 
-  const bodyCounts = useMemo(() => {
+  // Fast client-side global motorcycle search when on Step 1 (Brand view)
+  const globalModelResults = useMemo(() => {
+    if (step !== 'brand') return [];
+    const q = brandSearch.debouncedQuery.trim().toLocaleLowerCase('tr-TR');
+    if (q.length < 2) return [];
+    return catalog.models
+      .filter((m) => {
+        if (licenseFilter !== 'ALL' && m.licenseClass !== licenseFilter) return false;
+        const hay = `${m.brandName} ${m.name} ${m.bodyLabel} ${m.engineCc ?? ''}cc`.toLocaleLowerCase('tr-TR');
+        return hay.includes(q);
+      })
+      .slice(0, 12);
+  }, [step, brandSearch.debouncedQuery, catalog.models, licenseFilter]);
+
+  // Per-brand model counts respecting active license filter
+  const brandCountsMap = useMemo(() => {
     const map = new Map<string, number>();
     for (const m of catalog.models) {
-      map.set(m.bodyType, (map.get(m.bodyType) ?? 0) + 1);
+      if (licenseFilter !== 'ALL' && m.licenseClass !== licenseFilter) continue;
+      map.set(m.brandSlug, (map.get(m.brandSlug) ?? 0) + 1);
     }
-    return BODY_ORDER.filter((b) => (map.get(b) ?? 0) > 0).map((b) => ({
-      key: b,
-      label: BODY_SHORT[b] ?? b,
-      count: map.get(b) ?? 0,
-    }));
-  }, [catalog.models]);
+    return map;
+  }, [catalog.models, licenseFilter]);
 
-  const activeBrandObj = useMemo(
-    () => (selectedBrand === 'ALL' ? null : catalog.brands.find((b) => b.slug === selectedBrand) ?? null),
-    [catalog.brands, selectedBrand]
+  const getBrandModelCount = useCallback(
+    (b: MotoBrandSummary) =>
+      licenseFilter === 'ALL' ? b.modelCount : (brandCountsMap.get(b.slug) ?? 0),
+    [licenseFilter, brandCountsMap]
   );
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLocaleLowerCase('tr-TR');
-    const list = catalog.models.filter((m) => {
-      if (selectedBrand !== 'ALL' && m.brandSlug !== selectedBrand) return false;
-      if (licenseFilter !== 'ALL' && m.licenseClass !== licenseFilter) return false;
-      if (bodyFilter !== 'ALL' && m.bodyType !== bodyFilter) return false;
-      if (onlyCampaign && !m.hasCampaign) return false;
-      if (otvFilter === '8' && m.otvPct !== 8) return false;
-      if (otvFilter === '37' && m.otvPct !== 37) return false;
-      if (otvFilter === 'EV' && m.fuel !== 'Elektrik') return false;
-      if (q) {
-        const hay = `${m.brandName} ${m.name} ${m.bodyLabel} ${m.engineCc ?? ''}cc ${m.licenseClass}`.toLocaleLowerCase('tr-TR');
-        if (!hay.includes(q)) return false;
+  const filteredBrands = useMemo(() => {
+    const list = brandSearch.results
+      .map((r) => r.item)
+      .filter((b) => (licenseFilter === 'ALL' ? true : getBrandModelCount(b) > 0));
+
+    if (brandSort === 'name') return list;
+    return [...list].sort((a, b) => {
+      if (brandSort === 'price-asc') {
+        return (a.minPrice ?? Infinity) - (b.minPrice ?? Infinity);
       }
-      return true;
+      const countA = getBrandModelCount(a);
+      const countB = getBrandModelCount(b);
+      return brandSort === 'models-desc' ? countB - countA : countA - countB;
     });
+  }, [brandSearch.results, brandSort, licenseFilter, getBrandModelCount]);
 
-    const sorted = [...list];
-    if (sortMode === 'price_asc') sorted.sort((a, b) => a.minPrice - b.minPrice);
-    else if (sortMode === 'price_desc') sorted.sort((a, b) => b.minPrice - a.minPrice);
-    else if (sortMode === 'cc_desc') sorted.sort((a, b) => (b.engineCc ?? 0) - (a.engineCc ?? 0) || a.minPrice - b.minPrice);
-    else if (sortMode === 'discount') sorted.sort((a, b) => b.discountPct - a.discountPct || a.minPrice - b.minPrice);
-    else sorted.sort((a, b) => `${a.brandName} ${a.name}`.localeCompare(`${b.brandName} ${b.name}`, 'tr'));
+  const availableBodies = useMemo(() => {
+    const set = new Set<string>();
+    for (const m of brandModels) {
+      if (licenseFilter !== 'ALL' && m.licenseClass !== licenseFilter) continue;
+      if (m.bodyType) set.add(m.bodyType);
+    }
+    return BODY_ORDER.filter((b) => set.has(b));
+  }, [brandModels, licenseFilter]);
 
-    return sorted;
-  }, [catalog.models, query, selectedBrand, licenseFilter, bodyFilter, onlyCampaign, otvFilter, sortMode]);
+  const brandCampaignCount = useMemo(
+    () => brandModels.filter((m) => m.hasCampaign).length,
+    [brandModels]
+  );
 
-  const hasActiveFilters =
-    query.trim().length > 0 ||
-    selectedBrand !== 'ALL' ||
-    licenseFilter !== 'ALL' ||
-    bodyFilter !== 'ALL' ||
-    otvFilter !== 'ALL' ||
-    onlyCampaign;
+  const filteredModels = useMemo(() => {
+    return modelSearch.results
+      .map((r) => r.item)
+      .filter((m) => {
+        if (licenseFilter !== 'ALL' && m.licenseClass !== licenseFilter) return false;
+        if (bodyFilter !== 'ALL' && m.bodyType !== bodyFilter) return false;
+        if (onlyCampaign && !m.hasCampaign) return false;
+        return true;
+      });
+  }, [modelSearch.results, licenseFilter, bodyFilter, onlyCampaign]);
 
-  const resetFilters = () => {
-    setQuery('');
-    setSelectedBrand('ALL');
-    setLicenseFilter('ALL');
+  const totalModels = useMemo(
+    () => filteredBrands.reduce((acc, b) => acc + getBrandModelCount(b), 0),
+    [filteredBrands, getBrandModelCount]
+  );
+
+  const sortModels = useCallback(
+    (list: MotoModelCard[]) => {
+      if (modelSort === 'name') {
+        return [...list].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+      }
+      return [...list].sort((a, b) => {
+        if (modelSort === 'price-asc') return a.minPrice - b.minPrice;
+        if (modelSort === 'price-desc') return b.minPrice - a.minPrice;
+        if (modelSort === 'cc-desc') return (b.engineCc ?? 0) - (a.engineCc ?? 0) || a.minPrice - b.minPrice;
+        return b.discountPct - a.discountPct || a.minPrice - b.minPrice;
+      });
+    },
+    [modelSort]
+  );
+
+  // Group brand's models cleanly by Motorcycle Body Type (Scooter, Naked, Touring, etc.)
+  const groupedModels = useMemo(() => {
+    const groups: Record<string, MotoModelCard[]> = {};
+    for (const m of filteredModels) {
+      const key = m.bodyType || 'Commuter';
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(m);
+    }
+    const orderedKeys = [
+      ...BODY_ORDER.filter((k) => groups[k]?.length),
+      ...Object.keys(groups).filter((k) => !(BODY_ORDER as readonly string[]).includes(k)),
+    ];
+    return orderedKeys.map((key) => ({
+      key,
+      label: BODY_LABELS[key] ?? key,
+      models: sortModels(groups[key]),
+    }));
+  }, [filteredModels, sortModels]);
+
+  // Hydrate FavoriteButton status for displayed brand models
+  const favoriteIdsQuery = useMemo(() => {
+    if (step !== 'model' || brandModels.length === 0) return null;
+    return brandModels.map((m) => m.id).join(',');
+  }, [step, brandModels]);
+
+  const { data: favoriteStatusData } = useSWR<FavoriteMapResponse>(
+    favoriteIdsQuery ? `/api/favorites/check?modelIds=${favoriteIdsQuery}` : null,
+    (url: string) => fetch(url).then((r) => r.json()),
+    { revalidateOnFocus: false, dedupingInterval: 30_000 }
+  );
+  const favoriteStatusMap = favoriteStatusData?.favorites ?? {};
+
+  const handleBrandSelect = useCallback(
+    (brand: MotoBrandSummary) => {
+      setBodyFilter('ALL');
+      setOnlyCampaign(false);
+      setExpandedModelId(null);
+      setOptimisticNav({ fromUrl: urlBrandSlug, targetSlug: brand.slug });
+      if (urlBrandSlug !== brand.slug) {
+        router.push(`/motosiklet?brand=${encodeURIComponent(brand.slug)}`, { scroll: false });
+      }
+    },
+    [router, urlBrandSlug]
+  );
+
+  const handleModelSelect = useCallback(
+    (brandSlug: string, modelSlug: string) => {
+      triggerRouteStart();
+      router.push(`/motosiklet/${brandSlug}/${modelSlug}`);
+    },
+    [router]
+  );
+
+  const handleBack = (e?: React.MouseEvent) => {
+    e?.preventDefault();
     setBodyFilter('ALL');
-    setOtvFilter('ALL');
     setOnlyCampaign(false);
-    setVisibleCount(36);
+    setExpandedModelId(null);
+    setOptimisticNav({ fromUrl: urlBrandSlug, targetSlug: null });
+    router.push('/motosiklet', { scroll: false });
+    brandSearch.setQuery('');
+    modelSearch.setQuery('');
   };
 
-  const shown = filtered.slice(0, visibleCount);
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
+      }
+      if (sortRef.current && !sortRef.current.contains(e.target as Node)) {
+        setSortOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const activeQuery =
+    step === 'brand' ? brandSearch.debouncedQuery : modelSearch.debouncedQuery;
+
+  const showSearchDropdown =
+    searchFocused &&
+    activeQuery.length >= 1 &&
+    (step === 'brand'
+      ? filteredBrands.length > 0 || globalModelResults.length > 0
+      : filteredModels.length > 0);
+
+  const handleSearchSubmit = useCallback(() => {
+    gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  const hasNoResults = useMemo(() => {
+    if (!activeQuery) return false;
+    return step === 'brand'
+      ? filteredBrands.length === 0 && globalModelResults.length === 0
+      : filteredModels.length === 0;
+  }, [step, activeQuery, filteredBrands.length, globalModelResults.length, filteredModels.length]);
 
   return (
-    <main className="mt-page">
-      <div className="mt-wrap">
-        {/* Editorial Masthead */}
-        <header className="mt-mast">
-          <div className="mt-mast__left">
-            <span className="mt-kicker">TÜRKİYE RESMİ MOTOSİKLET ENDEKSİ · 2026</span>
-            <h1 className="mt-title">Sıfır Motosiklet Fiyat Listeleri</h1>
-            <p className="mt-lead">
-              {catalog.brandCount} resmi distribütörün güncel anahtar teslim liste ve kampanya fiyatları.
-              Ehliyet sınıfı (B, A1, A2, A), motor hacmi (cc) ve 2026 ÖTV dilimine (%8 / %37) göre anında filtreleyin.
-            </p>
-          </div>
-          <div className="mt-mast__right">
-            <Link href="/markalar" className="mt-ghost-btn">
-              <span>Otomobil Listesine Geç</span>
-              <ArrowUpRight size={14} />
-            </Link>
-          </div>
-        </header>
-
-        {/* 4-Cell Precision Ledger */}
-        <dl className="mt-ledger" aria-label="Motosiklet piyasa özeti">
-          <div className="mt-ledger__cell">
-            <dt>Resmi Marka</dt>
-            <dd>{catalog.brandCount}</dd>
-            <span>Türkiye yetkili distribütörleri</span>
-          </div>
-          <div className="mt-ledger__cell">
-            <dt>Aktif Model</dt>
-            <dd>{catalog.modelCount}</dd>
-            <span>{catalog.trimCount} fiyatlı versiyon</span>
-          </div>
-          <div className="mt-ledger__cell">
-            <dt>Giriş Fiyatı</dt>
-            <dd>{catalog.minPrice > 0 ? FMT.format(catalog.minPrice) : '—'}</dd>
-            <span>Ortalama {catalog.avgPrice > 0 ? FMT.format(catalog.avgPrice) : '—'}</span>
-          </div>
-          <div className="mt-ledger__cell">
-            <dt>Kampanyalı Model</dt>
-            <dd className="mt-ledger__accent">{catalog.campaignCount}</dd>
-            <span>Nakit indirimli resmi liste</span>
-          </div>
-        </dl>
-
-        {/* Ehliyet Sınıfı Selector */}
-        <section className="mt-license-bar" aria-label="Ehliyet sınıfına göre filtrele">
-          <div className="mt-section-label">
-            <span>EHLİYET SINIFINA GÖRE SEÇ</span>
-            <small>2026 Karayolları mevzuatı</small>
-          </div>
-          <div className="mt-license-grid">
-            <button
-              type="button"
-              className={`mt-lic-btn${licenseFilter === 'ALL' ? ' mt-lic-btn--on' : ''}`}
-              onClick={() => {
-                setLicenseFilter('ALL');
-                setVisibleCount(36);
-              }}
-            >
-              <div className="mt-lic-btn__top">
-                <strong>Tüm Sınıflar</strong>
-                <span>{catalog.modelCount}</span>
-              </div>
-              <p>50cc’den 1800cc’ye tüm katalog</p>
-            </button>
-            {(['B', 'A1', 'A2', 'A'] as MotoLicenseClass[]).map((code) => {
-              const meta = MOTO_LICENSE_META[code];
-              return (
-                <button
-                  key={code}
-                  type="button"
-                  className={`mt-lic-btn${licenseFilter === code ? ' mt-lic-btn--on' : ''}`}
-                  onClick={() => {
-                    setLicenseFilter(licenseFilter === code ? 'ALL' : code);
-                    setVisibleCount(36);
-                  }}
-                >
-                  <div className="mt-lic-btn__top">
-                    <strong>{meta.label}</strong>
-                    <span>{licenseCounts[code]}</span>
-                  </div>
-                  <p>{meta.desc}</p>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Official Brand Rail */}
-        <section className="mt-brands" aria-label="Motosiklet markaları">
-          <div className="mt-section-label">
-            <span>MARKA FİLTRESİ ({catalog.brandCount})</span>
-            {activeBrandObj && (
-              <Link href={`/motosiklet/${activeBrandObj.slug}`} className="mt-brand-page-link">
-                {activeBrandObj.name} Tam Fiyat Listesi Sayfası <ArrowUpRight size={13} />
+    <div className="mk">
+      {/* Hero Header (Exact same rhythm & polish as /markalar) */}
+      <section className="mk-hero">
+        <div className="mk-hero__content">
+          {step === 'model' && selectedBrand && (
+            <div className="mk-moto-topbar">
+              <button type="button" onClick={handleBack} className="mk-back">
+                <ArrowLeft size={16} />
+                <span>Markalar</span>
+              </button>
+              <Link
+                href={`/motosiklet/${selectedBrand.slug}`}
+                className="mk-table-link"
+              >
+                <span>Tam Fiyat Tablosu</span>
+                <ArrowUpRight size={14} />
               </Link>
+            </div>
+          )}
+
+          {step === 'model' && selectedBrand && (
+            <div className="mk-moto-hero-logo">
+              <BrandLogo name={selectedBrand.name} slug={selectedBrand.slug} />
+            </div>
+          )}
+
+          <h1 className="mk-hero__title">
+            {step === 'brand' ? (
+              <>Motosiklet Markaları</>
+            ) : (
+              <>{selectedBrand?.name}</>
             )}
-          </div>
-          <div className="mt-brand-strip">
-            <button
-              type="button"
-              className={`mt-brand-pill${selectedBrand === 'ALL' ? ' mt-brand-pill--on' : ''}`}
-              onClick={() => {
-                setSelectedBrand('ALL');
-                setVisibleCount(36);
-              }}
-            >
-              <span>Tümü</span>
-              <em>{catalog.modelCount}</em>
-            </button>
-            {catalog.brands.map((b) => (
+          </h1>
+
+          <p className="mk-hero__sub">
+            {step === 'brand'
+              ? `${filteredBrands.length} marka · ${totalModels}+ sıfır motosiklet ve scooter modeli`
+              : `${filteredModels.length} model${
+                  selectedBrand?.minPrice
+                    ? ` · ${PRICE_FORMATTER.format(selectedBrand.minPrice)}'den başlayan fiyatlarla`
+                    : ''
+                }`}
+          </p>
+
+          {/* Ehliyet Sınıfı Segmented Switch (Mirrors Binek / Hafif Ticari switch on /markalar) */}
+          <div className="mk-cat-switch" role="tablist" aria-label="Ehliyet sınıfı">
+            {(
+              [
+                { key: 'ALL', label: 'Tüm Sınıflar' },
+                { key: 'B', label: 'B (50cc)' },
+                { key: 'A1', label: 'A1 (≤125cc)' },
+                { key: 'A2', label: 'A2' },
+                { key: 'A', label: 'A (Sınırsız)' },
+              ] as const
+            ).map((tab) => (
               <button
-                key={b.slug}
+                key={tab.key}
                 type="button"
-                className={`mt-brand-pill${selectedBrand === b.slug ? ' mt-brand-pill--on' : ''}`}
+                role="tab"
+                aria-selected={licenseFilter === tab.key}
+                title={
+                  tab.key === 'ALL'
+                    ? 'Tüm motosiklet sınıfları'
+                    : MOTO_LICENSE_META[tab.key].desc
+                }
+                className={`mk-cat-btn${licenseFilter === tab.key ? ' mk-cat-btn--on' : ''}`}
                 onClick={() => {
-                  setSelectedBrand(selectedBrand === b.slug ? 'ALL' : b.slug);
-                  setVisibleCount(36);
+                  setLicenseFilter(tab.key);
+                  setBodyFilter('ALL');
                 }}
               >
-                <span>{b.name}</span>
-                <em>{b.modelCount}</em>
+                {tab.key !== 'ALL' && <ShieldCheck size={13} />}
+                <span>{tab.label}</span>
               </button>
             ))}
           </div>
-        </section>
 
-        {/* Search, Body Type, ÖTV & Sort Toolbar */}
-        <section className="mt-toolbar" aria-label="Detaylı arama ve sıralama">
-          <div className="mt-search">
-            <Search size={15} />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setVisibleCount(36);
-              }}
-              placeholder="Model, marka veya cc ara... (PCX, NMAX, MT-07, Duke, Dominar)"
-              aria-label="Motosiklet ara"
-            />
-            {query && (
-              <button type="button" className="mt-clear-x" onClick={() => setQuery('')} aria-label="Aramayı temizle">
-                <X size={14} />
-              </button>
-            )}
-          </div>
-
-          <div className="mt-controls">
-            <div className="mt-select-wrap">
-              <Filter size={13} />
-              <select
-                value={bodyFilter}
-                onChange={(e) => {
-                  setBodyFilter(e.target.value);
-                  setVisibleCount(36);
-                }}
-                aria-label="Motosiklet tipi"
-              >
-                <option value="ALL">Tüm Tipler</option>
-                {bodyCounts.map((b) => (
-                  <option key={b.key} value={b.key}>
-                    {b.label} ({b.count})
-                  </option>
-                ))}
-              </select>
+          {/* Body Type Chips & Campaign Toggle when viewing a Brand's Models */}
+          {step === 'model' && (availableBodies.length > 1 || brandCampaignCount > 0) && (
+            <div className="mk-body-chips">
+              {availableBodies.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className={`mk-body-chip${bodyFilter === 'ALL' ? ' mk-body-chip--on' : ''}`}
+                    onClick={() => setBodyFilter('ALL')}
+                  >
+                    Tüm Tipler
+                  </button>
+                  {availableBodies.map((bt) => (
+                    <button
+                      key={bt}
+                      type="button"
+                      className={`mk-body-chip${bodyFilter === bt ? ' mk-body-chip--on' : ''}`}
+                      onClick={() => setBodyFilter(bt)}
+                    >
+                      {BODY_LABELS[bt] ?? bt}
+                    </button>
+                  ))}
+                </>
+              )}
+              {brandCampaignCount > 0 && (
+                <button
+                  type="button"
+                  className={`mk-body-chip mk-body-chip--camp${onlyCampaign ? ' mk-body-chip--camp-on' : ''}`}
+                  onClick={() => setOnlyCampaign((v) => !v)}
+                >
+                  <Tag size={12} /> Kampanyalı ({brandCampaignCount})
+                </button>
+              )}
             </div>
-
-            <div className="mt-select-wrap">
-              <Sparkles size={13} />
-              <select
-                value={otvFilter}
-                onChange={(e) => {
-                  setOtvFilter(e.target.value as OtvFilter);
-                  setVisibleCount(36);
-                }}
-                aria-label="ÖTV Dilimi"
-              >
-                <option value="ALL">Tüm ÖTV Dilimleri</option>
-                <option value="8">%8 ÖTV (≤250cc)</option>
-                <option value="37">%37 ÖTV (&gt;250cc)</option>
-                <option value="EV">Elektrikli (%3 ÖTV)</option>
-              </select>
-            </div>
-
-            <div className="mt-select-wrap">
-              <SlidersHorizontal size={13} />
-              <select
-                value={sortMode}
-                onChange={(e) => setSortMode(e.target.value as SortMode)}
-                aria-label="Sıralama"
-              >
-                <option value="price_asc">Fiyat: En Uygun</option>
-                <option value="price_desc">Fiyat: En Yüksek</option>
-                <option value="cc_desc">Motor Hacmi: Yüksek CC</option>
-                <option value="discount">Önce İndirimliler</option>
-                <option value="alpha">Alfabetik (A–Z)</option>
-              </select>
-            </div>
-
-            {catalog.campaignCount > 0 && (
-              <button
-                type="button"
-                className={`mt-camp-toggle${onlyCampaign ? ' mt-camp-toggle--on' : ''}`}
-                onClick={() => {
-                  setOnlyCampaign((v) => !v);
-                  setVisibleCount(36);
-                }}
-              >
-                <Tag size={13} />
-                <span>Kampanyalı ({catalog.campaignCount})</span>
-              </button>
-            )}
-          </div>
-        </section>
-
-        {/* Result Header */}
-        <div className="mt-result-bar">
-          <span>
-            <strong>{filtered.length}</strong> model listeleniyor
-            {activeBrandObj ? ` · ${activeBrandObj.name}` : ''}
-            {licenseFilter !== 'ALL' ? ` · ${MOTO_LICENSE_META[licenseFilter].label}` : ''}
-          </span>
-          {hasActiveFilters && (
-            <button type="button" className="mt-reset-inline" onClick={resetFilters}>
-              Filtreleri Temizle
-            </button>
           )}
+
+          {/* Search Input with Live Dropdown */}
+          <div className="mk-hero__search" ref={searchWrapRef}>
+            <SearchInput
+              value={step === 'brand' ? brandSearch.query : modelSearch.query}
+              onChange={step === 'brand' ? brandSearch.setQuery : modelSearch.setQuery}
+              onSubmit={handleSearchSubmit}
+              onFocusChange={setSearchFocused}
+              placeholder={
+                step === 'brand'
+                  ? 'Motosiklet markası veya model ara... (PCX, MT-07, Duke)'
+                  : `${selectedBrand?.name} modeli ara...`
+              }
+              autoFocus={false}
+            />
+            {showSearchDropdown && (
+              <div className="sr-dropdown">
+                {step === 'brand' ? (
+                  <>
+                    {filteredBrands.length > 0 && (
+                      <>
+                        <div className="sr-dropdown__header">Motosiklet Markaları</div>
+                        {filteredBrands.slice(0, 5).map((brand) => (
+                          <button
+                            key={brand.id}
+                            type="button"
+                            className="sr-dropdown__item"
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              handleBrandSelect(brand);
+                              brandSearch.clearQuery();
+                              setSearchFocused(false);
+                            }}
+                          >
+                            <BrandLogo name={brand.name} slug={brand.slug} />
+                            <div className="sr-dropdown__item-info">
+                              <span className="sr-dropdown__item-name">
+                                <HighlightedText
+                                  text={brand.name}
+                                  query={brandSearch.debouncedQuery}
+                                />
+                              </span>
+                              <span className="sr-dropdown__item-meta">
+                                {getBrandModelCount(brand)} model
+                              </span>
+                            </div>
+                            <ArrowRight size={14} className="sr-dropdown__arrow" />
+                          </button>
+                        ))}
+                      </>
+                    )}
+                    {globalModelResults.length > 0 && (
+                      <>
+                        <div className="sr-dropdown__header">Motosiklet Modelleri</div>
+                        {globalModelResults.slice(0, 6).map((m) => (
+                          <button
+                            key={`gm-${m.id}`}
+                            type="button"
+                            className="sr-dropdown__item"
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              handleModelSelect(m.brandSlug, m.slug);
+                              setSearchFocused(false);
+                            }}
+                          >
+                            <div className="sr-dropdown__model-icon">
+                              <Bike size={16} />
+                            </div>
+                            <div className="sr-dropdown__item-info">
+                              <span className="sr-dropdown__item-name">
+                                <HighlightedText
+                                  text={`${m.brandName} ${m.name}`}
+                                  query={brandSearch.debouncedQuery}
+                                />
+                              </span>
+                              <span className="sr-dropdown__item-meta">
+                                {m.bodyLabel}
+                                {m.engineCc ? ` · ${m.engineCc} cc` : ''} · {m.licenseClass} ·{' '}
+                                {PRICE_FORMATTER.format(m.minPrice)}
+                              </span>
+                            </div>
+                            <span className="sr-dropdown__badge">Fiyatı Gör</span>
+                          </button>
+                        ))}
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div className="sr-dropdown__header">{selectedBrand?.name} Modelleri</div>
+                    {filteredModels.slice(0, 8).map((model) => (
+                      <button
+                        key={model.id}
+                        type="button"
+                        className="sr-dropdown__item"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          handleModelSelect(model.brandSlug, model.slug);
+                          setSearchFocused(false);
+                        }}
+                      >
+                        <div className="sr-dropdown__model-icon">
+                          <Bike size={16} />
+                        </div>
+                        <div className="sr-dropdown__item-info">
+                          <span className="sr-dropdown__item-name">
+                            <HighlightedText
+                              text={model.name}
+                              query={modelSearch.debouncedQuery}
+                            />
+                          </span>
+                          <span className="sr-dropdown__item-meta">
+                            {model.bodyLabel} · {PRICE_FORMATTER.format(model.minPrice)}
+                          </span>
+                        </div>
+                        <span className="sr-dropdown__badge">Fiyatı Gör</span>
+                      </button>
+                    ))}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Main Grid Section */}
+      <section className="mk-grid-wrap" ref={gridRef}>
+        <div className="mk-sort-bar" ref={sortRef}>
+          <div className="mk-sort-bar__label">
+            <ArrowUpDown size={14} />
+            <span>Sıralama</span>
+          </div>
+          <div className="mk-sort-dd">
+            <button
+              type="button"
+              className={`mk-sort-dd__trigger${sortOpen ? ' mk-sort-dd__trigger--open' : ''}`}
+              onClick={() => setSortOpen((o) => !o)}
+            >
+              {step === 'brand' ? (
+                <span>
+                  {
+                    {
+                      name: 'İsim (A-Z)',
+                      'models-desc': 'Model Sayısı (Çoktan Aza)',
+                      'models-asc': 'Model Sayısı (Azdan Çoğa)',
+                      'price-asc': 'Başlangıç Fiyatı (En Uygun)',
+                    }[brandSort]
+                  }
+                </span>
+              ) : (
+                <span>
+                  {
+                    {
+                      name: 'İsim (A-Z)',
+                      'price-asc': 'Ucuzdan Pahalıya',
+                      'price-desc': 'Pahalıdan Ucuza',
+                      'cc-desc': 'Motor Hacmi (Yüksek CC)',
+                      discount: 'Önce Kampanyalılar',
+                    }[modelSort]
+                  }
+                </span>
+              )}
+              <ChevronDown size={14} className="mk-sort-dd__chev" />
+            </button>
+
+            {sortOpen && (
+              <div className="mk-sort-dd__menu">
+                {step === 'brand'
+                  ? (
+                      [
+                        { value: 'name', label: 'İsim (A-Z)' },
+                        { value: 'models-desc', label: 'Model Sayısı (Çoktan Aza)' },
+                        { value: 'models-asc', label: 'Model Sayısı (Azdan Çoğa)' },
+                        { value: 'price-asc', label: 'Başlangıç Fiyatı (En Uygun)' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className={`mk-sort-dd__item${
+                          brandSort === opt.value ? ' mk-sort-dd__item--on' : ''
+                        }`}
+                        onClick={() => {
+                          setBrandSort(opt.value);
+                          setSortOpen(false);
+                        }}
+                      >
+                        {opt.label}
+                        {brandSort === opt.value && <span className="mk-sort-dd__check">✓</span>}
+                      </button>
+                    ))
+                  : (
+                      [
+                        { value: 'name', label: 'İsim (A-Z)' },
+                        { value: 'price-asc', label: 'Ucuzdan Pahalıya' },
+                        { value: 'price-desc', label: 'Pahalıdan Ucuza' },
+                        { value: 'cc-desc', label: 'Motor Hacmi (Yüksek CC)' },
+                        { value: 'discount', label: 'Önce Kampanyalılar' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className={`mk-sort-dd__item${
+                          modelSort === opt.value ? ' mk-sort-dd__item--on' : ''
+                        }`}
+                        onClick={() => {
+                          setModelSort(opt.value);
+                          setSortOpen(false);
+                        }}
+                      >
+                        {opt.label}
+                        {modelSort === opt.value && <span className="mk-sort-dd__check">✓</span>}
+                      </button>
+                    ))}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Catalog Grid */}
-        {shown.length === 0 ? (
-          <div className="mt-empty">
-            <Bike size={38} strokeWidth={1.3} />
-            <h2>Seçili kriterlere uygun motosiklet bulunamadı</h2>
-            <p>Filtreleri sıfırlayarak tüm {catalog.modelCount} resmi modeli görüntüleyebilirsiniz.</p>
-            <button type="button" className="mt-primary-btn" onClick={resetFilters}>
-              Tüm Modelleri Göster
-            </button>
+        {activeQuery && (
+          <div className="mk-result-info">
+            <Search size={14} />
+            <span>
+              &quot;{activeQuery}&quot; için{' '}
+              {step === 'brand'
+                ? filteredBrands.length + globalModelResults.length
+                : filteredModels.length}{' '}
+              sonuç
+            </span>
           </div>
-        ) : (
-          <>
-            <div className="mt-grid">
-              {shown.map((m, idx) => (
-                <MotoCard
-                  key={m.id}
-                  model={m}
-                  priority={idx < 6}
-                  broken={Boolean(brokenImages[m.id])}
-                  onBroken={() => setBrokenImages((prev) => ({ ...prev, [m.id]: true }))}
-                />
-              ))}
-            </div>
-
-            {visibleCount < filtered.length && (
-              <div className="mt-more">
-                <button
-                  type="button"
-                  className="mt-more-btn"
-                  onClick={() => setVisibleCount((c) => c + 36)}
-                >
-                  Daha Fazla Model Göster ({filtered.length - visibleCount} model daha)
-                </button>
-              </div>
-            )}
-          </>
         )}
 
-        {/* Direct Brand Index Footer for SEO */}
-        <section className="mt-brand-index" aria-label="Marka fiyat listesi dizini">
-          <div className="mt-section-label">
-            <span>RESMİ MARKA FİYAT LİSTELERİ</span>
-            <small>Her markanın tam tablo ve donanım sayfası</small>
+        {hasNoResults && (
+          <div className="mk-empty">
+            <Search size={32} strokeWidth={1.2} />
+            <p>&quot;{activeQuery}&quot; için sonuç bulunamadı</p>
           </div>
-          <div className="mt-brand-index__grid">
-            {catalog.brands.map((b) => (
-              <Link key={b.slug} href={`/motosiklet/${b.slug}`} className="mt-brand-tile">
-                <div>
-                  <strong>{b.name}</strong>
-                  <span>{b.modelCount} model · {b.trimCount} versiyon</span>
-                </div>
-                <div className="mt-brand-tile__right">
-                  {b.minPrice ? <small>{FMT.format(b.minPrice)}’den</small> : null}
-                  <ArrowUpRight size={14} />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      </div>
+        )}
 
-      <style jsx global>{`
-        .mt-page {
-          min-height: 100vh;
-          padding: 6.75rem 1.25rem 5rem;
-          font-variant-numeric: tabular-nums;
-        }
-        .mt-wrap {
-          max-width: 1240px;
-          margin: 0 auto;
-        }
-        .mt-mast {
+        <div className={step === 'brand' ? 'mk-grid' : 'mk-model-groups'}>
+          {step === 'brand' ? (
+            <>
+              {filteredBrands.map((brand, i) => {
+                const brandTheme = getBrandTheme(brand.name, brand.slug);
+                const count = getBrandModelCount(brand);
+                return (
+                  <button
+                    key={brand.id}
+                    type="button"
+                    className="mk-card"
+                    onClick={() => {
+                      handleBrandSelect(brand);
+                      brandSearch.clearQuery();
+                    }}
+                    style={{
+                      animationDelay: `${Math.min(i * 8, 120)}ms`,
+                      ['--brand-color' as string]: brandTheme.primary,
+                    }}
+                  >
+                    <div className="mk-card__logo">
+                      <BrandLogo name={brand.name} slug={brand.slug} />
+                    </div>
+                    <span className="mk-card__name">
+                      {brandSearch.debouncedQuery ? (
+                        <HighlightedText
+                          text={brand.name}
+                          query={brandSearch.debouncedQuery}
+                        />
+                      ) : (
+                        brand.name
+                      )}
+                    </span>
+                    <span className="mk-card__count">
+                      {count} model
+                    </span>
+                  </button>
+                );
+              })}
+
+              {globalModelResults.length > 0 && brandSearch.debouncedQuery && (
+                <>
+                  {filteredBrands.length > 0 && (
+                    <div className="mk-divider">
+                      <span>Modeller</span>
+                    </div>
+                  )}
+                  {globalModelResults.map((m, i) => (
+                    <button
+                      key={`gm-grid-${m.id}`}
+                      type="button"
+                      className="mk-card mk-card--model"
+                      onClick={() => handleModelSelect(m.brandSlug, m.slug)}
+                      style={{ animationDelay: `${Math.min(i * 8, 120)}ms` }}
+                    >
+                      <div className="mk-card__logo mk-card__logo--model">
+                        <Bike size={22} />
+                      </div>
+                      <span className="mk-card__name">
+                        <HighlightedText
+                          text={`${m.brandName} ${m.name}`}
+                          query={brandSearch.debouncedQuery}
+                        />
+                      </span>
+                      <span className="mk-card__count">
+                        {m.bodyLabel} · {PRICE_FORMATTER.format(m.minPrice)}
+                      </span>
+                    </button>
+                  ))}
+                </>
+              )}
+            </>
+          ) : groupedModels.length === 0 ? (
+            <div className="mk-empty">
+              <Bike size={34} strokeWidth={1.2} />
+              <p>Seçilen filtreye uygun {selectedBrand?.name} modeli bulunamadı</p>
+              <button
+                type="button"
+                className="mk-reset-btn"
+                onClick={() => {
+                  setLicenseFilter('ALL');
+                  setBodyFilter('ALL');
+                  setOnlyCampaign(false);
+                  modelSearch.clearQuery();
+                }}
+              >
+                Filtreleri Temizle
+              </button>
+            </div>
+          ) : (
+            <>
+              {groupedModels.map(({ key, label, models: groupModels }) => (
+                <div key={key} className="mk-fuel-group">
+                  <div className="mk-fuel-group__header">
+                    <span className="mk-fuel-group__icon">
+                      <Bike size={15} />
+                    </span>
+                    <span className="mk-fuel-group__label">{label}</span>
+                    <span className="mk-fuel-group__count">{groupModels.length}</span>
+                  </div>
+                  <div className="mk-grid mk-grid--models">
+                    {groupModels.map((model, i) => {
+                      const isExpanded = expandedModelId === model.id;
+                      const detailHref = `/motosiklet/${model.brandSlug}/${model.slug}`;
+                      return (
+                        <div
+                          key={model.id}
+                          className={`mk-model${isExpanded ? ' mk-model--expanded' : ''}`}
+                          style={{ animationDelay: `${Math.min(i * 10, 140)}ms` }}
+                        >
+                          <div
+                            className="mk-model__row"
+                            onClick={() => handleModelSelect(model.brandSlug, model.slug)}
+                            onMouseEnter={() => router.prefetch(detailHref)}
+                            onFocus={() => router.prefetch(detailHref)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                handleModelSelect(model.brandSlug, model.slug);
+                              }
+                            }}
+                            role="button"
+                            tabIndex={0}
+                          >
+                            <div
+                              className="mk-model__fav"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <FavoriteButton
+                                modelId={model.id}
+                                isInitialFavorite={!!favoriteStatusMap[model.id]}
+                              />
+                            </div>
+                            <div
+                              className="mk-model__actions"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <PriceChartButton
+                                expanded={isExpanded}
+                                onToggle={() =>
+                                  setExpandedModelId(isExpanded ? null : model.id)
+                                }
+                                size="sm"
+                              />
+                            </div>
+                            <div
+                              className="mk-model__img"
+                              style={{ position: 'relative', overflow: 'hidden' }}
+                            >
+                              {model.imageUrl && !brokenImages[model.id] ? (
+                                <Image
+                                  src={model.imageUrl}
+                                  alt={`${model.brandName} ${model.name}`}
+                                  fill
+                                  sizes="(max-width: 768px) 100vw, 320px"
+                                  loading={i < 4 ? 'eager' : 'lazy'}
+                                  style={{ objectFit: 'contain' }}
+                                  unoptimized
+                                  onError={() =>
+                                    setBrokenImages((prev) => ({ ...prev, [model.id]: true }))
+                                  }
+                                />
+                              ) : (
+                                <Bike size={46} strokeWidth={1.1} opacity={0.3} />
+                              )}
+                            </div>
+                            <div className="mk-model__bottom">
+                              <div className="mk-model__meta-row">
+                                <span className="mk-model__name">
+                                  {modelSearch.debouncedQuery ? (
+                                    <HighlightedText
+                                      text={model.name}
+                                      query={modelSearch.debouncedQuery}
+                                    />
+                                  ) : (
+                                    model.name
+                                  )}
+                                </span>
+                                <div className="mk-model__tags">
+                                  <span
+                                    className="mk-model__tag"
+                                    title={MOTO_LICENSE_META[model.licenseClass].desc}
+                                  >
+                                    {model.licenseClass}
+                                  </span>
+                                  {model.engineCc && (
+                                    <span className="mk-model__tag">{model.engineCc} cc</span>
+                                  )}
+                                  {model.fuel === 'Elektrik' && (
+                                    <span className="mk-model__tag mk-model__tag--ev">
+                                      <Zap size={10} /> Elektrik
+                                    </span>
+                                  )}
+                                  {model.hasCampaign && (
+                                    <span className="mk-model__tag mk-model__tag--camp">
+                                      Kampanya
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                              <span className="mk-model__price">
+                                {PRICE_FORMATTER.format(model.minPrice)}&apos;den
+                              </span>
+                            </div>
+                          </div>
+                          {isExpanded && (
+                            <div className="mk-model__chart-area">
+                              <PriceHistoryChart modelId={model.id} compact={false} />
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+      </section>
+
+      <style jsx>{`
+        .mk-moto-topbar {
           display: flex;
-          align-items: flex-end;
-          justify-content: space-between;
-          gap: 1.5rem;
+          align-items: center;
+          justify-content: center;
+          gap: 0.75rem;
           flex-wrap: wrap;
-          padding-bottom: 1.5rem;
-          border-bottom: 1px solid var(--border-subtle);
-        }
-        .mt-kicker {
-          display: inline-block;
-          font-size: 0.72rem;
-          font-weight: 700;
-          letter-spacing: 0.1em;
-          color: var(--fg-muted);
-          margin-bottom: 0.45rem;
-        }
-        .mt-title {
-          margin: 0;
-          font-size: clamp(1.9rem, 3.4vw, 2.65rem);
-          font-weight: 800;
-          letter-spacing: -0.035em;
-          line-height: 1.08;
-          color: var(--fg-primary);
-        }
-        .mt-lead {
-          margin: 0.6rem 0 0;
-          max-width: 66ch;
-          font-size: 0.94rem;
-          line-height: 1.55;
-          color: var(--fg-secondary);
-        }
-        .mt-ghost-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.4rem;
-          padding: 0.6rem 1rem;
-          border-radius: 10px;
-          border: 1px solid var(--border-subtle);
-          background: var(--bg-glass);
-          color: var(--fg-primary);
-          font-size: 0.82rem;
-          font-weight: 600;
-          text-decoration: none;
-          transition: border-color 0.15s;
-        }
-        .mt-ghost-btn:hover {
-          border-color: var(--border-highlight);
-        }
-        .mt-ledger {
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          margin: 0 0 1.75rem;
-          border-bottom: 1px solid var(--border-subtle);
-        }
-        .mt-ledger__cell {
-          padding: 1.15rem 1.25rem 1.15rem 0;
-          border-right: 1px solid var(--border-subtle);
-          margin-right: 1.25rem;
-        }
-        .mt-ledger__cell:last-child {
-          border-right: none;
-          margin-right: 0;
-          padding-right: 0;
-        }
-        .mt-ledger__cell dt {
-          font-size: 0.73rem;
-          font-weight: 600;
-          color: var(--fg-muted);
-          margin-bottom: 0.25rem;
-        }
-        .mt-ledger__cell dd {
-          margin: 0;
-          font-size: 1.45rem;
-          font-weight: 800;
-          letter-spacing: -0.025em;
-          color: var(--fg-primary);
-        }
-        .mt-ledger__accent {
-          color: #10b981 !important;
-        }
-        .mt-ledger__cell span {
-          display: block;
-          margin-top: 0.2rem;
-          font-size: 0.74rem;
-          color: var(--fg-muted);
-        }
-        .mt-section-label {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 1rem;
           margin-bottom: 0.65rem;
         }
-        .mt-section-label span {
-          font-size: 0.71rem;
-          font-weight: 700;
-          letter-spacing: 0.08em;
-          color: var(--fg-muted);
-        }
-        .mt-section-label small {
-          font-size: 0.74rem;
-          color: var(--fg-muted);
-        }
-        .mt-brand-page-link {
+        .mk-table-link {
           display: inline-flex;
           align-items: center;
-          gap: 0.25rem;
+          gap: 5px;
+          padding: 0.42rem 0.85rem;
+          border-radius: 99px;
+          border: 1px solid var(--border-subtle);
+          background: var(--bg-glass);
+          color: var(--fg-secondary);
           font-size: 0.78rem;
-          font-weight: 700;
-          color: var(--fg-primary);
+          font-weight: 600;
           text-decoration: none;
+          transition: border-color 0.15s, color 0.15s;
         }
-        .mt-brand-page-link:hover {
-          text-decoration: underline;
-        }
-        .mt-license-bar {
-          margin-bottom: 1.5rem;
-        }
-        .mt-license-grid {
-          display: grid;
-          grid-template-columns: repeat(5, minmax(0, 1fr));
-          gap: 0.6rem;
-        }
-        .mt-lic-btn {
-          text-align: left;
-          padding: 0.78rem 0.9rem;
-          border-radius: 12px;
-          border: 1px solid var(--border-subtle);
-          background: var(--bg-glass);
-          color: var(--fg-primary);
-          cursor: pointer;
-          transition: border-color 0.15s, background 0.15s;
-        }
-        .mt-lic-btn:hover {
+        .mk-table-link:hover {
           border-color: var(--border-highlight);
+          color: var(--fg-primary);
         }
-        .mt-lic-btn--on {
-          background: var(--fg-primary);
-          color: var(--bg-void);
-          border-color: var(--fg-primary);
-        }
-        .mt-lic-btn__top {
+        .mk-moto-hero-logo {
           display: flex;
-          align-items: baseline;
-          justify-content: space-between;
-          gap: 0.4rem;
-          margin-bottom: 0.25rem;
+          justify-content: center;
+          margin: 0 auto 0.55rem;
         }
-        .mt-lic-btn__top strong {
-          font-size: 0.84rem;
-          font-weight: 700;
+        .mk-moto-hero-logo :global(.card-icon),
+        .mk-moto-hero-logo :global(.card-icon.brand-logo-box--wide) {
+          width: auto;
+          max-width: 128px;
+          height: 42px;
         }
-        .mt-lic-btn__top span {
-          font-size: 0.75rem;
-          font-weight: 700;
-          opacity: 0.72;
-        }
-        .mt-lic-btn p {
-          margin: 0;
-          font-size: 0.71rem;
-          line-height: 1.35;
-          opacity: 0.7;
-        }
-        .mt-brands {
-          margin-bottom: 1.35rem;
-        }
-        .mt-brand-strip {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 0.42rem;
-        }
-        .mt-brand-pill {
+        .mk-cat-switch {
           display: inline-flex;
           align-items: center;
-          gap: 0.4rem;
-          padding: 0.42rem 0.78rem;
-          border-radius: 9px;
-          border: 1px solid var(--border-subtle);
+          gap: 4px;
+          padding: 4px;
+          margin: 0.85rem auto 0.35rem;
+          border-radius: 12px;
           background: var(--bg-glass);
+          border: 1px solid var(--border-subtle);
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+        .mk-cat-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          padding: 0.44rem 0.85rem;
+          border-radius: 9px;
+          border: none;
+          background: transparent;
           color: var(--fg-secondary);
           font-size: 0.79rem;
           font-weight: 600;
           cursor: pointer;
-          transition: border-color 0.15s, background 0.15s, color 0.15s;
+          transition: background 0.15s, color 0.15s;
         }
-        .mt-brand-pill:hover {
-          border-color: var(--border-highlight);
+        .mk-cat-btn:hover {
           color: var(--fg-primary);
         }
-        .mt-brand-pill em {
-          font-style: normal;
-          font-size: 0.71rem;
-          opacity: 0.65;
-        }
-        .mt-brand-pill--on {
+        .mk-cat-btn--on {
           background: var(--fg-primary);
           color: var(--bg-void);
+          font-weight: 700;
+        }
+        .mk-body-chips {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 6px;
+          margin: 0.4rem auto 0.5rem;
+        }
+        .mk-body-chip {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 0.34rem 0.72rem;
+          border-radius: 99px;
+          border: 1px solid var(--border-subtle);
+          background: var(--bg-glass);
+          color: var(--fg-secondary);
+          font-size: 0.74rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: border-color 0.15s, color 0.15s, background 0.15s;
+        }
+        .mk-body-chip--on {
           border-color: var(--fg-primary);
-        }
-        .mt-brand-pill--on em {
-          opacity: 0.8;
-        }
-        .mt-toolbar {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 0.75rem;
-          flex-wrap: wrap;
-          padding: 0.85rem 0;
-          border-top: 1px solid var(--border-subtle);
-          border-bottom: 1px solid var(--border-subtle);
-        }
-        .mt-search {
-          flex: 1;
-          min-width: 260px;
-          display: flex;
-          align-items: center;
-          gap: 0.55rem;
-          height: 40px;
-          padding: 0 0.85rem;
-          border-radius: 10px;
-          border: 1px solid var(--border-subtle);
-          background: var(--bg-surface);
-          color: var(--fg-muted);
-        }
-        .mt-search input {
-          width: 100%;
-          border: none;
-          outline: none;
-          background: transparent;
-          color: var(--fg-primary);
-          font-size: 0.84rem;
-        }
-        .mt-clear-x {
-          border: none;
-          background: transparent;
-          color: var(--fg-muted);
-          cursor: pointer;
-          display: inline-flex;
-          padding: 2px;
-        }
-        .mt-controls {
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          flex-wrap: wrap;
-        }
-        .mt-select-wrap {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.35rem;
-          height: 40px;
-          padding: 0 0.65rem;
-          border-radius: 10px;
-          border: 1px solid var(--border-subtle);
-          background: var(--bg-surface);
-          color: var(--fg-muted);
-        }
-        .mt-select-wrap select {
-          border: none;
-          outline: none;
-          background: transparent;
-          color: var(--fg-primary);
-          font-size: 0.8rem;
-          font-weight: 600;
-          cursor: pointer;
-        }
-        .mt-select-wrap select option {
-          background: var(--bg-void);
-          color: var(--fg-primary);
-        }
-        .mt-camp-toggle {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.35rem;
-          height: 40px;
-          padding: 0 0.8rem;
-          border-radius: 10px;
-          border: 1px solid var(--border-subtle);
-          background: var(--bg-surface);
-          color: var(--fg-secondary);
-          font-size: 0.8rem;
-          font-weight: 600;
-          cursor: pointer;
-        }
-        .mt-camp-toggle--on {
-          border-color: rgba(16, 185, 129, 0.45);
-          background: rgba(16, 185, 129, 0.14);
-          color: #10b981;
-        }
-        .mt-result-bar {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin: 1rem 0 1.15rem;
-          font-size: 0.82rem;
-          color: var(--fg-secondary);
-        }
-        .mt-result-bar strong {
-          color: var(--fg-primary);
-        }
-        .mt-reset-inline {
-          border: none;
-          background: transparent;
-          color: var(--fg-primary);
-          font-size: 0.8rem;
-          font-weight: 700;
-          text-decoration: underline;
-          cursor: pointer;
-        }
-        .mt-grid {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 1rem;
-        }
-        .mt-card {
-          display: flex;
-          flex-direction: column;
-          border-radius: 14px;
-          border: 1px solid var(--border-subtle);
-          background: var(--bg-glass);
-          overflow: hidden;
-          transition: border-color 0.16s, transform 0.16s;
-        }
-        .mt-card:hover {
-          border-color: var(--border-highlight);
-          transform: translateY(-2px);
-        }
-        .mt-card__head {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 0.5rem;
-          padding: 0.78rem 0.9rem 0.5rem;
-        }
-        .mt-card__brand-row {
-          display: flex;
-          align-items: center;
-          gap: 0.4rem;
-          min-width: 0;
-        }
-        .mt-card__brand {
-          font-size: 0.74rem;
-          font-weight: 700;
-          letter-spacing: 0.03em;
-          text-transform: uppercase;
-          color: var(--fg-secondary);
-        }
-        .mt-lic-tag {
-          display: inline-flex;
-          align-items: center;
-          padding: 1px 6px;
-          border-radius: 5px;
-          font-size: 0.67rem;
-          font-weight: 800;
-          border: 1px solid var(--border-subtle);
-          color: var(--fg-primary);
-          background: var(--bg-surface);
-        }
-        .mt-lic-tag--B {
-          border-color: rgba(16, 185, 129, 0.35);
-          color: #10b981;
-          background: rgba(16, 185, 129, 0.1);
-        }
-        .mt-lic-tag--A1 {
-          border-color: rgba(59, 130, 246, 0.35);
-          color: #60a5fa;
-          background: rgba(59, 130, 246, 0.1);
-        }
-        .mt-lic-tag--A2 {
-          border-color: rgba(245, 158, 11, 0.35);
-          color: #f59e0b;
-          background: rgba(245, 158, 11, 0.1);
-        }
-        .mt-lic-tag--A {
-          border-color: rgba(239, 68, 68, 0.35);
-          color: #f87171;
-          background: rgba(239, 68, 68, 0.1);
-        }
-        .mt-card__stage {
-          position: relative;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          height: 176px;
-          margin: 0 0.85rem;
-          border-radius: 10px;
-          background: #f5f6f8;
-          border: 1px solid rgba(15, 23, 42, 0.06);
-          overflow: hidden;
-          text-decoration: none;
-          color: #64748b;
-        }
-        [data-theme='light'] .mt-card__stage {
-          background: #f3f4f6;
-          border-color: rgba(15, 23, 42, 0.08);
-        }
-        .mt-card__disc {
-          position: absolute;
-          top: 8px;
-          left: 8px;
-          z-index: 2;
-          padding: 2px 7px;
-          border-radius: 6px;
-          background: #059669;
-          color: #fff;
-          font-size: 0.69rem;
-          font-weight: 800;
-        }
-        .mt-card__body {
-          display: flex;
-          flex-direction: column;
-          gap: 0.35rem;
-          padding: 0.85rem 0.9rem 0.95rem;
-          flex: 1;
-        }
-        .mt-card__name {
-          font-size: 1rem;
-          font-weight: 800;
-          letter-spacing: -0.015em;
-          color: var(--fg-primary);
-          text-decoration: none;
-          line-height: 1.25;
-        }
-        .mt-card__name:hover {
-          text-decoration: underline;
-          text-underline-offset: 3px;
-        }
-        .mt-card__specs {
-          font-size: 0.76rem;
-          color: var(--fg-muted);
-          display: flex;
-          align-items: center;
-          gap: 0.35rem;
-          flex-wrap: wrap;
-        }
-        .mt-card__foot {
-          margin-top: auto;
-          padding-top: 0.7rem;
-          border-top: 1px solid var(--border-subtle);
-          display: flex;
-          align-items: flex-end;
-          justify-content: space-between;
-          gap: 0.6rem;
-        }
-        .mt-card__price-box {
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
-        }
-        .mt-card__old {
-          font-size: 0.74rem;
-          color: var(--fg-muted);
-          text-decoration: line-through;
-        }
-        .mt-card__price {
-          font-size: 1.15rem;
-          font-weight: 800;
-          letter-spacing: -0.02em;
-          color: var(--fg-primary);
-        }
-        .mt-card__cta {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.25rem;
-          font-size: 0.76rem;
-          font-weight: 700;
-          color: var(--fg-secondary);
-          text-decoration: none;
-          padding: 0.35rem 0.65rem;
-          border-radius: 8px;
-          border: 1px solid var(--border-subtle);
-          white-space: nowrap;
-        }
-        .mt-card__cta:hover {
-          color: var(--fg-primary);
-          border-color: var(--border-highlight);
-        }
-        .mt-more {
-          display: flex;
-          justify-content: center;
-          margin-top: 1.75rem;
-        }
-        .mt-more-btn,
-        .mt-primary-btn {
-          padding: 0.68rem 1.35rem;
-          border-radius: 10px;
-          border: 1px solid var(--fg-primary);
           background: var(--fg-primary);
           color: var(--bg-void);
-          font-size: 0.84rem;
-          font-weight: 700;
-          cursor: pointer;
         }
-        .mt-empty {
-          padding: 4rem 1.5rem;
-          text-align: center;
-          border-radius: 14px;
-          border: 1px solid var(--border-subtle);
-          background: var(--bg-glass);
-          color: var(--fg-secondary);
+        .mk-body-chip--camp {
+          color: #10b981;
+          border-color: rgba(16, 185, 129, 0.32);
         }
-        .mt-empty h2 {
-          margin: 0.75rem 0 0.35rem;
-          font-size: 1.1rem;
-          color: var(--fg-primary);
+        .mk-body-chip--camp-on {
+          background: #10b981;
+          border-color: #10b981;
+          color: #042f20;
         }
-        .mt-empty p {
-          margin: 0 0 1rem;
-          font-size: 0.86rem;
-        }
-        .mt-brand-index {
-          margin-top: 3.25rem;
-          padding-top: 2rem;
-          border-top: 1px solid var(--border-subtle);
-        }
-        .mt-brand-index__grid {
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 0.65rem;
-        }
-        .mt-brand-tile {
+        .mk-model__meta-row {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 0.75rem;
-          padding: 0.85rem 1rem;
-          border-radius: 11px;
-          border: 1px solid var(--border-subtle);
-          background: var(--bg-glass);
-          text-decoration: none;
-          color: var(--fg-primary);
-          transition: border-color 0.15s;
+          gap: 6px;
+          width: 100%;
+          flex-wrap: wrap;
         }
-        .mt-brand-tile:hover {
-          border-color: var(--border-highlight);
-        }
-        .mt-brand-tile strong {
-          display: block;
-          font-size: 0.9rem;
-          font-weight: 700;
-        }
-        .mt-brand-tile span {
-          font-size: 0.73rem;
-          color: var(--fg-muted);
-        }
-        .mt-brand-tile__right {
-          display: flex;
+        .mk-model__tags {
+          display: inline-flex;
           align-items: center;
-          gap: 0.35rem;
-          color: var(--fg-secondary);
-          white-space: nowrap;
+          gap: 4px;
+          flex-wrap: wrap;
         }
-        .mt-brand-tile__right small {
-          font-size: 0.74rem;
+        .mk-model__tag {
+          display: inline-flex;
+          align-items: center;
+          gap: 3px;
+          font-size: 0.66rem;
           font-weight: 600;
+          padding: 2px 6px;
+          border-radius: 6px;
+          border: 1px solid var(--border-subtle);
+          color: var(--fg-muted);
+          background: var(--bg-surface);
         }
-        @media (max-width: 1024px) {
-          .mt-license-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-          }
-          .mt-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-          }
-          .mt-brand-index__grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-          }
+        .mk-model__tag--camp,
+        .mk-model__tag--ev {
+          color: #10b981;
+          border-color: rgba(16, 185, 129, 0.32);
         }
-        @media (max-width: 720px) {
-          .mt-ledger {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-          }
-          .mt-ledger__cell {
-            border-right: none;
-            margin-right: 0;
-            padding: 0.85rem 0.5rem 0.85rem 0;
-            border-bottom: 1px solid var(--border-subtle);
-          }
-          .mt-license-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-          }
-          .mt-grid {
-            grid-template-columns: 1fr;
-          }
-          .mt-brand-index__grid {
-            grid-template-columns: 1fr;
-          }
+        .mk-reset-btn {
+          margin-top: 0.75rem;
+          padding: 0.5rem 1rem;
+          border-radius: 10px;
+          border: 1px solid var(--border-subtle);
+          background: var(--fg-primary);
+          color: var(--bg-void);
+          font-size: 0.8rem;
+          font-weight: 700;
+          cursor: pointer;
         }
       `}</style>
-    </main>
+    </div>
   );
 }
 
-function MotoCard({
-  model,
-  priority,
-  broken,
-  onBroken,
-}: {
-  model: MotoModelCard;
-  priority: boolean;
-  broken: boolean;
-  onBroken: () => void;
-}) {
-  const href = `/motosiklet/${model.brandSlug}/${model.slug}`;
-  const specParts = [
-    model.engineCc ? `${model.engineCc} cc` : model.fuel === 'Elektrik' ? 'Elektrikli' : null,
-    model.powerHp ? `${model.powerHp} BG` : null,
-    model.gear,
-    `%${model.otvPct} ÖTV`,
-  ].filter(Boolean);
-
+export default function MotoHubClient({ catalog }: { catalog: MotoCatalogSummary }) {
   return (
-    <article className="mt-card">
-      <div className="mt-card__head">
-        <div className="mt-card__brand-row">
-          <span className="mt-card__brand">{model.brandName}</span>
-          <span className={`mt-lic-tag mt-lic-tag--${model.licenseClass}`} title={MOTO_LICENSE_META[model.licenseClass].desc}>
-            {model.licenseClass}
-          </span>
-          <span className="mt-lic-tag">{BODY_SHORT[model.bodyType] ?? model.bodyLabel}</span>
+    <Suspense
+      fallback={
+        <div className="container center-screen">
+          <div className="loading-spinner" />
         </div>
-        <FavoriteButton modelId={model.id} />
-      </div>
-
-      <Link
-        href={href}
-        className="mt-card__stage"
-        style={{ position: 'relative', overflow: 'hidden' }}
-      >
-        {model.hasCampaign && model.discountPct >= 1 && (
-          <span className="mt-card__disc">-%{model.discountPct.toFixed(0)}</span>
-        )}
-        {model.imageUrl && !broken ? (
-          <Image
-            src={model.imageUrl}
-            alt={`${model.brandName} ${model.name}`}
-            fill
-            sizes="(max-width: 720px) 100vw, (max-width: 1024px) 50vw, 380px"
-            priority={priority}
-            style={{ objectFit: 'contain', padding: '12px' }}
-            unoptimized
-            onError={onBroken}
-          />
-        ) : (
-          <Bike size={42} strokeWidth={1.2} opacity={0.45} />
-        )}
-      </Link>
-
-      <div className="mt-card__body">
-        <Link href={href} className="mt-card__name">
-          {model.brandName} {model.name}
-        </Link>
-        <div className="mt-card__specs">{specParts.join(' · ')}</div>
-
-        <div className="mt-card__foot">
-          <div className="mt-card__price-box">
-            {model.campaignPrice && model.listPrice > model.campaignPrice && (
-              <span className="mt-card__old">{FMT.format(model.listPrice)}</span>
-            )}
-            <strong className="mt-card__price">{FMT.format(model.minPrice)}</strong>
-          </div>
-          <Link href={href} className="mt-card__cta">
-            <span>{model.trimCount > 1 ? `${model.trimCount} Versiyon` : 'İncele'}</span>
-            <ArrowUpRight size={13} />
-          </Link>
-        </div>
-      </div>
-    </article>
+      }
+    >
+      <MotoHubContent catalog={catalog} />
+    </Suspense>
   );
 }

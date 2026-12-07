@@ -57,6 +57,23 @@ export const BRAND_VISUAL_THEMES: Record<string, BrandVisualTheme> = {
   volkswagen: { slug: 'volkswagen', primary: '#2563EB' },
   volvo: { slug: 'volvo', primary: '#60A5FA' },
 
+  // Motorcycle OEM emblems (chromatic / colored)
+  aprilia: { slug: 'aprilia', primary: '#DC141E', isWide: true },
+  bajaj: { slug: 'bajaj', primary: '#0953A0', isWide: true },
+  gasgas: { slug: 'gasgas', primary: '#CB0D25' },
+  hero: { slug: 'hero', primary: '#EE2226', isWide: true },
+  husqvarna: { slug: 'husqvarna', primary: '#2563EB', isWide: true },
+  kanuni: { slug: 'kanuni', primary: '#E2211C', isWide: true },
+  ktm: { slug: 'ktm', primary: '#F97316', isWide: true },
+  kymco: { slug: 'kymco', primary: '#E50012', isWide: true },
+  mondial: { slug: 'mondial', primary: '#005499', isWide: true },
+  'moto-guzzi': { slug: 'moto-guzzi', primary: '#C08A4B', isWide: true },
+  piaggio: { slug: 'piaggio', primary: '#007EBD' },
+  rks: { slug: 'rks', primary: '#E71C23', isWide: true },
+  sym: { slug: 'sym', primary: '#EB0029', isWide: true },
+  vespa: { slug: 'vespa', primary: '#3B5BDB', isWide: true },
+  yamaha: { slug: 'yamaha', primary: '#E60012', isWide: true },
+
   // Pure Chrome / Silver / Monochrome OEM emblems -> clean metallic silver-chrome ambiance
   audi: { slug: 'audi', primary: '#CBD5E1', isWide: true },
   chery: { slug: 'chery', primary: '#CBD5E1', isWide: true },
@@ -79,6 +96,11 @@ export const BRAND_VISUAL_THEMES: Record<string, BrandVisualTheme> = {
   renault: { slug: 'renault', primary: '#CBD5E1' },
   seat: { slug: 'seat', primary: '#CBD5E1' },
   toyota: { slug: 'toyota', primary: '#CBD5E1' },
+
+  // Motorcycle OEM emblems (official monochrome: white on dark, black on light)
+  benelli: { slug: 'benelli', primary: '#CBD5E1', isWide: true, adaptiveMono: true },
+  cfmoto: { slug: 'cfmoto', primary: '#CBD5E1', isWide: true, adaptiveMono: true },
+  kuba: { slug: 'kuba', primary: '#CBD5E1', isWide: true, adaptiveMono: true },
 };
 
 export function resolveBrandLogoSlug(name: string, slug: string): string {

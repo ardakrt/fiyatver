@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { createBrand } from '../../actions';
-import { ArrowLeft, Building2 } from 'lucide-react';
 import Link from 'next/link';
+import { AlertCircle, ArrowLeft, Plus } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
+import { createBrand } from '../../actions';
 
 export default function NewBrandPage() {
   const [error, setError] = useState('');
@@ -12,9 +13,17 @@ export default function NewBrandPage() {
   const [slug, setSlug] = useState('');
 
   const slugify = (text: string) =>
-    text.toLowerCase().replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g')
-      .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ı/g, 'i').replace(/İ/g, 'i')
-      .replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    text
+      .toLowerCase()
+      .replace(/ş/g, 's')
+      .replace(/ç/g, 'c')
+      .replace(/ğ/g, 'g')
+      .replace(/ü/g, 'u')
+      .replace(/ö/g, 'o')
+      .replace(/ı/g, 'i')
+      .replace(/İ/g, 'i')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -29,79 +38,125 @@ export default function NewBrandPage() {
   };
 
   return (
-    <div className="bf">
-      <div className="bf-header">
-        <Link href="/admin/brands" className="bf-back">
-          <ArrowLeft size={16} />
-        </Link>
+    <div className="adm-page adm-form-shell">
+      <header className="adm-page-head">
         <div>
-          <h1 className="bf-title">Yeni Marka</h1>
-          <p className="bf-sub">Sisteme yeni bir araç markası ekleyin</p>
+          <Link href="/admin/brands" className="adm-btn adm-btn--sm" style={{ marginBottom: '0.6rem' }}>
+            <ArrowLeft size={14} /> Markalara Dön
+          </Link>
+          <h1 className="adm-title">Yeni Marka Tanımla</h1>
+          <p className="adm-subtitle">
+            Kataloğa yeni bir otomobil, hafif ticari veya motosiklet markası ekleyin.
+          </p>
         </div>
-      </div>
+      </header>
 
-      <div className="bf-card">
-        <div className="bf-card__icon">
-          <Building2 size={20} />
+      {error && (
+        <div className="adm-alert" role="alert">
+          <AlertCircle size={16} />
+          <span>{error}</span>
         </div>
+      )}
 
-        {error && <div className="bf-error">{error}</div>}
-
-        <form onSubmit={handleSubmit}>
-          <div className="bf-field">
-            <label className="bf-label">Marka Adı</label>
-            <input aria-label='Girdi alanı'
+      <form onSubmit={handleSubmit} className="adm-sheet">
+        <div className="adm-sheet__body adm-form-grid">
+          <div className="adm-field">
+            <label htmlFor="brand-name" className="adm-label">
+              Marka Adı
+            </label>
+            <input
+              id="brand-name"
               name="name"
               type="text"
-              className="bf-input"
-              placeholder="Örn: Toyota"
+              className="adm-input"
+              placeholder="Örn: Porsche"
               required
               value={name}
-              onChange={e => {
+              onChange={(e) => {
                 setName(e.target.value);
                 setSlug(slugify(e.target.value));
               }}
             />
+            <span className="adm-hint">Sitede ve listelerde görünecek resmi marka adı</span>
           </div>
-          <div className="bf-field">
-            <label className="bf-label">Slug</label>
-            <div className="bf-slug-wrap">
-              <span className="bf-slug-prefix">/</span>
-              <input aria-label='Girdi alanı'
-                name="slug"
-                type="text"
-                className="bf-input bf-input--slug"
-                placeholder="toyota"
-                required
-                value={slug}
-                onChange={e => setSlug(e.target.value)}
-              />
-            </div>
-            <span className="bf-hint">URL&apos;de görünecek isim, otomatik oluşturulur</span>
+
+          <div className="adm-field">
+            <label htmlFor="brand-slug" className="adm-label">
+              Web Adresi Kısa Adı
+            </label>
+            <input
+              id="brand-slug"
+              name="slug"
+              type="text"
+              className="adm-input"
+              placeholder="porsche"
+              required
+              value={slug}
+              onChange={(e) => setSlug(slugify(e.target.value))}
+            />
+            <span className="adm-hint">
+              Sayfa adresi: <strong>/fiyatlar/{slug || 'marka-adi'}</strong>
+            </span>
           </div>
 
           {name && (
-            <div className="bf-preview">
-              <span className="bf-preview__label">Önizleme</span>
-              <div className="bf-preview__card">
-                <div className="bf-preview__avatar">{name[0]}</div>
+            <div className="adm-field adm-field--full">
+              <span className="adm-label">Vitrin Kartı Önizlemesi</span>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                  padding: '0.85rem 1rem',
+                  borderRadius: '12px',
+                  background: 'var(--adm-surface-2)',
+                  border: '1px solid var(--adm-border)',
+                }}
+              >
+                <div
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 10,
+                    border: '1px solid var(--adm-border)',
+                    background: 'var(--adm-surface)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <BrandLogo name={name} slug={slug || 'marka'} />
+                </div>
                 <div>
-                  <div className="bf-preview__name">{name}</div>
-                  <div className="bf-preview__slug">/{slug}</div>
+                  <div style={{ fontWeight: 800, fontSize: '0.95rem' }}>{name}</div>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--adm-ink-3)' }}>
+                    fiyatver.com/fiyatlar/{slug || 'marka'}
+                  </div>
                 </div>
               </div>
             </div>
           )}
+        </div>
 
-          <div className="bf-actions">
-            <Link href="/admin/brands" className="bf-btn bf-btn--ghost">İptal</Link>
-            <button type="submit" className="bf-btn bf-btn--primary" disabled={loading}>
-              {loading ? 'Kaydediliyor...' : 'Marka Oluştur'}
-            </button>
-          </div>
-        </form>
-      </div>
-
+        <div
+          style={{
+            padding: '0.9rem 1.25rem',
+            borderTop: '1px solid var(--adm-border)',
+            background: 'var(--adm-surface-2)',
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '0.5rem',
+          }}
+        >
+          <Link href="/admin/brands" className="adm-btn">
+            Vazgeç
+          </Link>
+          <button type="submit" className="adm-btn adm-btn--primary" disabled={loading}>
+            <Plus size={15} />
+            <span>{loading ? 'Kaydediliyor...' : 'Markayı Kaydet'}</span>
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

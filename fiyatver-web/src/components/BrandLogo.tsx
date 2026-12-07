@@ -42,7 +42,7 @@ export function BrandLogo({ name, slug }: BrandLogoProps) {
       data-brand={effectiveSlug}
     >
       <Image
-        src={`/logos/${effectiveSlug}.webp?v=3`}
+        src={`/logos/${effectiveSlug}.webp?v=4`}
         alt={`${name} Logo`}
         width={64}
         height={64}

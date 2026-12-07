@@ -1,198 +1,339 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import {
-    Settings,
-    Sun,
-    Moon,
-    Monitor,
-    Database,
-    Shield,
-    Bell,
-    Palette,
-    Info,
+  CheckCircle2,
+  Clock,
+  Monitor,
+  Moon,
+  Palette,
+  RefreshCw,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sun,
 } from 'lucide-react';
+import { purgeAllCachesAction } from '../actions';
 
 export default function SettingsPage() {
-    const [themeMode, setThemeMode] = useState<'light' | 'dark' | 'system'>('dark');
-    const [notifications, setNotifications] = useState(true);
-    const [compactMode, setCompactMode] = useState(false);
-    const [prefsHydrated, setPrefsHydrated] = useState(false);
+  const [themeMode, setThemeMode] = useState<'light' | 'dark' | 'system'>(() => {
+    if (typeof window === 'undefined') return 'light';
+    const stored = window.localStorage.getItem('theme-mode');
+    return stored === 'light' || stored === 'dark' ? stored : 'light';
+  });
+  const [notifications, setNotifications] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    return window.localStorage.getItem('admin-notifications') !== 'false';
+  });
+  const [compactMode, setCompactMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem('admin-compact') === 'true';
+  });
+  const [isPurging, startPurgeTransition] = useTransition();
+  const [lastPurgedAt, setLastPurgedAt] = useState<string | null>(null);
 
-    useEffect(() => {
-        const timer = window.setTimeout(() => {
-            try {
-                const storedTheme = localStorage.getItem('theme-mode');
-                const theme = storedTheme === 'light' || storedTheme === 'dark' ? storedTheme : 'dark';
-                setThemeMode(theme);
-                document.documentElement.setAttribute('data-theme', theme);
-                setNotifications(localStorage.getItem('admin-notifications') !== 'false');
-                setCompactMode(localStorage.getItem('admin-compact') === 'true');
-            } catch {
-                // ignore storage errors
-            } finally {
-                setPrefsHydrated(true);
-            }
-        }, 0);
-        return () => window.clearTimeout(timer);
-    }, []);
+  useEffect(() => {
+    localStorage.setItem('admin-compact', String(compactMode));
+    document.documentElement.setAttribute('data-admin-compact', String(compactMode));
+  }, [compactMode]);
 
-    useEffect(() => {
-        if (!prefsHydrated) return;
-        localStorage.setItem('admin-compact', String(compactMode));
-    }, [compactMode, prefsHydrated]);
+  useEffect(() => {
+    localStorage.setItem('admin-notifications', String(notifications));
+  }, [notifications]);
 
-    useEffect(() => {
-        if (!prefsHydrated) return;
-        localStorage.setItem('admin-notifications', String(notifications));
-    }, [notifications, prefsHydrated]);
+  const handleThemeChange = (mode: 'light' | 'dark' | 'system') => {
+    setThemeMode(mode);
+    if (mode === 'system') {
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const resolved = prefersDark ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', resolved);
+      localStorage.setItem('theme-mode', resolved);
+    } else {
+      document.documentElement.setAttribute('data-theme', mode);
+      localStorage.setItem('theme-mode', mode);
+    }
+  };
 
-    const handleThemeChange = (mode: 'light' | 'dark' | 'system') => {
-        setThemeMode(mode);
-        if (mode === 'system') {
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
-            localStorage.setItem('theme-mode', prefersDark ? 'dark' : 'light');
-        } else {
-            document.documentElement.setAttribute('data-theme', mode);
-            localStorage.setItem('theme-mode', mode);
-        }
-    };
+  const handlePurgeCaches = () => {
+    startPurgeTransition(async () => {
+      const res = await purgeAllCachesAction();
+      if (res?.ok && res.clearedAt) {
+        setLastPurgedAt(
+          new Date(res.clearedAt).toLocaleTimeString('tr-TR', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          })
+        );
+      }
+    });
+  };
 
-    return (
+  return (
+    <div className="adm-page">
+      {/* Header */}
+      <header className="adm-page-head">
         <div>
-            <div className="settings-header">
-                <div className="settings-header__icon">
-                    <Settings size={22} />
-                </div>
-                <div>
-                    <h1 className="page-title">Ayarlar</h1>
-                    <p className="settings-desc">Uygulama tercihlerini ve sistem ayarlarını yönetin.</p>
-                </div>
-            </div>
-
-            <div className="settings-grid">
-                {/* Theme Section */}
-                <div className="settings-card">
-                    <div className="settings-card__header">
-                        <Palette size={18} />
-                        <h2>Tema</h2>
-                    </div>
-                    <p className="settings-card__desc">Arayüz görünümünü tercihlerinize göre ayarlayın.</p>
-                    <div className="theme-options">
-                        <button
-                            className={`theme-option ${themeMode === 'light' ? 'theme-option--active' : ''}`}
-                            onClick={() => handleThemeChange('light')}
-                        >
-                            <Sun size={20} />
-                            <span>Açık</span>
-                        </button>
-                        <button
-                            className={`theme-option ${themeMode === 'dark' ? 'theme-option--active' : ''}`}
-                            onClick={() => handleThemeChange('dark')}
-                        >
-                            <Moon size={20} />
-                            <span>Koyu</span>
-                        </button>
-                        <button
-                            className={`theme-option ${themeMode === 'system' ? 'theme-option--active' : ''}`}
-                            onClick={() => handleThemeChange('system')}
-                        >
-                            <Monitor size={20} />
-                            <span>Sistem</span>
-                        </button>
-                    </div>
-                </div>
-
-                {/* Notifications Section */}
-                <div className="settings-card">
-                    <div className="settings-card__header">
-                        <Bell size={18} />
-                        <h2>Bildirimler</h2>
-                    </div>
-                    <p className="settings-card__desc">Sistem bildirim tercihlerini yönetin.</p>
-                    <div className="settings-toggles">
-                        <div className="toggle-row">
-                            <div>
-                                <div className="toggle-label">Bildirimler</div>
-                                <div className="toggle-hint">İşlem sonuçları için bildirim göster</div>
-                            </div>
-                            <button
-                                className={`toggle-switch ${notifications ? 'toggle-switch--on' : ''}`}
-                                onClick={() => setNotifications(!notifications)}
-                            >
-                                <div className="toggle-switch__dot" />
-                            </button>
-                        </div>
-                        <div className="toggle-row">
-                            <div>
-                                <div className="toggle-label">Kompakt Mod</div>
-                                <div className="toggle-hint">Tablo satırlarını daha küçük göster</div>
-                            </div>
-                            <button
-                                className={`toggle-switch ${compactMode ? 'toggle-switch--on' : ''}`}
-                                onClick={() => setCompactMode(!compactMode)}
-                            >
-                                <div className="toggle-switch__dot" />
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Database Section */}
-                <div className="settings-card">
-                    <div className="settings-card__header">
-                        <Database size={18} />
-                        <h2>Veritabanı</h2>
-                    </div>
-                    <p className="settings-card__desc">Veritabanı bilgileri ve durum kontrolü.</p>
-                    <div className="db-info">
-                        <div className="db-row">
-                            <span className="db-label">Sağlayıcı</span>
-                            <span className="db-value">PostgreSQL 16 (Oracle)</span>
-                        </div>
-                        <div className="db-row">
-                            <span className="db-label">ORM</span>
-                            <span className="db-value">Prisma</span>
-                        </div>
-                        <div className="db-row">
-                            <span className="db-label">Durum</span>
-                            <span className="db-status db-status--ok">
-                                <span className="db-status__dot" /> Bağlı
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Security Section */}
-                <div className="settings-card">
-                    <div className="settings-card__header">
-                        <Shield size={18} />
-                        <h2>Güvenlik</h2>
-                    </div>
-                    <p className="settings-card__desc">Kimlik doğrulama ve güvenlik bilgileri.</p>
-                    <div className="db-info">
-                        <div className="db-row">
-                            <span className="db-label">Auth Sağlayıcı</span>
-                            <span className="db-value">Yerel Oturum (Oracle PostgreSQL)</span>
-                        </div>
-                        <div className="db-row">
-                            <span className="db-label">Oturum</span>
-                            <span className="db-status db-status--ok">
-                                <span className="db-status__dot" /> Aktif
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Info Banner */}
-            <div className="settings-info">
-                <Info size={16} />
-                <span>FiyatVer Admin v1.0 — Next.js + Prisma + Oracle PostgreSQL</span>
-            </div>
-
-
+          <h1 className="adm-title">Görünüm &amp; Yayın Ayarları</h1>
+          <p className="adm-subtitle">
+            Yönetim stüdyosunun çalışma temasını, tablo satır yoğunluğunu ve canlı sitedeki vitrin sayfalarının anlık yenilenmesini buradan kontrol edin.
+          </p>
         </div>
-    );
+      </header>
+
+      <div className="st-grid">
+        {/* 1. Theme & Studio Comfort */}
+        <section className="adm-sheet">
+          <div className="adm-sheet__head">
+            <div>
+              <h2 className="adm-sheet__title">
+                <Palette size={16} /> Çalışma Ortamı &amp; Tema
+              </h2>
+              <p className="adm-sheet__sub">
+                Aydınlık porselen stüdyo veya sıcak grafit koyu görünüm arasında geçiş yapın
+              </p>
+            </div>
+          </div>
+
+          <div className="adm-sheet__body st-stack">
+            <div className="st-theme-row">
+              {(
+                [
+                  { key: 'light', label: 'Açık Stüdyo', desc: 'Aydınlık taş ve beyaz kağıt', Icon: Sun },
+                  { key: 'dark', label: 'Koyu Grafit', desc: 'Düşük ışıkta göz yormayan yüzey', Icon: Moon },
+                  { key: 'system', label: 'Cihaz Ayarı', desc: 'Bilgisayarınızın temasına uyar', Icon: Monitor },
+                ] as const
+              ).map(({ key, label, desc, Icon }) => {
+                const active = themeMode === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => handleThemeChange(key)}
+                    className={`st-theme-card${active ? ' st-theme-card--on' : ''}`}
+                  >
+                    <Icon size={18} />
+                    <strong>{label}</strong>
+                    <span>{desc}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="st-toggle-row">
+              <div>
+                <div className="st-toggle-title">Sıkıştırılmış Tablo Görünümü</div>
+                <div className="st-toggle-sub">
+                  Paketler, modeller ve üyeler tablolarında tek ekrana daha fazla satır sığdırır
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={compactMode}
+                className={`adm-btn adm-btn--sm${compactMode ? ' adm-btn--accent' : ''}`}
+                onClick={() => setCompactMode((v) => !v)}
+              >
+                {compactMode ? 'Açık' : 'Kapalı'}
+              </button>
+            </div>
+
+            <div className="st-toggle-row">
+              <div>
+                <div className="st-toggle-title">Kaydetme Onay Bildirimleri</div>
+                <div className="st-toggle-sub">
+                  Satır içi fiyat ve katalog güncellemelerinden sonra görsel onay etiketi gösterir
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={notifications}
+                className={`adm-btn adm-btn--sm${notifications ? ' adm-btn--accent' : ''}`}
+                onClick={() => setNotifications((v) => !v)}
+              >
+                {notifications ? 'Açık' : 'Kapalı'}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* 2. Live Storefront Refresh & Automation Schedule */}
+        <div className="st-stack">
+          <section className="adm-sheet">
+            <div className="adm-sheet__head">
+              <div>
+                <h2 className="adm-sheet__title">
+                  <SlidersHorizontal size={16} /> Canlı Vitrin Görünümünü Yenile
+                </h2>
+                <p className="adm-sheet__sub">
+                  Ziyaretçilerin gördüğü tüm fiyat listelerini, kampanya sayfalarını ve arama sonuçlarını anında tazeler
+                </p>
+              </div>
+            </div>
+
+            <div className="adm-sheet__body st-stack">
+              <p style={{ fontSize: '0.83rem', color: 'var(--adm-ink-2)', lineHeight: 1.55 }}>
+                Yönetim stüdyosundan yaptığınız marka, model ve fiyat düzenlemeleri otomatik olarak yayına yansır. Dışarıdan toplu veri aktardığınızda tüm vitrin sayfalarını tek dokunuşla buradan yenileyebilirsiniz.
+              </p>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={handlePurgeCaches}
+                  disabled={isPurging}
+                  className="adm-btn adm-btn--primary"
+                >
+                  <RefreshCw size={15} className={isPurging ? 'adm-spin' : ''} />
+                  <span>
+                    {isPurging ? 'Vitrin Sayfaları Yenileniyor...' : 'Tüm Vitrin Sayfalarını Şimdi Yenile'}
+                  </span>
+                </button>
+
+                {lastPurgedAt && (
+                  <span className="adm-pill adm-pill--emerald">
+                    <CheckCircle2 size={12} /> Son yenileme: {lastPurgedAt}
+                  </span>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <section className="adm-sheet">
+            <div className="adm-sheet__head">
+              <div>
+                <h2 className="adm-sheet__title">
+                  <Clock size={16} /> Otomatik Fiyat Takip &amp; Koruma Kuralları
+                </h2>
+                <p className="adm-sheet__sub">Arka planda çalışan günlük kontrol standartları</p>
+              </div>
+            </div>
+
+            <div className="adm-sheet__body st-rules">
+              <div className="st-rule">
+                <span className="st-rule__lbl">Günlük Kontrol Saatleri</span>
+                <strong className="st-rule__val">Her gün 08:30 ve 14:30</strong>
+              </div>
+              <div className="st-rule">
+                <span className="st-rule__lbl">Hatalı Fiyat Koruması</span>
+                <strong className="st-rule__val">
+                  Aşırı sıçrama ve bozuk sıfır (0 ₺) kayıtları otomatik karantinaya alınır
+                </strong>
+              </div>
+              <div className="st-rule">
+                <span className="st-rule__lbl">Yönetim Erişimi</span>
+                <strong className="st-rule__val" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <ShieldCheck size={14} style={{ color: 'var(--adm-accent)' }} />
+                  Şifreli yönetici oturumu ve işlem kaydı koruması aktif
+                </strong>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <style jsx>{`
+        .st-grid {
+          display: grid;
+          grid-template-columns: 1.1fr 1fr;
+          gap: 1.25rem;
+          align-items: start;
+        }
+        .st-stack {
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+        }
+        .st-theme-row {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 0.65rem;
+        }
+        .st-theme-card {
+          padding: 0.9rem;
+          border-radius: 12px;
+          border: 1px solid var(--adm-border);
+          background: var(--adm-surface-2);
+          color: var(--adm-ink);
+          font-family: inherit;
+          text-align: left;
+          cursor: pointer;
+          display: flex;
+          flex-direction: column;
+          gap: 0.3rem;
+          transition: border-color 0.15s, background 0.15s;
+        }
+        .st-theme-card:hover {
+          border-color: var(--adm-border-strong);
+        }
+        .st-theme-card--on {
+          background: var(--adm-surface);
+          border-color: var(--adm-accent);
+        }
+        .st-theme-card strong {
+          font-size: 0.85rem;
+          margin-top: 0.2rem;
+        }
+        .st-theme-card span {
+          font-size: 0.72rem;
+          color: var(--adm-ink-3);
+          line-height: 1.35;
+        }
+        .st-toggle-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          padding: 0.85rem 0.95rem;
+          border-radius: 12px;
+          border: 1px solid var(--adm-border);
+          background: var(--adm-surface-2);
+        }
+        .st-toggle-title {
+          font-size: 0.85rem;
+          font-weight: 700;
+          color: var(--adm-ink);
+        }
+        .st-toggle-sub {
+          font-size: 0.75rem;
+          color: var(--adm-ink-3);
+          margin-top: 2px;
+        }
+        .st-rules {
+          display: flex;
+          flex-direction: column;
+          gap: 0.65rem;
+        }
+        .st-rule {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          padding-bottom: 0.65rem;
+          border-bottom: 1px solid var(--adm-border);
+        }
+        .st-rule:last-child {
+          padding-bottom: 0;
+          border-bottom: none;
+        }
+        .st-rule__lbl {
+          font-size: 0.74rem;
+          color: var(--adm-ink-3);
+          font-weight: 600;
+        }
+        .st-rule__val {
+          font-size: 0.84rem;
+          color: var(--adm-ink);
+        }
+        @media (max-width: 980px) {
+          .st-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+        @media (max-width: 560px) {
+          .st-theme-row {
+            grid-template-columns: 1fr;
+          }
+        }
+      `}</style>
+    </div>
+  );
 }

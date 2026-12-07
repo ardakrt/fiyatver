@@ -15,6 +15,7 @@ import {
   Receipt,
   ShieldCheck,
 } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import FavoriteButton from '@/components/FavoriteButton';
 import PriceAlertModal from '@/components/PriceAlertModal';
 import PriceHistoryChart from '@/components/PriceHistoryChart';
@@ -52,10 +53,10 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
       <div className="md-wrap">
         <nav className="md-crumb" aria-label="Sayfa yolu">
           <Link href="/motosiklet">
-            <ArrowLeft size={14} /> Motosiklet
+            <ArrowLeft size={14} /> Motosiklet Markaları
           </Link>
           <span>/</span>
-          <Link href={`/motosiklet/${data.brand.slug}`}>{data.brand.name}</Link>
+          <Link href={`/motosiklet?brand=${data.brand.slug}`}>{data.brand.name}</Link>
           <span>/</span>
           <strong>{data.name}</strong>
         </nav>
@@ -114,8 +115,12 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
 
           <div className="md-info-col">
             <div className="md-badges">
-              <Link href={`/motosiklet/${data.brand.slug}`} className="md-brand-chip">
-                {data.brand.name}
+              <Link
+                href={`/motosiklet?brand=${data.brand.slug}`}
+                className="md-brand-chip"
+              >
+                <BrandLogo name={data.brand.name} slug={data.brand.slug} />
+                <span>{data.brand.name}</span>
               </Link>
               <span className="md-chip">{data.bodyLabel}</span>
               <span className={`md-chip md-chip--lic md-chip--${activeTrim.licenseClass}`}>
@@ -327,7 +332,8 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
         .md-qspec strong { display: block; font-size: 0.84rem; font-weight: 700; color: var(--fg-primary); }
         .md-info-col { display: flex; flex-direction: column; gap: 1rem; }
         .md-badges { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
-        .md-brand-chip { padding: 4px 10px; border-radius: 7px; border: 1px solid var(--border-highlight); background: var(--bg-surface); color: var(--fg-primary); font-size: 0.75rem; font-weight: 700; text-decoration: none; }
+        .md-brand-chip { display: inline-flex; align-items: center; gap: 0.5rem; padding: 4px 10px; border-radius: 7px; border: 1px solid var(--border-highlight); background: var(--bg-surface); color: var(--fg-primary); font-size: 0.75rem; font-weight: 700; text-decoration: none; }
+        .md-brand-chip .card-icon, .md-brand-chip .card-icon.brand-logo-box--wide { width: auto; max-width: 52px; height: 18px; }
         .md-chip { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 7px; border: 1px solid var(--border-subtle); background: var(--bg-glass); color: var(--fg-secondary); font-size: 0.73rem; font-weight: 700; }
         .md-chip--B { color: #10b981; border-color: rgba(16, 185, 129, 0.35); }
         .md-chip--A1 { color: #60a5fa; border-color: rgba(59, 130, 246, 0.35); }

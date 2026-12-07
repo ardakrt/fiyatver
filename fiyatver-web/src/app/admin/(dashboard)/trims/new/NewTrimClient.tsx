@@ -1,291 +1,293 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import { createTrim } from '@/app/admin/(dashboard)/actions';
-import { ArrowLeft, Package, Fuel, Settings2, Zap, ChevronDown, Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import {
+  AlertCircle,
+  ArrowLeft,
+  BatteryCharging,
+  Fuel,
+  Gauge,
+  Plus,
+  Search,
+  Settings2,
+  Zap,
+} from 'lucide-react';
+import { createTrim } from '@/app/admin/(dashboard)/actions';
 
 interface ModelOption {
-    id: string;
-    name: string;
-    brand: { name: string };
+  id: string;
+  name: string;
+  brand: { name: string };
 }
 
-/* ── Yakıt seçenekleri ── */
 const FUEL_OPTIONS = [
-    { value: 'Benzin', label: 'Benzin', icon: '⛽' },
-    { value: 'Dizel', label: 'Dizel', icon: '🛢️' },
-    { value: 'Hibrit', label: 'Hibrit', icon: '🔋' },
-    { value: 'Elektrik', label: 'Elektrik', icon: '⚡' },
-];
+  { value: 'Benzin', label: 'Benzin', Icon: Fuel },
+  { value: 'Hibrit', label: 'Hibrit', Icon: BatteryCharging },
+  { value: 'Elektrik', label: 'Elektrik', Icon: Zap },
+  { value: 'Dizel', label: 'Dizel', Icon: Gauge },
+] as const;
 
-/* ── Vites seçenekleri ── */
 const GEAR_OPTIONS = [
-    { value: 'Manuel', label: 'Manuel' },
-    { value: 'Otomatik', label: 'Otomatik' },
-];
-
-/* ── Seçim çipi ── */
-function ChipGroup<T extends string>({
-    options, value, onChange
-}: {
-    options: { value: T; label: string; icon?: string }[];
-    value: T | '';
-    onChange: (v: T | '') => void;
-}) {
-    return (
-        <div className="nt-chips">
-            {options.map(o => (
-                <button
-                    key={o.value}
-                    type="button"
-                    className={`nt-chip ${value === o.value ? 'nt-chip--on' : ''}`}
-                    onClick={() => onChange(value === o.value ? '' : o.value)}
-                >
-                    {o.icon && <span>{o.icon}</span>}
-                    {o.label}
-                </button>
-            ))}
-        </div>
-    );
-}
+  { value: 'Otomatik', label: 'Otomatik' },
+  { value: 'Manuel', label: 'Manuel' },
+] as const;
 
 export default function NewTrimClient({ models }: { models: ModelOption[] }) {
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
-    const [modelId, setModelId] = useState('');
-    const [fuel, setFuel] = useState('');
-    const [gear, setGear] = useState('');
-    const [modelSearch, setModelSearch] = useState('');
-    const [modelOpen, setModelOpen] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [modelId, setModelId] = useState('');
+  const [fuel, setFuel] = useState('Benzin');
+  const [gear, setGear] = useState('Otomatik');
+  const [modelSearch, setModelSearch] = useState('');
 
-    /* Seçili model */
-    const selectedModel = useMemo(
-        () => models.find(m => m.id === modelId),
-        [models, modelId]
-    );
+  const selectedModel = useMemo(
+    () => models.find((m) => m.id === modelId),
+    [models, modelId]
+  );
 
-    /* Filtrelenmiş model listesi */
-    const filteredModels = useMemo(() => {
-        const q = modelSearch.toLowerCase();
-        if (!q) return models;
-        return models.filter(m =>
-            m.name.toLowerCase().includes(q) ||
-            m.brand.name.toLowerCase().includes(q)
-        );
-    }, [models, modelSearch]);
+  const filteredModels = useMemo(() => {
+    const q = modelSearch.trim().toLowerCase();
+    if (!q) return models.slice(0, 80);
+    return models
+      .filter(
+        (m) =>
+          m.name.toLowerCase().includes(q) ||
+          m.brand.name.toLowerCase().includes(q) ||
+          `${m.brand.name} ${m.name}`.toLowerCase().includes(q)
+      )
+      .slice(0, 80);
+  }, [models, modelSearch]);
 
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        setLoading(true);
-        setError('');
-        const formData = new FormData(e.currentTarget);
-        formData.set('fuel', fuel);
-        formData.set('gear', gear);
-        formData.set('modelId', modelId);
-        const result = await createTrim(formData);
-        if (result?.error) {
-            setError(result.error);
-            setLoading(false);
-        }
-    };
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!modelId) {
+      setError('Lütfen paketin bağlı olacağı aracı seçin.');
+      return;
+    }
+    setLoading(true);
+    setError('');
+    const formData = new FormData(e.currentTarget);
+    formData.set('fuel', fuel);
+    formData.set('gear', gear);
+    formData.set('modelId', modelId);
+    const result = await createTrim(formData);
+    if (result?.error) {
+      setError(result.error);
+      setLoading(false);
+    }
+  };
 
-    return (
-        <div className="nt-root">
-
-            {/* ── Başlık ── */}
-            <div className="nt-header">
-                <Link href="/admin/trims" className="nt-back">
-                    <ArrowLeft size={16} strokeWidth={2} />
-                </Link>
-                <div>
-                    <h1 className="nt-title">Yeni Paket</h1>
-                    <p className="nt-sub">Araç paket bilgilerini girin</p>
-                </div>
-            </div>
-
-            {/* ── Form kartı ── */}
-            <div className="nt-card">
-
-                {error && (
-                    <div className="nt-error">
-                        <span>⚠️</span> {error}
-                    </div>
-                )}
-
-                <form onSubmit={handleSubmit} className="nt-form">
-
-                    {/* Model seçici */}
-                    <div className="nt-field">
-                        <label className="nt-label">
-                            Model <span className="nt-req">*</span>
-                        </label>
-                        <div className="nt-select-wrap">
-                            <button
-                                type="button"
-                                className={`nt-select-btn ${modelOpen ? 'nt-select-btn--open' : ''} ${!modelId ? 'nt-select-btn--empty' : ''}`}
-                                onClick={() => setModelOpen(o => !o)}
-                            >
-                                {selectedModel ? (
-                                    <span className="nt-select-val">
-                                        <span className="nt-select-brand">{selectedModel.brand.name}</span>
-                                        <span className="nt-select-arrow">›</span>
-                                        {selectedModel.name}
-                                    </span>
-                                ) : (
-                                    <span className="nt-select-placeholder">Model seçin…</span>
-                                )}
-                                <ChevronDown size={15} className={`nt-select-chevron ${modelOpen ? 'nt-select-chevron--up' : ''}`} />
-                            </button>
-
-                            {modelOpen && (
-                                <div className="nt-dropdown">
-                                    <div className="nt-dropdown-search">
-                                        <Search size={13} />
-                                        <input
-                                            type="text"
-                                            placeholder="Marka veya model ara…"
-                                            aria-label="Marka veya model ara…"
-                                            value={modelSearch}
-                                            onChange={e => setModelSearch(e.target.value)}
-                                            className="nt-dropdown-input"
-                                        />
-                                    </div>
-                                    <div className="nt-dropdown-list">
-                                        {filteredModels.length === 0 ? (
-                                            <div className="nt-dropdown-empty">Sonuç bulunamadı</div>
-                                        ) : (
-                                            filteredModels.map(m => (
-                                                <button
-                                                    key={m.id}
-                                                    type="button"
-                                                    className={`nt-dropdown-item ${modelId === m.id ? 'nt-dropdown-item--on' : ''}`}
-                                                    onClick={() => {
-                                                        setModelId(m.id);
-                                                        setModelOpen(false);
-                                                        setModelSearch('');
-                                                    }}
-                                                >
-                                                    <span className="nt-dropdown-brand">{m.brand.name}</span>
-                                                    <span className="nt-dropdown-sep">›</span>
-                                                    <span>{m.name}</span>
-                                                </button>
-                                            ))
-                                        )}
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                        {/* Gizli input — form submit için */}
-                        <input type="hidden" name="modelId" value={modelId} required />
-                    </div>
-
-                    {/* Divider */}
-                    <div className="nt-divider" />
-
-                    {/* Paket adı */}
-                    <div className="nt-field">
-                        <label className="nt-label" htmlFor="trim-name">
-                            Paket Adı <span className="nt-req">*</span>
-                        </label>
-                        <input
-                            id="trim-name"
-                            name="name"
-                            type="text"
-                            className="nt-input"
-                            aria-label="Paket Adı"
-                            placeholder="Örn: 1.5 Vision, Comfort Plus…"
-                            required
-                        />
-                    </div>
-
-                    {/* Motor */}
-                    <div className="nt-field">
-                        <label className="nt-label" htmlFor="trim-engine">
-                            <Settings2 size={13} /> Motor Hacmi
-                        </label>
-                        <input
-                            id="trim-engine"
-                            name="engine"
-                            type="text"
-                            className="nt-input"
-                            aria-label="Motor Hacmi"
-                            placeholder="Örn: 1.5L, 2.0T, 100 kW…"
-                        />
-                    </div>
-
-                    {/* Divider */}
-                    <div className="nt-divider" />
-
-                    {/* Yakıt */}
-                    <div className="nt-field">
-                        <label className="nt-label">
-                            <Fuel size={13} /> Yakıt Tipi
-                        </label>
-                        <ChipGroup
-                            options={FUEL_OPTIONS}
-                            value={fuel as typeof FUEL_OPTIONS[number]['value'] | ''}
-                            onChange={v => setFuel(v)}
-                        />
-                        <input type="hidden" name="fuel" value={fuel} />
-                    </div>
-
-                    {/* Vites */}
-                    <div className="nt-field">
-                        <label className="nt-label">
-                            <Zap size={13} /> Vites Tipi
-                        </label>
-                        <ChipGroup
-                            options={GEAR_OPTIONS}
-                            value={gear as typeof GEAR_OPTIONS[number]['value'] | ''}
-                            onChange={v => setGear(v)}
-                        />
-                        <input type="hidden" name="gear" value={gear} />
-                    </div>
-
-                    {/* Divider */}
-                    <div className="nt-divider" />
-
-                    {/* Özet önizleme */}
-                    {(modelId || fuel || gear) && (
-                        <div className="nt-preview">
-                            <Package size={13} />
-                            <span className="nt-preview__text">
-                                {selectedModel ? `${selectedModel.brand.name} ${selectedModel.name}` : '—'}
-                                {fuel && <> · {fuel}</>}
-                                {gear && <> · {gear}</>}
-                            </span>
-                        </div>
-                    )}
-
-                    {/* Aksiyonlar */}
-                    <div className="nt-actions">
-                        <Link href="/admin/trims" className="nt-cancel">
-                            İptal
-                        </Link>
-                        <button
-                            type="submit"
-                            className="nt-submit"
-                            disabled={loading || !modelId}
-                        >
-                            {loading ? (
-                                <>
-                                    <span className="nt-spinner" />
-                                    Kaydediliyor…
-                                </>
-                            ) : (
-                                <>
-                                    <Package size={15} strokeWidth={2} />
-                                    Paket Oluştur
-                                </>
-                            )}
-                        </button>
-                    </div>
-
-                </form>
-            </div>
-
-
+  return (
+    <div className="adm-page adm-form-shell">
+      <header className="adm-page-head">
+        <div>
+          <Link href="/admin/trims" className="adm-btn adm-btn--sm" style={{ marginBottom: '0.6rem' }}>
+            <ArrowLeft size={14} /> Paketlere Dön
+          </Link>
+          <h1 className="adm-title">Yeni Donanım Paketi &amp; Fiyat Ekle</h1>
+          <p className="adm-subtitle">
+            Mevcut bir modele yeni motor/donanım versiyonu ve başlangıç anahtar teslim fiyatını tek adımda ekleyin.
+          </p>
         </div>
-    );
+      </header>
+
+      {error && (
+        <div className="adm-alert" role="alert">
+          <AlertCircle size={16} />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="adm-sheet">
+        <div className="adm-sheet__body adm-form-grid">
+          {/* Searchable Model Picker */}
+          <div className="adm-field adm-field--full">
+            <label htmlFor="trim-model-search" className="adm-label">
+              1. Araç Modeli Seçin
+            </label>
+            <div className="adm-search" style={{ maxWidth: '100%' }}>
+              <Search size={15} />
+              <input
+                id="trim-model-search"
+                type="text"
+                className="adm-search__input"
+                placeholder="Marka veya model yazarak filtreleyin (örn. Renault Clio)..."
+                value={modelSearch}
+                onChange={(e) => setModelSearch(e.target.value)}
+              />
+            </div>
+
+            <select
+              aria-label="Araç modeli seçimi"
+              className="adm-select"
+              value={modelId}
+              onChange={(e) => setModelId(e.target.value)}
+              required
+              style={{ marginTop: '0.4rem' }}
+            >
+              <option value="">
+                Listeden model seçin ({filteredModels.length} eşleşen)...
+              </option>
+              {filteredModels.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.brand.name} — {m.name}
+                </option>
+              ))}
+            </select>
+            {selectedModel && (
+              <span className="adm-hint">
+                Seçilen araç: <strong>{selectedModel.brand.name} {selectedModel.name}</strong>
+              </span>
+            )}
+          </div>
+
+          <div className="adm-field">
+            <label htmlFor="new-trim-name" className="adm-label">
+              Donanım Paketi Adı
+            </label>
+            <input
+              id="new-trim-name"
+              name="name"
+              type="text"
+              className="adm-input"
+              placeholder="Örn: Techno Esprit Alpine"
+              required
+            />
+          </div>
+
+          <div className="adm-field">
+            <label htmlFor="new-trim-engine" className="adm-label">
+              Motor Tanımı
+            </label>
+            <input
+              id="new-trim-engine"
+              name="engine"
+              type="text"
+              className="adm-input"
+              placeholder="Örn: 1.2 E-Tech Full Hybrid"
+            />
+          </div>
+
+          {/* Fuel Selector */}
+          <div className="adm-field">
+            <span className="adm-label">Yakıt Tipi</span>
+            <div className="adm-tabs" style={{ width: '100%' }}>
+              {FUEL_OPTIONS.map(({ value, label, Icon }) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`adm-tab${fuel === value ? ' adm-tab--active' : ''}`}
+                  onClick={() => setFuel(value)}
+                  style={{ flex: 1, justifyContent: 'center' }}
+                >
+                  <Icon size={13} />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Gear Selector */}
+          <div className="adm-field">
+            <span className="adm-label">Şanzıman</span>
+            <div className="adm-tabs" style={{ width: '100%' }}>
+              {GEAR_OPTIONS.map((g) => (
+                <button
+                  key={g.value}
+                  type="button"
+                  className={`adm-tab${gear === g.value ? ' adm-tab--active' : ''}`}
+                  onClick={() => setGear(g.value)}
+                  style={{ flex: 1, justifyContent: 'center' }}
+                >
+                  <Settings2 size={13} />
+                  <span>{g.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="adm-field">
+            <label htmlFor="new-trim-hp" className="adm-label">
+              Motor Gücü (BG, Opsiyonel)
+            </label>
+            <input
+              id="new-trim-hp"
+              name="powerHp"
+              type="number"
+              min={1}
+              max={2500}
+              className="adm-input"
+              placeholder="Örn: 145"
+            />
+          </div>
+
+          <div className="adm-field">
+            <label htmlFor="new-trim-range" className="adm-label">
+              WLTP Menzil (km, Elektrikli İse)
+            </label>
+            <input
+              id="new-trim-range"
+              name="wltpRangeKm"
+              type="number"
+              min={1}
+              max={2000}
+              className="adm-input"
+              placeholder="Örn: 523"
+            />
+          </div>
+
+          <div className="adm-field">
+            <label htmlFor="new-trim-amount" className="adm-label">
+              Anahtar Teslim Liste Fiyatı (₺)
+            </label>
+            <input
+              id="new-trim-amount"
+              name="amount"
+              type="number"
+              min={1}
+              step="1"
+              className="adm-input"
+              placeholder="Örn: 1795000"
+            />
+            <span className="adm-hint">Girildiğinde paketin ilk fiyat kaydı da otomatik oluşturulur</span>
+          </div>
+
+          <div className="adm-field">
+            <label htmlFor="new-trim-campaign" className="adm-label">
+              Kampanyalı Fiyat (₺, Opsiyonel)
+            </label>
+            <input
+              id="new-trim-campaign"
+              name="campaignAmount"
+              type="number"
+              min={1}
+              step="1"
+              className="adm-input"
+              placeholder="İndirim yoksa boş bırakın"
+            />
+          </div>
+        </div>
+
+        <div
+          style={{
+            padding: '0.9rem 1.25rem',
+            borderTop: '1px solid var(--adm-border)',
+            background: 'var(--adm-surface-2)',
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '0.5rem',
+          }}
+        >
+          <Link href="/admin/trims" className="adm-btn">
+            Vazgeç
+          </Link>
+          <button type="submit" className="adm-btn adm-btn--primary" disabled={loading}>
+            <Plus size={15} />
+            <span>{loading ? 'Kaydediliyor...' : 'Paketi ve Fiyatı Kaydet'}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  );
 }

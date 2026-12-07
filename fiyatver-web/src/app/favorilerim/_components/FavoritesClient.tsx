@@ -175,13 +175,16 @@ export default function FavoritesClient({
 
   useEffect(() => {
     if (isAuthenticated) return;
-    void loadGuestGarage();
+    const timer = window.setTimeout(() => {
+      void loadGuestGarage();
+    }, 0);
     const onChanged = () => {
       void loadGuestGarage();
     };
     window.addEventListener(FAVORITES_CHANGED_EVENT, onChanged);
     window.addEventListener('storage', onChanged);
     return () => {
+      window.clearTimeout(timer);
       window.removeEventListener(FAVORITES_CHANGED_EVENT, onChanged);
       window.removeEventListener('storage', onChanged);
     };

@@ -156,8 +156,11 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (!user) return;
-    if (activeTab === 'security') void loadSessions();
-    if (activeTab === 'garage') void loadGarageAndAlerts();
+    const timer = window.setTimeout(() => {
+      if (activeTab === 'security') void loadSessions();
+      if (activeTab === 'garage') void loadGarageAndAlerts();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [activeTab, user, loadSessions, loadGarageAndAlerts]);
 
   const handleUpdateName = async (e: React.FormEvent<HTMLFormElement>) => {

@@ -434,10 +434,15 @@ function CompareWorkspace() {
 
   useEffect(() => {
     if (!isGuestAuth) return;
-    void loadGuestFavorites();
+    const timer = window.setTimeout(() => {
+      void loadGuestFavorites();
+    }, 0);
     const onChanged = () => void loadGuestFavorites();
     window.addEventListener(FAVORITES_CHANGED_EVENT, onChanged);
-    return () => window.removeEventListener(FAVORITES_CHANGED_EVENT, onChanged);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener(FAVORITES_CHANGED_EVENT, onChanged);
+    };
   }, [isGuestAuth, loadGuestFavorites]);
 
   const favorites = isGuestAuth ? guestFavs : cloudFavorites;
@@ -478,21 +483,36 @@ function CompareWorkspace() {
   useEffect(() => {
     if (car1.model && !car1.trim && t1.length > 0) {
       const pick = pickCheapestTrim(t1);
-      if (pick) setCar1((prev) => (prev.model?.slug === car1.model?.slug && !prev.trim ? { ...prev, trim: pick } : prev));
+      if (pick) {
+        const timer = window.setTimeout(() => {
+          setCar1((prev) => (prev.model?.slug === car1.model?.slug && !prev.trim ? { ...prev, trim: pick } : prev));
+        }, 0);
+        return () => window.clearTimeout(timer);
+      }
     }
   }, [car1.model, car1.trim, t1]);
 
   useEffect(() => {
     if (car2.model && !car2.trim && t2.length > 0) {
       const pick = pickCheapestTrim(t2);
-      if (pick) setCar2((prev) => (prev.model?.slug === car2.model?.slug && !prev.trim ? { ...prev, trim: pick } : prev));
+      if (pick) {
+        const timer = window.setTimeout(() => {
+          setCar2((prev) => (prev.model?.slug === car2.model?.slug && !prev.trim ? { ...prev, trim: pick } : prev));
+        }, 0);
+        return () => window.clearTimeout(timer);
+      }
     }
   }, [car2.model, car2.trim, t2]);
 
   useEffect(() => {
     if (showThird && car3.model && !car3.trim && t3.length > 0) {
       const pick = pickCheapestTrim(t3);
-      if (pick) setCar3((prev) => (prev.model?.slug === car3.model?.slug && !prev.trim ? { ...prev, trim: pick } : prev));
+      if (pick) {
+        const timer = window.setTimeout(() => {
+          setCar3((prev) => (prev.model?.slug === car3.model?.slug && !prev.trim ? { ...prev, trim: pick } : prev));
+        }, 0);
+        return () => window.clearTimeout(timer);
+      }
     }
   }, [showThird, car3.model, car3.trim, t3]);
 
