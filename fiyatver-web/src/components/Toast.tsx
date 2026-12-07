@@ -29,6 +29,7 @@ interface Notification {
     icon?: React.ReactNode;
     avatarUrl?: string;
     duration: number;
+    top?: number;
 }
 
 interface ToastContextType {
@@ -41,6 +42,15 @@ interface ToastContextType {
 }
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
+
+/** Navbar kapsülünün (normal/kompakt/mobil) gerçek alt kenarının 12px altı. */
+function getToastTop(): number | undefined {
+    if (typeof document === 'undefined') return undefined;
+    const bar = document.querySelector('.gh__bar');
+    if (!bar) return undefined;
+    const bottom = bar.getBoundingClientRect().bottom;
+    return bottom > 0 && bottom < 200 ? Math.round(bottom + 12) : undefined;
+}
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
     const [notif, setNotif] = useState<Notification | null>(null);
@@ -82,6 +92,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             icon: options.icon,
             avatarUrl: options.avatarUrl,
             duration,
+            top: getToastTop(),
         });
 
         // Haptic Feedback (Mobil Titreşim Desteği)
@@ -137,6 +148,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             {notif && (
                 <div
                     className={`di di--${notif.type} ${notif.exiting ? 'di--out' : 'di--in'}`}
+                    style={notif.top ? { top: notif.top } : undefined}
                     role="alert"
                     aria-live="polite"
                 >
@@ -176,100 +188,74 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
             <style jsx global>{`
                 /*
-                 * Dynamic Island — Header'ın doğrudan uzantısı
+                 * Floating notification pill — navbar kapsülünün hemen altında, onun görsel dilinde.
+                 * Header: top 14px + ~60px bar (masaüstü alt kenar ≈ 87px, mobil ≈ 75px).
                  */
                 .di {
                     position: fixed;
-                    top: 52px; /* GhHeader yüksekliğinin hemen arkası */
+                    top: 98px;
                     left: 50%;
-                    z-index: 99;
+                    z-index: 99; /* navbar'ın arkasından süzülür, sonra tamamen görünür */
 
                     display: flex;
                     align-items: center;
-                    gap: 12px;
-                    padding: 12px 24px 14px 20px;
+                    gap: 10px;
+                    max-width: calc(100vw - 32px);
+                    min-height: 44px;
+                    padding: 9px 18px 9px 11px;
 
-                    background: rgba(0, 0, 0, 0.55);
-                    backdrop-filter: blur(48px) saturate(300%) brightness(0.85);
-                    -webkit-backdrop-filter: blur(48px) saturate(300%) brightness(0.85);
-                    
-                    border: 1px solid rgba(255, 255, 255, 0.03);
-                    border-top: none;
-                    border-radius: 0 0 99px 99px;
+                    background: rgba(12, 12, 14, 0.9);
+                    backdrop-filter: blur(28px) saturate(180%);
+                    -webkit-backdrop-filter: blur(28px) saturate(180%);
+
+                    border: 1px solid rgba(255, 255, 255, 0.09);
+                    border-radius: 99px;
+                    box-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.6), inset 0 0.5px 0 rgba(255, 255, 255, 0.1);
 
                     white-space: nowrap;
                     transform-origin: top center;
-                    will-change: transform, opacity, width, box-shadow;
-                    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
-                                opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-                                box-shadow 0.4s ease,
-                                background-color 0.4s ease;
+                    will-change: transform, opacity;
                 }
 
-                /* 5. Gelişmiş Yanıp Sönen Glow (Pulsing Border Glow) */
-                .di--success, .di--error {
-                    border-color: transparent !important;
-                }
-                .di--success::after, .di--error::after {
-                    content: "";
-                    position: absolute;
-                    inset: 0;
-                    border-radius: inherit;
-                    pointer-events: none;
-                    z-index: -1;
-                    border: 1px solid transparent; 
-                    border-top: none;
-                }
-
-                .di--success::after {
-                    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), inset 0 0.5px 0 rgba(255, 255, 255, 0.05);
-                    animation: di-pulse-success 1.1s ease-in-out infinite alternate;
-                }
-
-                .di--error::after {
-                    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), inset 0 0.5px 0 rgba(255, 255, 255, 0.05);
-                    animation: di-pulse-error 1.1s ease-in-out infinite alternate;
-                }
-
-                @keyframes di-pulse-success {
-                    0%   { 
-                        border-color: rgba(16, 185, 129, 0.1);
-                        box-shadow: 0 2px 14px rgba(0, 0, 0, 0.4), inset 0 0.5px 0 rgba(255, 255, 255, 0.05), 0 0 10px rgba(16, 185, 129, 0); 
+                @media (max-width: 768px) {
+                    .di {
+                        top: 84px;
+                        width: max-content;
+                        white-space: normal;
+                        border-radius: 22px;
+                        padding: 10px 16px 10px 11px;
                     }
-                    100% { 
-                        border-color: rgba(16, 185, 129, 0.8);
-                        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), inset 0 0.5px 0 rgba(255, 255, 255, 0.05), 0 0 24px rgba(16, 185, 129, 0.4); 
-                    }
+                    .di__text { line-height: 1.35; }
                 }
 
-                @keyframes di-pulse-error {
-                    0%   { 
-                        border-color: rgba(239, 68, 68, 0.1);
-                        box-shadow: 0 2px 14px rgba(0, 0, 0, 0.4), inset 0 0.5px 0 rgba(255, 255, 255, 0.05), 0 0 10px rgba(239, 68, 68, 0); 
-                    }
-                    100% { 
-                        border-color: rgba(239, 68, 68, 0.8);
-                        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), inset 0 0.5px 0 rgba(255, 255, 255, 0.05), 0 0 24px rgba(239, 68, 68, 0.4); 
-                    }
+                /* Durum vurgusu: ince renkli çerçeve + yumuşak ışıma */
+                .di--success {
+                    border-color: rgba(16, 185, 129, 0.35);
+                    box-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.6), 0 0 22px -6px rgba(16, 185, 129, 0.45),
+                                inset 0 0.5px 0 rgba(255, 255, 255, 0.1);
                 }
-
-                .di--info, .di--loading, .di--custom {
-                    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), 
-                                inset 0 0.5px 0 rgba(255, 255, 255, 0.05);
+                .di--error {
+                    border-color: rgba(239, 68, 68, 0.38);
+                    box-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.6), 0 0 22px -6px rgba(239, 68, 68, 0.45),
+                                inset 0 0.5px 0 rgba(255, 255, 255, 0.1);
                 }
 
                 /* ── animasyonlar ── */
-                .di--in  { animation: di-drop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-                .di--out { animation: di-lift 0.36s cubic-bezier(0.4, 0, 1, 1)    forwards; }
+                .di--in  { animation: di-drop 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+                .di--out { animation: di-lift 0.32s cubic-bezier(0.4, 0, 1, 1)   forwards; }
 
                 @keyframes di-drop {
-                    0%   { opacity: 0; transform: translateX(-50%) translateY(-28px) scaleX(0.4) scaleY(0.15); }
-                    65%  { opacity: 1; transform: translateX(-50%) translateY(5px)   scaleX(1.02) scaleY(1.02); }
-                    100% { opacity: 1; transform: translateX(-50%) translateY(0)     scaleX(1) scaleY(1); }
+                    0%   { opacity: 0; transform: translateX(-50%) translateY(-18px) scale(0.92); }
+                    60%  { opacity: 1; transform: translateX(-50%) translateY(2px)   scale(1.01); }
+                    100% { opacity: 1; transform: translateX(-50%) translateY(0)     scale(1); }
                 }
                 @keyframes di-lift {
-                    0%   { opacity: 1; transform: translateX(-50%) translateY(0)     scaleX(1) scaleY(1); }
-                    100% { opacity: 0; transform: translateX(-50%) translateY(-24px) scaleX(0.45) scaleY(0.15); }
+                    0%   { opacity: 1; transform: translateX(-50%) translateY(0)     scale(1); }
+                    100% { opacity: 0; transform: translateX(-50%) translateY(-14px) scale(0.94); }
+                }
+
+                @media (prefers-reduced-motion: reduce) {
+                    .di--in, .di--out { animation-duration: 0.01ms; }
                 }
 
                 /* ── ikon ── */
@@ -279,8 +265,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                     justify-content: center; 
                     flex-shrink: 0; 
                     position: relative; 
-                    width: 22px; 
-                    height: 22px; 
+                    width: 26px; 
+                    height: 26px; 
                     transition: color 0.3s ease; 
                 }
                 .di__icon--success { color: #10b981; }
@@ -290,11 +276,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
                 /* 3. Özel Avatar */
                 .di__avatar {
-                    width: 24px;
-                    height: 24px;
+                    width: 26px;
+                    height: 26px;
                     border-radius: 50%;
                     object-fit: cover;
-                    border: 1.5px solid rgba(255, 255, 255, 0.12);
+                    border: 1.5px solid rgba(255, 255, 255, 0.14);
                     position: absolute;
                     box-shadow: 0 2px 8px rgba(0,0,0,0.5);
                 }
@@ -314,6 +300,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
                 /* ── metin ── */
                 .di__text {
+                    min-width: 0;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
                     font-size: 0.86rem;
                     font-weight: 650;
                     color: var(--fg-primary, rgba(255, 255, 255, 0.95));
@@ -352,18 +341,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                     border-color: rgba(24, 24, 21, 0.12);
                 }
                 [data-theme='light'] .di--success {
-                    box-shadow: 0 10px 30px -8px rgba(20, 20, 18, 0.14);
-                    border-color: rgba(4, 120, 87, 0.28) !important;
+                    box-shadow: 0 10px 30px -8px rgba(20, 20, 18, 0.14), 0 0 18px -6px rgba(4, 120, 87, 0.25);
+                    border-color: rgba(4, 120, 87, 0.3);
                 }
                 [data-theme='light'] .di--error {
-                    box-shadow: 0 10px 30px -8px rgba(20, 20, 18, 0.14);
-                    border-color: rgba(185, 28, 28, 0.28) !important;
-                }
-                [data-theme='light'] .di--success::after,
-                [data-theme='light'] .di--error::after {
-                    animation: none;
-                    box-shadow: none;
-                    border: none;
+                    box-shadow: 0 10px 30px -8px rgba(20, 20, 18, 0.14), 0 0 18px -6px rgba(185, 28, 28, 0.25);
+                    border-color: rgba(185, 28, 28, 0.3);
                 }
                 [data-theme='light'] .di__icon--success { color: #047857; }
                 [data-theme='light'] .di__icon--error   { color: #b91c1c; }

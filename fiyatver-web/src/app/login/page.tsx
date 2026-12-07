@@ -87,7 +87,7 @@ function LoginForm() {
         <>
             <div className="min-h-screen grid lg:grid-cols-2">
                 {/* Sol - Animasyonlu Panel */}
-                <div className="relative hidden lg:flex flex-col justify-between bg-gradient-to-br from-[#09090b] via-[#18181b] to-[#27272a] p-12 text-white overflow-hidden">
+                <div className="relative hidden lg:flex flex-col justify-between bg-gradient-to-br from-[#09090b] via-[#18181b] to-[#27272a] p-12 pt-28 text-white overflow-hidden">
                     {/* Logo */}
                     <div className="relative z-20">
                         <Link href="/" className="flex items-center gap-2 text-xl font-bold tracking-tight">
@@ -123,15 +123,8 @@ function LoginForm() {
                 </div>
 
                 {/* Sağ - Giriş Formu */}
-                <div className="flex items-center justify-center p-8 bg-background">
+                <div className="flex items-center justify-center p-8 pt-28 lg:pt-8 bg-background">
                     <div className="w-full max-w-[420px]">
-                        {/* Mobil Logo */}
-                        <div className="lg:hidden flex items-center justify-center gap-2 text-lg font-semibold mb-12">
-                            <div className="size-8 rounded-lg bg-white/10 flex items-center justify-center">
-                                <Tag className="size-4 text-white rotate-[-45deg]" />
-                            </div>
-                            <span>FiyatVer.</span>
-                        </div>
 
                         {/* Başlık */}
                         <div className="text-center mb-10">
