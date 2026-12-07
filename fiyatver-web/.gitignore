@@ -1,4 +1,4 @@
-﻿# Dependencies
+# Dependencies
 node_modules/
 .pnp
 .pnp.*
@@ -13,7 +13,7 @@ web_modules/
 bower_components/
 
 # Logs
-/logs
+logs
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -80,6 +80,3 @@ vite.config.ts.timestamp-*
 
 # Code analysis / scratch outputs
 codehealth_*
-
-# Local script state
-scripts/progress.json

@@ -2,7 +2,7 @@ import { cache } from 'react';
 import type { Metadata } from 'next';
 import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import ModelPriceClient from './ModelPriceClient';
 import { getSimilarBudgetModels } from '@/lib/alternatives';
 import { isOtvExemptEligible2026, OTV_EXEMPT_CEILING_2026 } from '@/lib/turkey-tax';
@@ -164,6 +164,9 @@ export default async function ModelPricePage({ params }: PageProps) {
 
   if (!model) {
     notFound();
+  }
+  if (model.vehicleCategory === 'Motosiklet') {
+    redirect(`/motosiklet/${brandSlug}/${modelSlug}`);
   }
 
   const latestTimestamp = model.trims.reduce((max, trim) => {

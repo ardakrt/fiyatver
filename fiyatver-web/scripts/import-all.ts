@@ -232,10 +232,20 @@ async function importScrapingData() {
     const reconcileStale = process.argv.includes('--reconcile-stale');
     console.log('=== Akıllı DB İçe Aktarım Başlıyor (Önbellekli & Anomali Korumalı) ===');
 
-    const dataDir = path.join(process.cwd(), '../python_scrapers/data');
+    const freshDirIndex = process.argv.indexOf('--fresh-dir');
+    const freshDir = freshDirIndex === -1 ? undefined : process.argv[freshDirIndex + 1];
+    if (freshDirIndex !== -1 && (!freshDir || freshDir.startsWith('--') || shouldReset)) {
+        throw new Error('--fresh-dir geçerli bir dizin gerektirir ve --reset ile birlikte kullanılamaz.');
+    }
+    const dataDir = freshDir ?? path.join(process.cwd(), '../python_scrapers/data');
     if (!fs.existsSync(dataDir)) {
         console.error(`Veri klasörü bulunamadı: ${dataDir}. Lütfen önce Python scraper'larını çalıştırın.`);
         process.exit(1);
+    }
+
+    const files = fs.readdirSync(dataDir).filter((f) => f.endsWith('.json')).sort();
+    if (freshDir && files.length === 0) {
+        throw new Error('Bu çalışmada aktarılabilecek yeni fiyat dosyası yok.');
     }
 
     const preservedImages = new Map<string, string>();
@@ -279,7 +289,6 @@ async function importScrapingData() {
         ]);
     }
 
-    const files = fs.readdirSync(dataDir).filter((f) => f.endsWith('.json')).sort();
     console.log(`Toplam ${files.length} markanın fiyat dosyası işlenecek...`);
 
     let totalTrims = 0;
@@ -401,8 +410,14 @@ async function importScrapingData() {
             ? existingActiveTrimIdsByBrand.get(existingBrand.id)?.size ?? 0
             : 0;
         const validTrimRows = data.filter(
-            (d) => (d.type || 'trim') === 'trim' && Number(d.price) >= 150_000
+            (d) => (d.type || 'trim') === 'trim' && d.brand && d.model &&
+                Number(d.price) >= 150_000 && Number(d.price) <= 180_000_000
         ).length;
+        if (freshDir && validTrimRows === 0) {
+            failedFiles++;
+            console.warn(`[HATA] ${file}: Geçerli araç fiyatı yok, dosya atlandı.`);
+            continue;
+        }
 
         if (!forceImport && existingBrand && prevActiveCount >= 5 && validTrimRows < Math.ceil(prevActiveCount * 0.35)) {
             quarantinedBrands++;
@@ -419,6 +434,7 @@ async function importScrapingData() {
 
         console.log(`📦 Okunuyor: ${file} (${data.length} satır)`);
 
+        let acceptedTrims = 0;
         for (const item of data) {
             if (!item.brand || !item.model) continue;
 
@@ -676,6 +692,7 @@ async function importScrapingData() {
                     }
                 }
 
+                acceptedTrims++;
                 if (!lastPrice || lastPrice.amount !== priceVal || lastCampaign !== normalizedCampaign) {
                     pendingPrices.push({
                         trimId: trim.id,
@@ -735,6 +752,11 @@ async function importScrapingData() {
                     newOptionPricesAdded++;
                 }
             }
+        }
+        if (freshDir && acceptedTrims === 0) {
+            failedFiles++;
+            if (existingBrand) quarantinedBrandIds.add(existingBrand.id);
+            console.warn(`[HATA] ${file}: Hiçbir araç fiyatı kabul edilmedi.`);
         }
     }
 
@@ -869,7 +891,13 @@ async function importScrapingData() {
         }
     }
 
-    console.log('\n✅ AKTARIM TAMAMLANDI!');
+    const skippedBrands = failedFiles + quarantinedBrands;
+    if (freshDir && skippedBrands > 0) {
+        process.exitCode = skippedBrands === files.length ? 1 : 2;
+        console.warn(`[AKTARIM] ${skippedBrands}/${files.length} marka dosyasındaki araç fiyatları güncellenemedi.`);
+    } else {
+        console.log('\n✅ AKTARIM TAMAMLANDI!');
+    }
     console.log(
         `📊 İşlenen Trim: ${totalTrims} | Opsiyon: ${totalOptions} | Hatalı Dosya: ${failedFiles} | Karantina Marka: ${quarantinedBrands} | Karantina Fiyat: ${quarantinedPrices} | Pasife Alınan Eski Paket: ${staleTrimsDeactivated}`
     );

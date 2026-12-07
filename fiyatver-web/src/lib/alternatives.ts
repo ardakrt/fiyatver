@@ -31,7 +31,7 @@ export interface AlternativeModelItem {
 const getBudgetModelIndex = unstable_cache(
   async (): Promise<BudgetIndexedModel[]> => {
     const models = await prisma.model.findMany({
-      where: { isActive: true, brand: { isActive: true } },
+      where: { isActive: true, vehicleCategory: { not: 'Motosiklet' }, brand: { isActive: true } },
       select: {
         id: true,
         name: true,

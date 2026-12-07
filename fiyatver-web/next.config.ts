@@ -50,6 +50,16 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      {
+        source: "/3d/fiat/egea-sedan",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          {
+            key: "Content-Security-Policy",
+            value: "default-src 'none'; style-src 'unsafe-inline'; frame-src https://sketchfab.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'",
+          },
+        ],
+      },
     ];
   },
   async rewrites() {

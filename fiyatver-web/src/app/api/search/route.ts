@@ -82,7 +82,7 @@ const getCatalogLite = unstable_cache(
       };
     });
   },
-  ['search-catalog-lite-v2'],
+  ['search-catalog-lite-v3'],
   { revalidate: 600, tags: ['search', 'models', 'brands'] }
 );
 
@@ -265,6 +265,12 @@ async function getSearchResults(query: string): Promise<SearchResultItem[]> {
       // 3. Static & Programmatic SEO Pages
       const pages = [
         {
+          label: '2026 Sıfır Motosiklet Fiyatları',
+          sub: 'Honda, Yamaha, KTM, Vespa, Bajaj, CFMOTO, RKS ve tüm markalar',
+          href: '/motosiklet',
+          keywords: ['motosiklet', 'motor', 'scooter', 'naked', 'supersport', 'enduro', 'a1', 'a2'],
+        },
+        {
           label: 'Canlı Zam ve İndirim Zaman Tüneli',
           sub: 'Günlük fiyat değişimleri bülteni',
           href: '/fiyat-degisimleri',
@@ -335,24 +341,40 @@ async function getSearchResults(query: string): Promise<SearchResultItem[]> {
         }
       }
 
-      // 4. Brands
-      const seenBrands = new Map<string, { name: string; slug: string; count: number }>();
+      // 4. Brands (split cleanly between car brands & motorcycle brands)
+      const seenBrands = new Map<string, { name: string; slug: string; carCount: number; motoCount: number }>();
       for (const m of catalog) {
-        const cur = seenBrands.get(m.brandSlug);
-        if (cur) cur.count++;
-        else seenBrands.set(m.brandSlug, { name: m.brandName, slug: m.brandSlug, count: 1 });
+        let cur = seenBrands.get(m.brandSlug);
+        if (!cur) {
+          cur = { name: m.brandName, slug: m.brandSlug, carCount: 0, motoCount: 0 };
+          seenBrands.set(m.brandSlug, cur);
+        }
+        if (m.vehicleCategory === 'Motosiklet') cur.motoCount++;
+        else cur.carCount++;
       }
 
       for (const b of seenBrands.values()) {
         if (normalizeTerm(b.name).includes(normQuery)) {
-          results.push({
-            id: `brand-${b.slug}`,
-            type: 'brand',
-            label: `${b.name} Fiyat Listesi`,
-            sub: `Marka · ${b.count} aktif model`,
-            badge: 'Marka',
-            href: `/fiyatlar/${b.slug}`,
-          });
+          if (b.carCount > 0) {
+            results.push({
+              id: `brand-${b.slug}`,
+              type: 'brand',
+              label: `${b.name} Fiyat Listesi`,
+              sub: `Otomobil · ${b.carCount} aktif model`,
+              badge: 'Marka',
+              href: `/fiyatlar/${b.slug}`,
+            });
+          }
+          if (b.motoCount > 0) {
+            results.push({
+              id: `moto-brand-${b.slug}`,
+              type: 'brand',
+              label: `${b.name} Motosiklet Fiyat Listesi`,
+              sub: `Motosiklet · ${b.motoCount} aktif model`,
+              badge: 'Motosiklet',
+              href: `/motosiklet/${b.slug}`,
+            });
+          }
         }
       }
 
@@ -368,14 +390,21 @@ async function getSearchResults(query: string): Promise<SearchResultItem[]> {
         const bodyLabel = m.bodyType
           ? BODY_TYPE_LABELS[m.bodyType as keyof typeof BODY_TYPE_LABELS] ?? m.bodyType
           : 'Model';
-        const catPrefix = m.vehicleCategory === 'Ticari' ? 'Hafif Ticari · ' : '';
+        const isMoto = m.vehicleCategory === 'Motosiklet';
+        const catPrefix = isMoto
+          ? 'Motosiklet · '
+          : m.vehicleCategory === 'Ticari'
+            ? 'Hafif Ticari · '
+            : '';
         results.push({
           id: m.id,
           type: 'model',
           label: `${m.brandName} ${m.name}`,
           sub: `${catPrefix}${bodyLabel}`,
           badge: m.minPrice ? `${PRICE_FMT.format(m.minPrice)}'den` : undefined,
-          href: `/fiyatlar/${m.brandSlug}/${m.slug}`,
+          href: isMoto
+            ? `/motosiklet/${m.brandSlug}/${m.slug}`
+            : `/fiyatlar/${m.brandSlug}/${m.slug}`,
           modelName: m.name,
           modelSlug: m.slug,
           brandName: m.brandName,
@@ -385,7 +414,7 @@ async function getSearchResults(query: string): Promise<SearchResultItem[]> {
 
       return results.slice(0, 14);
     },
-    ['search-v2', query],
+    ['search-v3', query],
     {
       revalidate: 300,
       tags: ['search', 'models', 'brands'],

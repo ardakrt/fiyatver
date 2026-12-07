@@ -41,3 +41,6 @@ Thumbs.db
 # Unrelated editor theme package at repo root
 /package.json
 /package-lock.json
+
+# Runtime home-dir artifacts from the server (fiyatver user HOME=/opt/fiyatver/web)
+fiyatver-web/.local/

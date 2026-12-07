@@ -9,11 +9,12 @@ import {
   Home, Sun, Moon, Menu as MenuIcon, X, Car,
   GitCompareArrows, LayoutDashboard, LogOut, User, Heart, ChevronDown, Search,
   FileText, Tag, Flame, Calculator, Activity, Bell, BellRing, CheckCheck,
-  TrendingDown, Truck, Sparkles
+  TrendingDown, Truck, Sparkles, Bike
 } from 'lucide-react';
 import SearchComponent from '@/components/ui/animated-glowing-search-bar';
 import { useToast } from '@/components/Toast';
 import { triggerRouteStart } from '@/lib/route-transition';
+import { clearGuestFavorites, getGuestFavoriteIds } from '@/lib/guest-favorites';
 import useSWR from 'swr';
 
 interface HeaderAuthUser {
@@ -114,6 +115,7 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [user, setUser] = useState<HeaderAuthUser | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -124,6 +126,7 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
 
   const profileRef = useRef<HTMLDivElement>(null);
   const bellRef = useRef<HTMLDivElement>(null);
+  const toolsRef = useRef<HTMLDivElement>(null);
   const prevPath = useRef(pathname);
   const spotlightInputRef = useRef<HTMLInputElement>(null);
 
@@ -170,6 +173,7 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
         setMobileOpen(false);
         setProfileOpen(false);
         setBellOpen(false);
+        setToolsOpen(false);
         setSearchOpen(false);
         setSearchQuery('');
       }, 0);
@@ -187,6 +191,8 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
         setProfileOpen(false);
       if (bellRef.current && !bellRef.current.contains(e.target as Node))
         setBellOpen(false);
+      if (toolsRef.current && !toolsRef.current.contains(e.target as Node))
+        setToolsOpen(false);
     };
     document.addEventListener('mousedown', fn);
     return () => document.removeEventListener('mousedown', fn);
@@ -209,6 +215,25 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
         if (data.authenticated && data.user) {
           setUser(data.user);
           setIsAdmin(Boolean(data.isAdmin));
+
+          const pendingGuestIds = getGuestFavoriteIds();
+          if (pendingGuestIds.length > 0) {
+            fetch('/api/favorites/sync', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ modelIds: pendingGuestIds }),
+            })
+              .then((r) => (r.ok ? r.json() : null))
+              .then((syncRes) => {
+                if (syncRes?.ok) {
+                  clearGuestFavorites();
+                  if (syncRes.mergedCount > 0) {
+                    showToast(`${syncRes.mergedCount} yerel favori aracınız hesabınıza aktarıldı.`, { type: 'success' });
+                  }
+                }
+              })
+              .catch(() => {});
+          }
 
           const flag = sessionStorage.getItem('fv_just_logged_in');
           let isJustLoggedIn = !!flag;
@@ -375,6 +400,7 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
       { type: 'action', label: 'Piyasa Endeksi & Top 10', sub: 'Analiz', icon: <Activity size={18} />, action: () => handleSearchSelect('/piyasa') },
       { type: 'action', label: '2026 MTV & TCO Maliyet Hesaplayıcı', sub: 'Hesaplayıcı', icon: <Calculator size={18} />, action: () => handleSearchSelect('/maliyet') },
       { type: 'action', label: 'Markalar', sub: 'Sayfa', icon: <Car size={18} />, action: () => handleSearchSelect('/markalar') },
+      { type: 'action', label: '2026 Sıfır Motosiklet Fiyatları', sub: '20 Marka', icon: <Bike size={18} />, action: () => handleSearchSelect('/motosiklet') },
       { type: 'action', label: 'Karşılaştır', sub: 'Sayfa', icon: <GitCompareArrows size={18} />, action: () => handleSearchSelect('/karsilastir') },
       { type: 'action', label: 'Araç Öner', sub: 'Asistan', icon: <Search size={18} />, action: () => handleSearchSelect('/arac-oner') },
       { type: 'action', label: 'Favorilerim', sub: 'Sayfa', icon: <Heart size={18} />, action: () => handleSearchSelect('/favorilerim') },
@@ -414,17 +440,62 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
   const authReady = mounted && ready;
 
   const nav = [
-    { href: '/', label: 'Ana Sayfa', icon: <Home size={16} /> },
-    { href: '/markalar', label: 'Markalar', icon: <Car size={16} /> },
+    { href: '/markalar', label: 'Otomobil', icon: <Car size={16} /> },
+    { href: '/motosiklet', label: 'Motosiklet', icon: <Bike size={16} /> },
     { href: '/fiyat-degisimleri', label: 'Değişimler', icon: <TrendingDown size={16} /> },
-    { href: '/karsilastir', label: 'Karşılaştır', icon: <GitCompareArrows size={16} /> },
-    { href: '/maliyet', label: 'Maliyet', icon: <Calculator size={16} /> },
     { href: '/piyasa', label: 'Piyasa', icon: <Activity size={16} /> },
-    { href: '/arac-oner', label: 'Araç Öner', icon: <Search size={16} /> },
-    { href: '/favorilerim', label: 'Favorilerim', icon: <Heart size={16} /> },
+    { href: '/karsilastir', label: 'Karşılaştır', icon: <GitCompareArrows size={16} /> },
   ];
 
-  const mobileNav = nav;
+  const toolsMenu = [
+    {
+      href: '/maliyet',
+      label: 'Maliyet & MTV',
+      sub: '2026 MTV, yakıt, bakım ve 3 yıllık TCO',
+      icon: <Calculator size={16} />,
+    },
+    {
+      href: '/arac-oner',
+      label: 'Araç Öner Asistanı',
+      sub: 'Bütçe ve kullanıma göre akıllı eşleşme',
+      icon: <Search size={16} />,
+    },
+    {
+      href: '/firsatlar',
+      label: 'Fırsatlar & Kampanyalar',
+      sub: 'Nakit indirimli güncel resmi listeler',
+      icon: <Flame size={16} />,
+    },
+    {
+      href: '/kategori/otv-muafiyetli-araclar',
+      label: '2026 ÖTV Muafiyeti',
+      sub: '%40 yerli katkı & limit uygun modeller',
+      icon: <Sparkles size={16} />,
+    },
+  ];
+
+  const toolsActive = Boolean(
+    effectivePathname &&
+      (effectivePathname.startsWith('/maliyet') ||
+        effectivePathname.startsWith('/arac-oner') ||
+        effectivePathname.startsWith('/firsatlar') ||
+        effectivePathname.startsWith('/kategori/'))
+  );
+
+  const favActive = Boolean(effectivePathname && effectivePathname.startsWith('/favorilerim'));
+
+  const mobileNav = [
+    { href: '/', label: 'Ana Sayfa', icon: <Home size={16} /> },
+    { href: '/markalar', label: 'Otomobil', icon: <Car size={16} /> },
+    { href: '/motosiklet', label: 'Motosiklet', icon: <Bike size={16} /> },
+    { href: '/fiyat-degisimleri', label: 'Değişimler', icon: <TrendingDown size={16} /> },
+    { href: '/piyasa', label: 'Piyasa', icon: <Activity size={16} /> },
+    { href: '/karsilastir', label: 'Karşılaştır', icon: <GitCompareArrows size={16} /> },
+    { href: '/maliyet', label: 'Maliyet & MTV', icon: <Calculator size={16} /> },
+    { href: '/arac-oner', label: 'Araç Öner', icon: <Search size={16} /> },
+    { href: '/firsatlar', label: 'Fırsatlar', icon: <Flame size={16} /> },
+    { href: '/favorilerim', label: 'Favorilerim', icon: <Heart size={16} /> },
+  ];
 
   /* ── render ── */
   return (
@@ -466,10 +537,73 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
                 </Link>
               );
             })}
+
+            <div className="gh__tools" ref={toolsRef}>
+              <button
+                type="button"
+                className={`gh__link gh__tools-btn${toolsActive || toolsOpen ? ' gh__link--on' : ''}`}
+                onClick={() => {
+                  setToolsOpen((o) => !o);
+                  setBellOpen(false);
+                  setProfileOpen(false);
+                }}
+                aria-expanded={toolsOpen}
+                aria-haspopup="menu"
+              >
+                {toolsActive && (
+                  <motion.span
+                    layoutId="gh-active-pill"
+                    className="gh__nav-pill"
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 460, damping: 36, mass: 0.7 }
+                    }
+                  />
+                )}
+                <span className="gh__link-label gh__tools-label">
+                  Araçlar
+                  <ChevronDown size={13} className={`gh__tools-chev${toolsOpen ? ' gh__tools-chev--up' : ''}`} />
+                </span>
+              </button>
+
+              {toolsOpen && (
+                <div className="gh__tools-dd" role="menu">
+                  {toolsMenu.map((t) => {
+                    const isItemOn = effectivePathname === t.href || effectivePathname?.startsWith(`${t.href}/`);
+                    return (
+                      <Link
+                        key={t.href}
+                        href={t.href}
+                        role="menuitem"
+                        className={`gh__tools-item${isItemOn ? ' gh__tools-item--on' : ''}`}
+                        onClick={() => setToolsOpen(false)}
+                      >
+                        <span className="gh__tools-icon">{t.icon}</span>
+                        <span className="gh__tools-text">
+                          <strong>{t.label}</strong>
+                          <small>{t.sub}</small>
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </nav>
 
           <div className="gh__right">
             <SearchComponent onClick={() => setSearchOpen(true)} />
+
+            <Link
+              href="/favorilerim"
+              className={`gh__fav-btn${favActive ? ' gh__fav-btn--on' : ''}`}
+              aria-label="Favorilerim ve Garajım"
+              title="Favorilerim / Garajım"
+              prefetch={true}
+            >
+              <Heart size={16} fill={favActive ? 'currentColor' : 'none'} />
+            </Link>
 
             <button className="gh__theme" onClick={toggle} aria-label="Tema değiştir" type="button">
               {mounted ? (

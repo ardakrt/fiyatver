@@ -69,7 +69,7 @@ export const getModelsForBrand = async (slug: string) => {
             if (!brand) return [];
 
             const models = await prisma.model.findMany({
-                where: { brandId: brand.id, isActive: true },
+                where: { brandId: brand.id, isActive: true, vehicleCategory: { not: 'Motosiklet' } },
                 select: {
                     id: true,
                     name: true,

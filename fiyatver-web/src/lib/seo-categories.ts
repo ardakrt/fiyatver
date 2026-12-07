@@ -89,7 +89,7 @@ export interface SeoCategoryVehicle {
 const getBaseVehiclePool = unstable_cache(
   async (): Promise<SeoCategoryVehicle[]> => {
     const models = await prisma.model.findMany({
-      where: { isActive: true, brand: { isActive: true } },
+      where: { isActive: true, vehicleCategory: { not: 'Motosiklet' }, brand: { isActive: true } },
       select: {
         id: true,
         name: true,

@@ -348,6 +348,7 @@ export default function PriceChangesClient({
                         <Link
                           href={`/fiyatlar/${item.brandSlug}/${item.modelSlug}`}
                           className="pc-item__media"
+                          style={{ position: 'relative', overflow: 'hidden' }}
                         >
                           {item.imageUrl && !brokenImgs[item.id] ? (
                             <Image
@@ -355,7 +356,7 @@ export default function PriceChangesClient({
                               alt={`${item.brandName} ${item.modelName}`}
                               fill
                               sizes="128px"
-                              style={{ objectFit: 'contain' }}
+                              style={{ objectFit: 'contain', padding: '6px' }}
                               unoptimized
                               onError={() =>
                                 setBrokenImgs((prev) => ({ ...prev, [item.id]: true }))
@@ -476,14 +477,14 @@ export default function PriceChangesClient({
         )}
       </div>
 
-      <style jsx>{`
+      <style jsx global>{`
         .pc-page {
           min-height: 100vh;
           padding: 6.5rem 1.25rem 4rem;
           font-variant-numeric: tabular-nums;
         }
         .pc-wrap {
-          max-width: 1160px;
+          max-width: 1240px;
           margin: 0 auto;
         }
         .pc-hero {
@@ -661,7 +662,7 @@ export default function PriceChangesClient({
         }
         .pc-item {
           display: grid;
-          grid-template-columns: 124px 1fr auto;
+          grid-template-columns: 132px 1fr auto;
           gap: 1.1rem;
           align-items: center;
           padding: 0.95rem 1.15rem;
@@ -675,14 +676,17 @@ export default function PriceChangesClient({
         }
         .pc-item__media {
           position: relative;
-          width: 124px;
-          height: 74px;
+          width: 132px;
+          height: 80px;
           border-radius: 10px;
+          border: 1px solid var(--border-subtle);
           background: var(--bg-surface);
           display: flex;
           align-items: center;
           justify-content: center;
           overflow: hidden;
+          flex-shrink: 0;
+          text-decoration: none;
         }
         .pc-item__info {
           display: flex;
@@ -699,10 +703,25 @@ export default function PriceChangesClient({
         .pc-item__brand {
           display: inline-flex;
           align-items: center;
-          gap: 0.35rem;
-          font-size: 0.75rem;
+          gap: 0.4rem;
+          font-size: 0.76rem;
           font-weight: 700;
           color: var(--fg-secondary);
+        }
+        .pc-item__brand .card-icon {
+          width: 20px;
+          height: 20px;
+          min-width: 20px;
+          font-size: 0.65rem;
+        }
+        .pc-item__brand .brand-logo-box--wide {
+          width: 32px;
+          height: 18px;
+          min-width: 32px;
+        }
+        .pc-price-arrow {
+          color: var(--fg-muted);
+          flex-shrink: 0;
         }
         .pc-badge {
           display: inline-flex;
@@ -859,6 +878,11 @@ export default function PriceChangesClient({
           .pc-item {
             grid-template-columns: 1fr;
             align-items: flex-start;
+          }
+          .pc-item__media {
+            width: 100%;
+            max-width: 220px;
+            height: 112px;
           }
           .pc-item__prices {
             align-items: flex-start;

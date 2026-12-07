@@ -29,6 +29,7 @@ enum CurrencyType {
 enum VehicleCategory {
   Binek
   Ticari
+  Motosiklet
 }
 
 enum BodyType {
@@ -43,6 +44,16 @@ enum BodyType {
   Pickup
   Panelvan
   Combi
+  Scooter
+  Naked
+  Supersport
+  Touring
+  Enduro
+  Cruiser
+  Commuter
+  ATV
+  Cross
+  Moped
 }
 
 model Profile {
@@ -130,6 +141,7 @@ model Trim {
   name               String
   rawName            String?
   engine             String?
+  engineCc           Int?
   gear               GearType?
   fuel               FuelType?
   powerHp            Int?

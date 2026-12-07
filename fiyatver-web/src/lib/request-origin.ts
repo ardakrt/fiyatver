@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { resolveTrustedOriginFromHeaders } from '@/lib/server-origin';
 
 function parseOrigin(value: string | null): string | null {
   if (!value) {
@@ -13,7 +14,7 @@ function parseOrigin(value: string | null): string | null {
 }
 
 export function ensureSameOrigin(request: NextRequest): NextResponse | null {
-  const expectedOrigin = request.nextUrl.origin;
+  const expectedOrigin = resolveTrustedOriginFromHeaders(request.headers, request.url);
   const origin = parseOrigin(request.headers.get('origin'));
 
   if (origin === expectedOrigin) {

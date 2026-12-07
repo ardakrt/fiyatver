@@ -31,7 +31,10 @@ const TL_FMT = new Intl.NumberFormat('tr-TR', {
 export async function generateStaticParams() {
   try {
     const brands = await prisma.brand.findMany({
-      where: { isActive: true },
+      where: {
+        isActive: true,
+        models: { some: { isActive: true, vehicleCategory: { not: 'Motosiklet' } } },
+      },
       select: { slug: true },
     });
     return brands.map((b) => ({ brand: b.slug }));
@@ -50,7 +53,7 @@ const getBrandCatalog = cache(async (brandSlug: string) => {
           name: true,
           slug: true,
           models: {
-            where: { isActive: true },
+            where: { isActive: true, vehicleCategory: { not: 'Motosiklet' } },
             orderBy: { name: 'asc' },
             select: {
               id: true,

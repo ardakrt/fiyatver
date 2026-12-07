@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const getTcoCatalog = unstable_cache(
   async (): Promise<TcoCatalogCar[]> => {
     const models = await prisma.model.findMany({
-      where: { isActive: true, brand: { isActive: true } },
+      where: { isActive: true, vehicleCategory: { not: 'Motosiklet' }, brand: { isActive: true } },
       orderBy: [{ brand: { name: 'asc' } }, { name: 'asc' }],
       select: {
         id: true,

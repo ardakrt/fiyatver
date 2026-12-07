@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/`, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${baseUrl}/motosiklet`, lastModified: now, changeFrequency: 'daily', priority: 0.96 },
     { url: `${baseUrl}/fiyat-degisimleri`, lastModified: now, changeFrequency: 'hourly', priority: 0.94 },
     { url: `${baseUrl}/firsatlar`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
     { url: `${baseUrl}/piyasa`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
@@ -28,36 +29,57 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   try {
-    const [brands, models] = await Promise.all([
+    const [carBrands, motoBrands, models] = await Promise.all([
       prisma.brand.findMany({
-        where: { isActive: true },
+        where: {
+          isActive: true,
+          models: { some: { isActive: true, vehicleCategory: { not: 'Motosiklet' } } },
+        },
+        select: { slug: true, updatedAt: true },
+      }),
+      prisma.brand.findMany({
+        where: {
+          isActive: true,
+          models: { some: { isActive: true, vehicleCategory: 'Motosiklet' } },
+        },
         select: { slug: true, updatedAt: true },
       }),
       prisma.model.findMany({
         where: { isActive: true, brand: { isActive: true } },
         select: {
           slug: true,
+          vehicleCategory: true,
           updatedAt: true,
           brand: { select: { slug: true } },
         },
       }),
     ]);
 
-    const brandRoutes: MetadataRoute.Sitemap = brands.map((b) => ({
+    const carBrandRoutes: MetadataRoute.Sitemap = carBrands.map((b) => ({
       url: `${baseUrl}/fiyatlar/${b.slug}`,
       lastModified: b.updatedAt,
       changeFrequency: 'daily',
       priority: 0.85,
     }));
 
+    const motoBrandRoutes: MetadataRoute.Sitemap = motoBrands.map((b) => ({
+      url: `${baseUrl}/motosiklet/${b.slug}`,
+      lastModified: b.updatedAt,
+      changeFrequency: 'daily',
+      priority: 0.85,
+    }));
+
     const modelRoutes: MetadataRoute.Sitemap = models.map((m) => ({
-      url: `${baseUrl}/fiyatlar/${m.brand.slug}/${m.slug}`,
+      url:
+        m.vehicleCategory === 'Motosiklet'
+          ? `${baseUrl}/motosiklet/${m.brand.slug}/${m.slug}`
+          : `${baseUrl}/fiyatlar/${m.brand.slug}/${m.slug}`,
       lastModified: m.updatedAt,
       changeFrequency: 'daily',
       priority: 0.75,
     }));
 
-    return [...staticRoutes, ...categoryRoutes, ...brandRoutes, ...modelRoutes];
+    return [...staticRoutes, ...categoryRoutes, ...carBrandRoutes, ...motoBrandRoutes, ...modelRoutes];
   } catch {
     return [...staticRoutes, ...categoryRoutes];
   }

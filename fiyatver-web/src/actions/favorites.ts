@@ -21,7 +21,7 @@ export async function toggleFavorite(modelId: string) {
 
     const user = await getCurrentUser();
     if (!user) {
-      return { error: 'Favoriye eklemek için giriş yapmalısınız.' };
+      return { error: 'Favoriye eklemek için giriş yapmalısınız.', requiresAuth: true as const };
     }
 
     const vehicle = await prisma.model.findUnique({

@@ -21,6 +21,37 @@ export interface AuthUser {
   createdAt: string;
 }
 
+export interface SessionDeviceInfo {
+  id: string;
+  deviceLabel: string;
+  userAgent: string | null;
+  createdAt: string;
+  expiresAt: string;
+  isCurrent: boolean;
+}
+
+export function parseUserAgentLabel(ua: string | null | undefined): string {
+  if (!ua) return 'Bilinmeyen Tarayıcı';
+  const low = ua.toLowerCase();
+
+  let browser = 'Tarayıcı';
+  if (low.includes('edg/')) browser = 'Edge';
+  else if (low.includes('opr/') || low.includes('opera')) browser = 'Opera';
+  else if (low.includes('firefox/')) browser = 'Firefox';
+  else if (low.includes('chrome/') || low.includes('crios/')) browser = 'Chrome';
+  else if (low.includes('safari/')) browser = 'Safari';
+
+  let os = '';
+  if (low.includes('iphone')) os = 'iPhone';
+  else if (low.includes('ipad')) os = 'iPad';
+  else if (low.includes('android')) os = 'Android';
+  else if (low.includes('windows')) os = 'Windows';
+  else if (low.includes('mac os x') || low.includes('macintosh')) os = 'macOS';
+  else if (low.includes('linux')) os = 'Linux';
+
+  return os ? `${browser} · ${os}` : browser;
+}
+
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16);
   const derived = crypto.scryptSync(password, salt, SCRYPT_KEYLEN, {
@@ -90,6 +121,13 @@ export async function createSessionForUser(
     }
   }
 
+  // Lazily prune expired sessions for this user to keep the Session table clean
+  await prisma.session
+    .deleteMany({
+      where: { userId, expiresAt: { lte: new Date() } },
+    })
+    .catch(() => {});
+
   await prisma.session.create({
     data: {
       tokenHash,
@@ -143,14 +181,50 @@ export async function revokeCurrentSession(): Promise<void> {
   await clearSessionCookie();
 }
 
-export async function revokeOtherSessions(userId: string): Promise<void> {
+export async function revokeOtherSessions(userId: string): Promise<number> {
   const currentHash = await getCurrentSessionTokenHash();
-  await prisma.session.deleteMany({
+  const res = await prisma.session.deleteMany({
     where: {
       userId,
       ...(currentHash ? { NOT: { tokenHash: currentHash } } : {}),
     },
   });
+  return res.count;
+}
+
+export async function revokeSessionById(userId: string, sessionId: string): Promise<boolean> {
+  const res = await prisma.session.deleteMany({
+    where: { id: sessionId, userId },
+  });
+  return res.count > 0;
+}
+
+export async function getUserSessions(userId: string): Promise<SessionDeviceInfo[]> {
+  const currentHash = await getCurrentSessionTokenHash();
+  const now = new Date();
+  const rows = await prisma.session.findMany({
+    where: {
+      userId,
+      expiresAt: { gt: now },
+    },
+    orderBy: { createdAt: 'desc' },
+    select: {
+      id: true,
+      tokenHash: true,
+      userAgent: true,
+      createdAt: true,
+      expiresAt: true,
+    },
+  });
+
+  return rows.map((row) => ({
+    id: row.id,
+    deviceLabel: parseUserAgentLabel(row.userAgent),
+    userAgent: row.userAgent,
+    createdAt: row.createdAt.toISOString(),
+    expiresAt: row.expiresAt.toISOString(),
+    isCurrent: Boolean(currentHash && row.tokenHash === currentHash),
+  }));
 }
 
 export async function revokeAllUserSessions(userId: string): Promise<void> {

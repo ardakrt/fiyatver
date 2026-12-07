@@ -1,484 +1,1246 @@
 'use client';
 
-import { useState, useMemo, useRef, useEffect } from 'react';
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5
+ * genre: editorial · macrostructure: Masthead + Hairline Telemetry Strip + Multi-Select Compare Bar + Studio Showroom Garage Cards
+ * theme: FiyatVer system tokens (Obsidian #0a0a0a / Limestone #f3f2ee + restrained Emerald savings ink)
+ */
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
-    Heart, ArrowRight, LayoutGrid, TrendingUp,
-    ArrowLeftRight, Car, Tag, ChevronRight,
-    Star, Gauge, Sparkles, Clock, ArrowUpDown, ChevronDown,
-    LogIn, UserPlus, Lock, Smartphone, BarChart3
+  ArrowRight,
+  ArrowUpRight,
+  Bell,
+  BellRing,
+  Car,
+  Check,
+  GitCompareArrows,
+  LineChart,
+  LogIn,
+  Trash2,
+  X,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import FavoriteButton from '@/components/FavoriteButton';
-import PriceChartButton from '@/components/PriceChartButton';
+import PriceAlertModal, { type ExistingAlertInfo } from '@/components/PriceAlertModal';
 import { useToast } from '@/components/Toast';
+import {
+  clearGuestFavorites,
+  FAVORITES_CHANGED_EVENT,
+  getGuestFavoriteIds,
+} from '@/lib/guest-favorites';
+import { BODY_TYPE_LABELS } from '@/lib/vehicle-specs';
 
 const PriceHistoryChart = dynamic(() => import('@/components/PriceHistoryChart'), {
-    ssr: false,
-    loading: () => <div className="ph-chart ph-chart--loading"><span>Grafik hazırlanıyor...</span></div>,
+  ssr: false,
+  loading: () => <div className="gv-chart-loading">Fiyat geçmişi yükleniyor…</div>,
 });
 
 interface Price {
-    amount: number;
-    campaignAmount?: number | null;
-    date: string | Date;
+  amount: number;
+  campaignAmount?: number | null;
+  date: string | Date;
 }
+
 interface Trim {
-    id: string;
+  id: string;
+  name: string;
+  fuel?: string | null;
+  gear?: string | null;
+  engine?: string | null;
+  powerHp?: number | null;
+  wltpRangeKm?: number | null;
+  prices: Price[];
+}
+
+export interface GarageFavoriteItem {
+  id: string;
+  modelId: string;
+  createdAt?: string | Date;
+  model: {
+    id?: string;
     name: string;
-    prices: Price[];
-}
-interface FavoriteItem {
-    id: string;
-    modelId: string;
-    createdAt?: string | Date;
-    model: {
-        name: string;
-        slug: string;
-        brand: { name: string; slug: string };
-        _count: { trims: number };
-        trims: Trim[];
-    };
+    slug: string;
+    imageUrl?: string | null;
+    bodyType?: string | null;
+    vehicleCategory?: string | null;
+    brand: { name: string; slug: string };
+    _count: { trims: number };
+    trims: Trim[];
+  };
 }
 
-const money = (n: number) =>
-    new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(n);
+type SortType = 'added' | 'price_asc' | 'price_desc' | 'savings' | 'name';
 
-function getMinMaxPrice(trims: Trim[]) {
-    const prices = trims
-        .map(t => t.prices?.[0]?.campaignAmount ?? t.prices?.[0]?.amount)
-        .filter((p): p is number => typeof p === 'number' && p > 0);
-    if (!prices.length) return null;
-    return { min: Math.min(...prices), max: Math.max(...prices) };
+const TL_FMT = new Intl.NumberFormat('tr-TR', {
+  maximumFractionDigits: 0,
+});
+
+function formatTL(val: number): string {
+  return `${TL_FMT.format(Math.round(val))} ₺`;
 }
 
-function getLatestDate(trims: Trim[]) {
-    const dates = trims
-        .map(t => t.prices?.[0]?.date)
-        .filter(Boolean)
-        .map(d => new Date(d!).getTime());
-    if (!dates.length) return null;
-    return new Date(Math.max(...dates)).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
-}
+function getModelPriceStats(trims: Trim[]) {
+  let minEff = Infinity;
+  let maxEff = 0;
+  let bestSavings = 0;
+  let latestMs = 0;
+  const fuels = new Set<string>();
+  let maxHp = 0;
 
-type SortType = 'added' | 'name' | 'price_asc' | 'price_desc';
+  for (const t of trims) {
+    if (t.fuel) fuels.add(t.fuel === 'Hybrid' ? 'Hibrit' : t.fuel);
+    if (t.powerHp && t.powerHp > maxHp) maxHp = t.powerHp;
 
-export default function FavoritesClient({ initialFavorites }: { initialFavorites: FavoriteItem[] | null }) {
-    const isUnauthenticated = initialFavorites === null;
-    const [favorites, setFavorites] = useState<FavoriteItem[]>(initialFavorites || []);
-    const [sort, setSort] = useState<SortType>('added');
-    const [sortOpen, setSortOpen] = useState(false);
-    const [expandedModelId, setExpandedModelId] = useState<string | null>(null);
-    const sortRef = useRef<HTMLDivElement>(null);
-    const { showToast } = useToast();
+    const p = t.prices?.[0];
+    if (!p || !p.amount || p.amount <= 0) continue;
+    const ms = new Date(p.date).getTime();
+    if (ms > latestMs) latestMs = ms;
 
-    /* ── Fiyat değişim tespiti ── */
-    useEffect(() => {
-        if (!initialFavorites || initialFavorites.length === 0) return;
-
-        const STORAGE_KEY = 'fv_fav_prices';
-        try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            const prev: Record<string, number> = raw ? JSON.parse(raw) : {};
-
-            const current: Record<string, number> = {};
-            const changes: { name: string; oldPrice: number; newPrice: number }[] = [];
-
-            for (const fav of initialFavorites) {
-                const pr = getMinMaxPrice(fav.model.trims);
-                if (!pr) continue;
-                const key = fav.modelId;
-                current[key] = pr.min;
-
-                if (prev[key] !== undefined && prev[key] !== pr.min) {
-                    changes.push({
-                        name: `${fav.model.brand.name} ${fav.model.name}`,
-                        oldPrice: prev[key],
-                        newPrice: pr.min,
-                    });
-                }
-            }
-
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
-
-            if (changes.length > 0) {
-                // En belirgin degisimi goster
-                const biggest = changes.reduce((a, b) =>
-                    Math.abs(b.newPrice - b.oldPrice) > Math.abs(a.newPrice - a.oldPrice) ? b : a
-                );
-                const diff = biggest.newPrice - biggest.oldPrice;
-                const pct = Math.abs((diff / biggest.oldPrice) * 100).toFixed(1);
-
-                if (diff < 0) {
-                    showToast(`${biggest.name} %${pct} ucuzladı!`, 'success');
-                } else {
-                    showToast(`${biggest.name} %${pct} zamlandı.`, 'info');
-                }
-            }
-        } catch {
-            // localStorage erisilemezse sessizce devam et
-        }
-    }, [initialFavorites, showToast]);
-
-    const sorted = useMemo(() => {
-        const list = [...favorites];
-        if (sort === 'name') return list.sort((a, b) => `${a.model.brand.name} ${a.model.name}`.localeCompare(`${b.model.brand.name} ${b.model.name}`, 'tr'));
-        if (sort === 'price_asc') return list.sort((a, b) => (getMinMaxPrice(a.model.trims)?.min ?? Infinity) - (getMinMaxPrice(b.model.trims)?.min ?? Infinity));
-        if (sort === 'price_desc') return list.sort((a, b) => (getMinMaxPrice(b.model.trims)?.min ?? 0) - (getMinMaxPrice(a.model.trims)?.min ?? 0));
-        return list;
-    }, [favorites, sort]);
-
-    useEffect(() => {
-        const handleClickOutside = (e: MouseEvent) => {
-            if (sortRef.current && !sortRef.current.contains(e.target as Node)) setSortOpen(false);
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
-
-    const totalVersions = favorites.reduce((s, f) => s + f.model._count.trims, 0);
-    const allPrices = favorites
-        .flatMap(f => f.model.trims.map(t => t.prices?.[0]?.campaignAmount ?? t.prices?.[0]?.amount))
-        .filter((p): p is number => typeof p === 'number' && p > 0);
-    const avgPrice = allPrices.length ? allPrices.reduce((a, b) => a + b, 0) / allPrices.length : null;
-    const cheapest = favorites.reduce<{ name: string; price: number } | null>((best, f) => {
-        const pr = getMinMaxPrice(f.model.trims);
-        if (!pr) return best;
-        if (!best || pr.min < best.price) return { name: `${f.model.brand.name} ${f.model.name}`, price: pr.min };
-        return best;
-    }, null);
-
-    /* ══════════════════════════════════════════
-       GİRİŞ YAPILMAMIŞ KULLANICI
-       ══════════════════════════════════════════ */
-    if (isUnauthenticated) {
-        return (
-            <div className="fav-page">
-                <div className="fav-bg">
-                    <div className="fav-orb fav-orb-1" />
-                    <div className="fav-orb fav-orb-2" />
-                    <div className="fav-orb fav-orb-3" />
-                </div>
-
-                <div className="fav-inner">
-                    {/* ── Hero ── */}
-                    <header className="fav-hero fav-anim">
-                        <div className="fav-badge">
-                            <Heart size={13} fill="currentColor" />
-                            <span>Favoriler</span>
-                        </div>
-                        <h1 className="fav-title">
-                            Kendi <span className="fav-title-accent">Garajını</span> Oluştur
-                        </h1>
-                        <p className="fav-subtitle">
-                            Beğendiğin araçları kaydet, fiyat değişimlerini takip et,
-                            karşılaştır ve en iyi fırsatı yakala.
-                        </p>
-                    </header>
-
-                    {/* ── Demo Kartlar — bulanık önizleme ── */}
-                    <div className="fav-auth-preview fav-anim" style={{ animationDelay: '0.1s' }}>
-                        <div className="fav-auth-preview__grid">
-                            {[
-                                { brand: 'Toyota', model: 'Corolla', price: '1.450.000' },
-                                { brand: 'Hyundai', model: 'Tucson', price: '2.288.000' },
-                                { brand: 'Volkswagen', model: 'Golf', price: '1.780.000' },
-                            ].map((demo, i) => (
-                                <div key={i} className="fav-auth-demo fav-anim" style={{ animationDelay: `${0.15 + i * 0.08}s` }}>
-                                    <div className="fav-auth-demo__strip" />
-                                    <div className="fav-auth-demo__head">
-                                        <div className="fav-auth-demo__logo"><Car size={18} strokeWidth={1.4} /></div>
-                                        <Heart size={14} className="fav-auth-demo__heart" />
-                                    </div>
-                                    <div className="fav-auth-demo__body">
-                                        <span className="fav-auth-demo__brand">{demo.brand}</span>
-                                        <span className="fav-auth-demo__name">{demo.model}</span>
-                                        <span className="fav-auth-demo__price">{'\u20BA'}{demo.price}&apos;den</span>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                        <div className="fav-auth-preview__overlay">
-                            <div className="fav-auth-preview__lock">
-                                <Lock size={28} strokeWidth={1.6} />
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* ── Özellikler ── */}
-                    <div className="fav-auth-features fav-anim" style={{ animationDelay: '0.2s' }}>
-                        {[
-                            { icon: <Heart size={20} />, title: 'Favori Kaydet', desc: 'Beğendiğin araçları tek tıkla koleksiyonuna ekle.' },
-                            { icon: <BarChart3 size={20} />, title: 'Fiyat Takibi', desc: 'Araçların fiyat geçmişini grafik ile takip et.' },
-                            { icon: <ArrowLeftRight size={20} />, title: 'Hızlı Karşılaştır', desc: 'Favorilerindeki araçları kolayca karşılaştır.' },
-                            { icon: <Smartphone size={20} />, title: 'Her Cihazdan Eriş', desc: 'Hesabınla giriş yap, tüm cihazlarından erişim sağla.' },
-                        ].map((f, i) => (
-                            <motion.div
-                                key={i}
-                                className="fav-auth-feat"
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.5, delay: 0.3 + i * 0.08, ease: [0.16, 1, 0.3, 1] }}
-                            >
-                                <div className="fav-auth-feat__icon">{f.icon}</div>
-                                <h3>{f.title}</h3>
-                                <p>{f.desc}</p>
-                            </motion.div>
-                        ))}
-                    </div>
-
-                    {/* ── CTA ── */}
-                    <motion.div
-                        className="fav-auth-cta"
-                        initial={{ opacity: 0, y: 24 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                        <div className="fav-auth-cta__inner">
-                            <h2>Hemen başla</h2>
-                            <p>Ücretsiz hesap oluştur ve araçları takip etmeye başla.</p>
-                            <div className="fav-auth-cta__buttons">
-                                <Link href="/register" className="fav-auth-cta__primary">
-                                    <UserPlus size={17} />
-                                    Kayıt Ol
-                                    <ArrowRight size={17} />
-                                </Link>
-                                <Link href="/login" className="fav-auth-cta__secondary">
-                                    <LogIn size={16} />
-                                    Giriş Yap
-                                </Link>
-                            </div>
-                        </div>
-                    </motion.div>
-                </div>
-            </div>
-        );
-    }
-
-    /* ══════════════════════════════════════════
-       GİRİŞ YAPMIŞ KULLANICI
-       ══════════════════════════════════════════ */
-    return (
-        <div className="fav-page">
-            <div className="fav-bg">
-                <div className="fav-orb fav-orb-1" />
-                <div className="fav-orb fav-orb-2" />
-                <div className="fav-orb fav-orb-3" />
-            </div>
-
-            <div className="fav-inner">
-                {/* Hero */}
-                <header className="fav-hero fav-anim">
-                    <div className="fav-badge">
-                        <Heart size={13} fill="currentColor" />
-                        <span>Favori Koleksiyonunuz</span>
-                    </div>
-                    <h1 className="fav-title">
-                        Sizin <span className="fav-title-accent">Garajınız</span>
-                    </h1>
-                    <p className="fav-subtitle">
-                        Takip ettiğiniz araçlar ve güncel fiyatları tek ekranda.
-                        Karşılaştır, incele, en iyi fırsatı yakala.
-                    </p>
-
-                    {favorites.length > 0 && (
-                        <div className="fav-stats">
-                            <div className="fav-stat">
-                                <span className="fav-stat-icon"><Star size={14} /></span>
-                                <strong>{favorites.length}</strong>
-                                <span>favori model</span>
-                            </div>
-                            <div className="fav-stat">
-                                <span className="fav-stat-icon"><Gauge size={14} /></span>
-                                <strong>{totalVersions}</strong>
-                                <span>toplam versiyon</span>
-                            </div>
-                            {avgPrice && (
-                                <div className="fav-stat">
-                                    <span className="fav-stat-icon"><TrendingUp size={14} /></span>
-                                    <strong>{money(avgPrice)}</strong>
-                                    <span>ortalama fiyat</span>
-                                </div>
-                            )}
-                            {cheapest && (
-                                <div className="fav-stat">
-                                    <span className="fav-stat-icon"><Tag size={14} /></span>
-                                    <strong>{money(cheapest.price)}</strong>
-                                    <span>en uygun başlangıç</span>
-                                </div>
-                            )}
-                        </div>
-                    )}
-                </header>
-
-                {/* İçerik */}
-                {favorites.length === 0 ? (
-                    <motion.div
-                        className="fav-empty fav-anim"
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                        <div className="fav-empty__icon">
-                            <Car size={40} strokeWidth={1.2} />
-                            <div className="fav-empty__ring" />
-                        </div>
-                        <h2>Garajınız henüz boş</h2>
-                        <p>
-                            Markalar sayfasından araçları inceleyin, kalp ikonuna tıklayarak
-                            koleksiyonunuza ekleyin.
-                        </p>
-                        <Link href="/markalar" className="fav-empty__btn">
-                            <Sparkles size={16} />
-                            Araçları Keşfet
-                            <ArrowRight size={16} />
-                        </Link>
-                        <Link href="/karsilastir" className="fav-empty__secondary">
-                            <ArrowLeftRight size={15} />
-                            Araç Karşılaştır
-                        </Link>
-                    </motion.div>
-                ) : (
-                    <>
-                        <div className="mk-sort-bar fav-anim" style={{ animationDelay: '0.1s' }} ref={sortRef}>
-                            <div className="mk-sort-bar__label">
-                                <ArrowUpDown size={14} />
-                                <span>Sıralama</span>
-                            </div>
-                            <div className="mk-sort-dd">
-                                <button
-                                    type="button"
-                                    className={`mk-sort-dd__trigger${sortOpen ? ' mk-sort-dd__trigger--open' : ''}`}
-                                    onClick={() => setSortOpen(o => !o)}
-                                >
-                                    <span>{{ 'added': 'En Yeni', 'name': 'İsim (A-Z)', 'price_asc': 'Ucuzdan Pahalıya', 'price_desc': 'Pahalıdan Ucuza' }[sort]}</span>
-                                    <ChevronDown size={14} className="mk-sort-dd__chev" />
-                                </button>
-                                {sortOpen && (
-                                    <div className="mk-sort-dd__menu">
-                                        {([
-                                            { value: 'added', label: 'En Yeni' },
-                                            { value: 'name', label: 'İsim (A-Z)' },
-                                            { value: 'price_asc', label: 'Ucuzdan Pahalıya' },
-                                            { value: 'price_desc', label: 'Pahalıdan Ucuza' },
-                                        ] as const).map(opt => (
-                                            <button
-                                                key={opt.value}
-                                                type="button"
-                                                className={`mk-sort-dd__item${sort === opt.value ? ' mk-sort-dd__item--on' : ''}`}
-                                                onClick={() => { setSort(opt.value); setSortOpen(false); }}
-                                            >
-                                                {opt.label}
-                                                {sort === opt.value && <span className="mk-sort-dd__check">&#10003;</span>}
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className="fav-grid">
-                            <AnimatePresence mode="popLayout">
-                                {sorted.map((fav, i) => {
-                                    const pr = getMinMaxPrice(fav.model.trims);
-                                    const latest = getLatestDate(fav.model.trims);
-                                    const isExpanded = expandedModelId === fav.modelId;
-                                    return (
-                                        <motion.div
-                                            key={fav.id}
-                                            layout
-                                            className={`fav-card fav-anim${isExpanded ? ' fav-card--expanded' : ''}`}
-                                            style={{ animationDelay: `${i * 60}ms` }}
-                                            initial={{ opacity: 0, y: 20 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            exit={{ opacity: 0, scale: 0.95 }}
-                                            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                                        >
-                                            <div className="fav-card__strip" />
-                                            <div className="fav-card__head">
-                                                <div className="fav-card__logo">
-                                                    <BrandLogo name={fav.model.brand.name} slug={fav.model.brand.slug} />
-                                                </div>
-                                                <div className="fav-card__actions">
-                                                    <PriceChartButton expanded={isExpanded} onToggle={() => setExpandedModelId(isExpanded ? null : fav.modelId)} size="sm" />
-                                                    <Link href="/karsilastir" className="fav-card__compare-btn" title="Karşılaştır">
-                                                        <ArrowLeftRight size={13} />
-                                                        Karşılaştır
-                                                    </Link>
-                                                    <FavoriteButton
-                                                        modelId={fav.modelId}
-                                                        isInitialFavorite={true}
-                                                        onToggleChange={(isFav) => {
-                                                            if (!isFav) {
-                                                                setFavorites(prev => prev.filter(item => item.modelId !== fav.modelId));
-                                                            } else {
-                                                                setFavorites(prev => prev.some(item => item.modelId === fav.modelId) ? prev : [fav, ...prev]);
-                                                            }
-                                                        }}
-                                                    />
-                                                </div>
-                                            </div>
-                                            <div className="fav-card__body">
-                                                <p className="fav-card__brand">{fav.model.brand.name}</p>
-                                                <h3 className="fav-card__name">{fav.model.name}</h3>
-                                                {pr ? (
-                                                    <>
-                                                        <div className="fav-card__price-wrap">
-                                                            <span className="fav-card__price">{money(pr.min)}</span>
-                                                            <span className="fav-card__price-label">başlangıç</span>
-                                                        </div>
-                                                        {pr.min !== pr.max && (
-                                                            <p className="fav-card__price-range">
-                                                                <span>{money(pr.max)}</span>&apos;a kadar
-                                                            </p>
-                                                        )}
-                                                    </>
-                                                ) : (
-                                                    <p className="fav-card__price-range">Fiyat bilgisi yok</p>
-                                                )}
-                                                <div className="fav-card__tags">
-                                                    <span className="fav-card__tag">
-                                                        <LayoutGrid size={12} />
-                                                        {fav.model._count.trims} Versiyon
-                                                    </span>
-                                                    {latest && (
-                                                        <span className="fav-card__tag">
-                                                            <Clock size={12} />
-                                                            {latest}
-                                                        </span>
-                                                    )}
-                                                    {pr && (
-                                                        <span className="fav-card__tag fav-card__tag--green">
-                                                            <TrendingUp size={12} />
-                                                            Güncel
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </div>
-                                            {isExpanded && (
-                                                <div className="fav-card__chart-area">
-                                                    <PriceHistoryChart modelId={fav.modelId} compact={false} />
-                                                </div>
-                                            )}
-                                            <div className="fav-card__foot">
-                                                <Link
-                                                    href={`/fiyatlar/${fav.model.brand.slug}/${fav.model.slug}`}
-                                                    className="fav-card__link"
-                                                >
-                                                    Fiyatları İncele
-                                                    <ChevronRight size={16} />
-                                                </Link>
-                                            </div>
-                                        </motion.div>
-                                    );
-                                })}
-                            </AnimatePresence>
-                        </div>
-                    </>
-                )}
-            </div>
-        </div>
+    const hasCampaign = Boolean(
+      p.campaignAmount && p.campaignAmount > 0 && p.campaignAmount < p.amount
     );
+    const eff = hasCampaign ? p.campaignAmount! : p.amount;
+    if (eff < minEff) minEff = eff;
+    if (eff > maxEff) maxEff = eff;
+
+    if (hasCampaign) {
+      const save = p.amount - p.campaignAmount!;
+      if (save > bestSavings) bestSavings = save;
+    }
+  }
+
+  return {
+    min: Number.isFinite(minEff) ? minEff : null,
+    max: maxEff > 0 ? maxEff : null,
+    bestSavings,
+    fuels: Array.from(fuels).slice(0, 2),
+    maxHp: maxHp > 0 ? maxHp : null,
+  };
+}
+
+export default function FavoritesClient({
+  initialFavorites,
+  initialAlerts,
+  isAuthenticated,
+}: {
+  initialFavorites: GarageFavoriteItem[] | null;
+  initialAlerts: ExistingAlertInfo[];
+  isAuthenticated: boolean;
+}) {
+  const { showToast } = useToast();
+  const [favorites, setFavorites] = useState<GarageFavoriteItem[]>(initialFavorites ?? []);
+  const [guestLoading, setGuestLoading] = useState(!isAuthenticated);
+  const [sort, setSort] = useState<SortType>('added');
+  const [selectedCompareIds, setSelectedCompareIds] = useState<string[]>([]);
+  const [expandedChartId, setExpandedChartId] = useState<string | null>(null);
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+  const [alertModalItem, setAlertModalItem] = useState<{
+    modelId: string;
+    label: string;
+    currentPrice: number;
+  } | null>(null);
+
+  const alertsMap = useMemo(() => {
+    const m = new Map<string, ExistingAlertInfo>();
+    for (const a of initialAlerts) m.set(a.modelId, a);
+    return m;
+  }, [initialAlerts]);
+
+  const loadGuestGarage = useCallback(async () => {
+    if (isAuthenticated) return;
+    const ids = getGuestFavoriteIds();
+    if (ids.length === 0) {
+      setFavorites([]);
+      setGuestLoading(false);
+      return;
+    }
+    setGuestLoading(true);
+    try {
+      const res = await fetch(`/api/favorites/resolve?ids=${encodeURIComponent(ids.join(','))}`, {
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const items = (await res.json()) as GarageFavoriteItem[];
+        setFavorites(Array.isArray(items) ? items : []);
+      }
+    } catch {
+      // keep existing state
+    } finally {
+      setGuestLoading(false);
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (isAuthenticated) return;
+    void loadGuestGarage();
+    const onChanged = () => {
+      void loadGuestGarage();
+    };
+    window.addEventListener(FAVORITES_CHANGED_EVENT, onChanged);
+    window.addEventListener('storage', onChanged);
+    return () => {
+      window.removeEventListener(FAVORITES_CHANGED_EVENT, onChanged);
+      window.removeEventListener('storage', onChanged);
+    };
+  }, [isAuthenticated, loadGuestGarage]);
+
+  const enriched = useMemo(
+    () => favorites.map((item) => ({ item, stats: getModelPriceStats(item.model.trims) })),
+    [favorites]
+  );
+
+  const sortedItems = useMemo(() => {
+    const list = [...enriched];
+    switch (sort) {
+      case 'name':
+        return list.sort((a, b) =>
+          `${a.item.model.brand.name} ${a.item.model.name}`.localeCompare(
+            `${b.item.model.brand.name} ${b.item.model.name}`,
+            'tr'
+          )
+        );
+      case 'price_asc':
+        return list.sort((a, b) => (a.stats.min ?? Infinity) - (b.stats.min ?? Infinity));
+      case 'price_desc':
+        return list.sort((a, b) => (b.stats.min ?? 0) - (a.stats.min ?? 0));
+      case 'savings':
+        return list.sort((a, b) => b.stats.bestSavings - a.stats.bestSavings);
+      default:
+        return list;
+    }
+  }, [enriched, sort]);
+
+  const summary = useMemo(() => {
+    const totalTrims = enriched.reduce((sum, x) => sum + (x.item.model._count?.trims || 0), 0);
+    const validMins = enriched
+      .map((x) => x.stats.min)
+      .filter((v): v is number => typeof v === 'number' && v > 0);
+    const avgMin = validMins.length
+      ? validMins.reduce((a, b) => a + b, 0) / validMins.length
+      : null;
+    const cheapestEntry = enriched.reduce<{ label: string; href: string; price: number } | null>(
+      (best, x) => {
+        if (!x.stats.min) return best;
+        if (!best || x.stats.min < best.price) {
+          return {
+            label: `${x.item.model.brand.name} ${x.item.model.name}`,
+            href: `/fiyatlar/${x.item.model.brand.slug}/${x.item.model.slug}`,
+            price: x.stats.min,
+          };
+        }
+        return best;
+      },
+      null
+    );
+    const campaignModels = enriched.filter((x) => x.stats.bestSavings > 0).length;
+    return { totalTrims, avgMin, cheapestEntry, campaignModels };
+  }, [enriched]);
+
+  const toggleComparePick = (modelId: string) => {
+    setSelectedCompareIds((prev) => {
+      if (prev.includes(modelId)) return prev.filter((id) => id !== modelId);
+      if (prev.length >= 3) {
+        showToast('En fazla 3 aracı aynı anda karşılaştırabilirsiniz.', { type: 'info' });
+        return prev;
+      }
+      return [...prev, modelId];
+    });
+  };
+
+  const compareHref = useMemo(() => {
+    const pairs = selectedCompareIds
+      .map((id) => favorites.find((f) => f.modelId === id))
+      .filter((f): f is GarageFavoriteItem => Boolean(f))
+      .map((f) => `${f.model.brand.slug}/${f.model.slug}`);
+    if (pairs.length < 2) return '/karsilastir';
+    return `/karsilastir?models=${encodeURIComponent(pairs.join(','))}`;
+  }, [selectedCompareIds, favorites]);
+
+  const handleClearGuest = () => {
+    clearGuestFavorites();
+    setFavorites([]);
+    setSelectedCompareIds([]);
+    showToast('Yerel garaj temizlendi.', { type: 'info' });
+  };
+
+  const handleCardRemoved = (modelId: string) => {
+    setFavorites((prev) => prev.filter((f) => f.modelId !== modelId));
+    setSelectedCompareIds((prev) => prev.filter((id) => id !== modelId));
+    if (expandedChartId === modelId) setExpandedChartId(null);
+  };
+
+  return (
+    <main className="gv-page">
+      <div className="gv-shell">
+        <header className="gv-masthead">
+          <div className="gv-masthead__bar">
+            <nav className="gv-crumbs" aria-label="Sayfa konumu">
+              <Link href="/">Ana Sayfa</Link>
+              <span aria-hidden="true">/</span>
+              <span>Garajım</span>
+            </nav>
+            <div className="gv-mode-tag">
+              {isAuthenticated ? 'Hesap ile eşitli · Bulut Garaj' : 'Yerel Tarayıcı Garajı'}
+            </div>
+          </div>
+
+          <div className="gv-masthead__grid">
+            <div>
+              <h1 className="gv-title">Kişisel Garaj &amp; Takip Listesi</h1>
+              <p className="gv-sub">
+                Favorilediğiniz sıfır kilometre modellerin canlı başlangıç fiyatları, kampanya
+                avantajları ve doğrudan 3&apos;lü karşılaştırma masası.
+              </p>
+            </div>
+
+            <div className="gv-masthead__actions">
+              {selectedCompareIds.length >= 2 ? (
+                <Link href={compareHref} className="gv-btn gv-btn--primary">
+                  <GitCompareArrows size={15} aria-hidden="true" />
+                  <span>Seçilenleri Karşılaştır ({selectedCompareIds.length})</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              ) : (
+                <Link href="/markalar" className="gv-btn gv-btn--primary">
+                  <span>Kataloğu Keşfet</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              )}
+              <Link href="/karsilastir" className="gv-btn gv-btn--ghost">
+                <GitCompareArrows size={15} aria-hidden="true" />
+                <span>Karşılaştırma Masası</span>
+              </Link>
+            </div>
+          </div>
+        </header>
+
+        {!isAuthenticated && (
+          <div className="gv-sync-bar">
+            <p>
+              <strong>Giriş yapmadan da araç ekleyebilirsiniz.</strong> Kaydettikleriniz bu
+              tarayıcıda tutulur; giriş yaptığınızda veya hesap açtığınızda otomatik olarak
+              hesabınıza aktarılır ve fiyat düşüşü alarmı kurabilirsiniz.
+            </p>
+            <div className="gv-sync-bar__actions">
+              <Link href="/login?next=%2Ffavorilerim" className="gv-btn gv-btn--ghost gv-btn--sm">
+                <LogIn size={14} aria-hidden="true" />
+                <span>Giriş Yap</span>
+              </Link>
+              <Link href="/register" className="gv-btn gv-btn--primary gv-btn--sm">
+                <span>Hesap Oluştur</span>
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {favorites.length > 0 && (
+          <section className="gv-ledger" aria-label="Garaj özeti">
+            <div className="gv-ledger__cell">
+              <span className="gv-ledger__label">Kayıtlı Model</span>
+              <strong className="gv-ledger__val">{favorites.length}</strong>
+              <span className="gv-ledger__foot">{summary.totalTrims} aktif donanım</span>
+            </div>
+
+            <div className="gv-ledger__cell">
+              <span className="gv-ledger__label">Garaj Ortalaması</span>
+              <strong className="gv-ledger__val">
+                {summary.avgMin ? formatTL(summary.avgMin) : '—'}
+              </strong>
+              <span className="gv-ledger__foot">Başlangıç fiyatları ortalaması</span>
+            </div>
+
+            <div className="gv-ledger__cell">
+              <span className="gv-ledger__label">En Uygun Giriş</span>
+              <strong className="gv-ledger__val gv-ink-ok">
+                {summary.cheapestEntry ? formatTL(summary.cheapestEntry.price) : '—'}
+              </strong>
+              <span className="gv-ledger__foot">
+                {summary.cheapestEntry ? (
+                  <Link href={summary.cheapestEntry.href} className="gv-inline-link">
+                    {summary.cheapestEntry.label} <ArrowUpRight size={12} />
+                  </Link>
+                ) : (
+                  '—'
+                )}
+              </span>
+            </div>
+
+            <div className="gv-ledger__cell">
+              <span className="gv-ledger__label">Kampanya &amp; Karşılaştırma</span>
+              <strong className="gv-ledger__val">
+                {summary.campaignModels > 0
+                  ? `${summary.campaignModels} indirimli`
+                  : `${selectedCompareIds.length}/3 seçili`}
+              </strong>
+              <span className="gv-ledger__foot">
+                Karşılaştırmak için kartlardan 2–3 araç seçin
+              </span>
+            </div>
+          </section>
+        )}
+
+        {guestLoading ? (
+          <div className="gv-empty">Garajınız yükleniyor…</div>
+        ) : favorites.length === 0 ? (
+          <section className="gv-empty-box">
+            <Car size={36} strokeWidth={1.25} className="gv-empty-ico" aria-hidden="true" />
+            <h2>Garajınız şu an boş</h2>
+            <p>
+              Markalar, Fırsatlar veya model detay sayfalarındaki kalp simgesine tıklayarak
+              ilgilendiğiniz araçları buraya toplayın; fiyatları ve kampanyaları tek ekranda
+              kıyaslayın.
+            </p>
+            <div className="gv-empty-actions">
+              <Link href="/markalar" className="gv-btn gv-btn--primary">
+                <span>42 Markayı İncele</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+              <Link href="/firsatlar" className="gv-btn gv-btn--ghost">
+                <span>Aktif Kampanyalar</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
+        ) : (
+          <>
+            <div className="gv-toolbar">
+              <div className="gv-sorts" role="group" aria-label="Sıralama">
+                {(
+                  [
+                    ['added', 'Son Eklenen'],
+                    ['price_asc', 'Fiyat: Artan'],
+                    ['price_desc', 'Fiyat: Azalan'],
+                    ['savings', 'En Çok İndirim'],
+                    ['name', 'A–Z'],
+                  ] as Array<[SortType, string]>
+                ).map(([k, lbl]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className={`gv-sort${sort === k ? ' is-active' : ''}`}
+                    onClick={() => setSort(k)}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+
+              <div className="gv-toolbar__right">
+                {selectedCompareIds.length > 0 && (
+                  <button
+                    type="button"
+                    className="gv-clear-sel"
+                    onClick={() => setSelectedCompareIds([])}
+                  >
+                    <X size={13} /> Seçimi Temizle ({selectedCompareIds.length})
+                  </button>
+                )}
+                {!isAuthenticated && (
+                  <button
+                    type="button"
+                    className="gv-clear-sel gv-clear-sel--danger"
+                    onClick={handleClearGuest}
+                  >
+                    <Trash2 size={13} /> Yerel Listeyi Sıfırla
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <section className="gv-grid" aria-label="Favori araç listesi">
+              {sortedItems.map(({ item, stats }) => {
+                const isSelected = selectedCompareIds.includes(item.modelId);
+                const alert = alertsMap.get(item.modelId);
+                const chartOpen = expandedChartId === item.modelId;
+                const modelHref = `/fiyatlar/${item.model.brand.slug}/${item.model.slug}`;
+                const bodyLabel = item.model.bodyType
+                  ? BODY_TYPE_LABELS[item.model.bodyType as keyof typeof BODY_TYPE_LABELS] ??
+                    item.model.bodyType
+                  : null;
+
+                return (
+                  <article
+                    key={item.modelId}
+                    className={`gv-card${isSelected ? ' is-selected' : ''}`}
+                  >
+                    <div className="gv-card__top">
+                      <button
+                        type="button"
+                        className={`gv-pick${isSelected ? ' is-on' : ''}`}
+                        onClick={() => toggleComparePick(item.modelId)}
+                        aria-pressed={isSelected}
+                      >
+                        <span className="gv-pick__box" aria-hidden="true">
+                          {isSelected && <Check size={12} strokeWidth={3} />}
+                        </span>
+                        <span>{isSelected ? 'Karşılaştırmada' : 'Karşılaştır'}</span>
+                      </button>
+
+                      <div className="gv-card__top-r">
+                        {stats.bestSavings > 0 && (
+                          <span className="gv-save-tag">-{formatTL(stats.bestSavings)}</span>
+                        )}
+                        <FavoriteButton
+                          modelId={item.modelId}
+                          isInitialFavorite={true}
+                          onToggleChange={(next) => {
+                            if (!next) handleCardRemoved(item.modelId);
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    <Link href={modelHref} className="gv-card__stage">
+                      {item.model.imageUrl && !brokenImages[item.modelId] ? (
+                        <Image
+                          src={item.model.imageUrl}
+                          alt={`${item.model.brand.name} ${item.model.name}`}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 380px"
+                          style={{ objectFit: 'contain' }}
+                          unoptimized
+                          onError={() =>
+                            setBrokenImages((prev) => ({ ...prev, [item.modelId]: true }))
+                          }
+                        />
+                      ) : (
+                        <Car size={44} strokeWidth={1.1} opacity={0.25} />
+                      )}
+                    </Link>
+
+                    <div className="gv-card__body">
+                      <div className="gv-card__brand-row">
+                        <span className="gv-brand-ico">
+                          <BrandLogo name={item.model.brand.name} slug={item.model.brand.slug} />
+                        </span>
+                        <span className="gv-card__brand">{item.model.brand.name}</span>
+                        {bodyLabel && <span className="gv-card__spec-dot">· {bodyLabel}</span>}
+                      </div>
+
+                      <Link href={modelHref} className="gv-card__title">
+                        {item.model.name}
+                      </Link>
+
+                      <div className="gv-card__specs">
+                        <span>{item.model._count?.trims || 0} donanım</span>
+                        {stats.fuels.length > 0 && <span>· {stats.fuels.join(' / ')}</span>}
+                        {stats.maxHp && <span>· {stats.maxHp} BG&apos;ye kadar</span>}
+                      </div>
+
+                      <div className="gv-card__price-box">
+                        <div>
+                          <span className="gv-price-lbl">Başlangıç fiyatı</span>
+                          <strong className="gv-price-val">
+                            {stats.min ? formatTL(stats.min) : 'Fiyat bekleniyor'}
+                          </strong>
+                        </div>
+                        {stats.max && stats.min && stats.max > stats.min && (
+                          <span className="gv-price-range">En üst: {formatTL(stats.max)}</span>
+                        )}
+                      </div>
+
+                      <div className="gv-card__actions">
+                        <Link href={modelHref} className="gv-card-link">
+                          <span>Fiyat Listesi</span>
+                          <ArrowUpRight size={14} aria-hidden="true" />
+                        </Link>
+
+                        <button
+                          type="button"
+                          className={`gv-icon-act${chartOpen ? ' is-active' : ''}`}
+                          onClick={() => setExpandedChartId(chartOpen ? null : item.modelId)}
+                          title="Fiyat geçmişi grafiği"
+                        >
+                          <LineChart size={15} />
+                          <span>Geçmiş</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          className={`gv-icon-act${alert ? ' is-alert' : ''}`}
+                          onClick={() =>
+                            setAlertModalItem({
+                              modelId: item.modelId,
+                              label: `${item.model.brand.name} ${item.model.name}`,
+                              currentPrice: stats.min ?? 0,
+                            })
+                          }
+                          title="Fiyat düşüşü alarmı"
+                        >
+                          {alert ? <BellRing size={15} /> : <Bell size={15} />}
+                          <span>{alert ? 'Alarm Aktif' : 'Alarm'}</span>
+                        </button>
+                      </div>
+
+                      {chartOpen && (
+                        <div className="gv-chart-drawer">
+                          <PriceHistoryChart modelId={item.modelId} />
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </section>
+          </>
+        )}
+      </div>
+
+      {alertModalItem && (
+        <PriceAlertModal
+          open={true}
+          onClose={() => setAlertModalItem(null)}
+          modelId={alertModalItem.modelId}
+          modelLabel={alertModalItem.label}
+          currentPrice={alertModalItem.currentPrice}
+          existingAlert={alertsMap.get(alertModalItem.modelId) ?? null}
+          isAuthenticated={isAuthenticated}
+        />
+      )}
+
+      <style jsx global>{`
+        .gv-page {
+          --gv-panel: var(--bg-card);
+          --gv-soft: var(--bg-glass);
+          --gv-hover: var(--bg-glass-strong);
+          --gv-rule: var(--border-subtle);
+          --gv-rule-strong: var(--border-highlight);
+          --gv-ink: var(--fg-primary);
+          --gv-ink-2: var(--fg-secondary);
+          --gv-muted: var(--fg-muted);
+          --gv-ok: var(--accent-success);
+          --gv-danger: #ef4444;
+          --gv-btn-bg: #f5f5f5;
+          --gv-btn-fg: #0a0a0a;
+
+          min-height: 100vh;
+          padding: 7.25rem 1.5rem 5.5rem;
+          color: var(--gv-ink);
+          font-variant-numeric: tabular-nums;
+          overflow-x: clip;
+        }
+
+        [data-theme='light'] .gv-page {
+          --gv-danger: #b91c1c;
+          --gv-btn-bg: #141412;
+          --gv-btn-fg: #ffffff;
+        }
+
+        .gv-shell {
+          max-width: 1240px;
+          margin: 0 auto;
+          display: flex;
+          flex-direction: column;
+          gap: 28px;
+        }
+
+        .gv-masthead {
+          border-bottom: 1px solid var(--gv-rule-strong);
+          padding-bottom: 24px;
+        }
+
+        .gv-masthead__bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          flex-wrap: wrap;
+          padding-bottom: 14px;
+          margin-bottom: 20px;
+          border-bottom: 1px solid var(--gv-rule);
+        }
+
+        .gv-crumbs {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 0.78rem;
+          color: var(--gv-muted);
+        }
+
+        .gv-crumbs a {
+          color: var(--gv-ink-2);
+          text-decoration: none;
+        }
+
+        .gv-crumbs a:hover {
+          color: var(--gv-ink);
+        }
+
+        .gv-mode-tag {
+          font-family: var(--font-mono);
+          font-size: 0.74rem;
+          color: var(--gv-muted);
+        }
+
+        .gv-masthead__grid {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 24px;
+          flex-wrap: wrap;
+        }
+
+        .gv-title {
+          margin: 0;
+          font-family: var(--font-display);
+          font-style: normal;
+          font-size: clamp(1.9rem, 3.6vw, 2.85rem);
+          font-weight: 800;
+          line-height: 1.08;
+          letter-spacing: -0.03em;
+          color: var(--gv-ink);
+        }
+
+        .gv-sub {
+          margin: 10px 0 0;
+          font-size: 0.94rem;
+          color: var(--gv-ink-2);
+          max-width: 58ch;
+          line-height: 1.55;
+        }
+
+        .gv-masthead__actions {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+
+        .gv-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          padding: 10px 17px;
+          border-radius: 99px;
+          font-size: 0.84rem;
+          font-weight: 600;
+          text-decoration: none;
+          white-space: nowrap;
+          cursor: pointer;
+          transition: opacity 0.15s, background-color 0.15s, border-color 0.15s;
+        }
+
+        .gv-btn--sm {
+          padding: 7px 14px;
+          font-size: 0.8rem;
+        }
+
+        .gv-btn--primary {
+          background: var(--gv-btn-bg);
+          color: var(--gv-btn-fg);
+          border: 1px solid transparent;
+        }
+
+        .gv-btn--primary:hover {
+          opacity: 0.9;
+        }
+
+        .gv-btn--ghost {
+          background: transparent;
+          color: var(--gv-ink);
+          border: 1px solid var(--gv-rule-strong);
+        }
+
+        .gv-btn--ghost:hover {
+          background: var(--gv-hover);
+        }
+
+        .gv-sync-bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          flex-wrap: wrap;
+          padding: 14px 18px;
+          border: 1px solid var(--gv-rule-strong);
+          border-radius: 14px;
+          background: var(--gv-soft);
+        }
+
+        .gv-sync-bar p {
+          margin: 0;
+          font-size: 0.84rem;
+          color: var(--gv-ink-2);
+          line-height: 1.5;
+          max-width: 72ch;
+        }
+
+        .gv-sync-bar p strong {
+          color: var(--gv-ink);
+        }
+
+        .gv-sync-bar__actions {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-shrink: 0;
+        }
+
+        .gv-ledger {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          border: 1px solid var(--gv-rule-strong);
+          border-radius: 16px;
+          background: var(--gv-soft);
+          overflow: hidden;
+        }
+
+        .gv-ledger__cell {
+          padding: 18px 20px;
+          border-right: 1px solid var(--gv-rule);
+          display: flex;
+          flex-direction: column;
+          gap: 5px;
+          min-width: 0;
+        }
+
+        .gv-ledger__cell:last-child {
+          border-right: none;
+        }
+
+        .gv-ledger__label {
+          font-family: var(--font-mono);
+          font-size: 0.7rem;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          color: var(--gv-muted);
+        }
+
+        .gv-ledger__val {
+          font-family: var(--font-display);
+          font-size: 1.35rem;
+          font-weight: 800;
+          letter-spacing: -0.02em;
+          color: var(--gv-ink);
+        }
+
+        .gv-ink-ok {
+          color: var(--gv-ok);
+        }
+
+        .gv-ledger__foot {
+          font-size: 0.78rem;
+          color: var(--gv-ink-2);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .gv-inline-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 3px;
+          color: var(--gv-ink);
+          font-weight: 600;
+          text-decoration: none;
+          border-bottom: 1px solid var(--gv-rule-strong);
+        }
+
+        .gv-toolbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          flex-wrap: wrap;
+        }
+
+        .gv-sorts {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          flex-wrap: wrap;
+        }
+
+        .gv-sort {
+          padding: 6px 12px;
+          border-radius: 99px;
+          border: 1px solid var(--gv-rule);
+          background: transparent;
+          color: var(--gv-ink-2);
+          font-size: 0.8rem;
+          font-weight: 600;
+          cursor: pointer;
+          white-space: nowrap;
+          transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+        }
+
+        .gv-sort:hover {
+          color: var(--gv-ink);
+          border-color: var(--gv-rule-strong);
+        }
+
+        .gv-sort.is-active {
+          background: var(--gv-btn-bg);
+          color: var(--gv-btn-fg);
+          border-color: transparent;
+        }
+
+        .gv-toolbar__right {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+
+        .gv-clear-sel {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          padding: 6px 11px;
+          border-radius: 99px;
+          border: 1px solid var(--gv-rule-strong);
+          background: transparent;
+          color: var(--gv-ink-2);
+          font-size: 0.78rem;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        .gv-clear-sel:hover {
+          color: var(--gv-ink);
+          background: var(--gv-hover);
+        }
+
+        .gv-clear-sel--danger:hover {
+          color: var(--gv-danger);
+          border-color: var(--gv-danger);
+        }
+
+        .gv-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 18px;
+        }
+
+        .gv-card {
+          border: 1px solid var(--gv-rule-strong);
+          border-radius: 18px;
+          background: var(--gv-panel);
+          padding: 16px 18px 18px;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          transition: border-color 0.18s ease;
+        }
+
+        .gv-card.is-selected {
+          border-color: var(--gv-ok);
+        }
+
+        .gv-card__top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+
+        .gv-card__top-r {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .gv-pick {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          padding: 5px 10px 5px 7px;
+          border-radius: 99px;
+          border: 1px solid var(--gv-rule);
+          background: transparent;
+          color: var(--gv-ink-2);
+          font-size: 0.76rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+        }
+
+        .gv-pick:hover {
+          color: var(--gv-ink);
+          border-color: var(--gv-rule-strong);
+        }
+
+        .gv-pick.is-on {
+          color: var(--gv-ok);
+          border-color: var(--gv-ok);
+          background: rgba(16, 185, 129, 0.08);
+        }
+
+        .gv-pick__box {
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          border: 1px solid var(--gv-rule-strong);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .gv-pick.is-on .gv-pick__box {
+          border-color: var(--gv-ok);
+          background: var(--gv-ok);
+          color: #ffffff;
+        }
+
+        .gv-save-tag {
+          font-family: var(--font-mono);
+          font-size: 0.74rem;
+          font-weight: 700;
+          color: var(--gv-ok);
+        }
+
+        .gv-card__stage {
+          position: relative;
+          height: 175px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-bottom: 1px solid var(--gv-rule);
+          padding-bottom: 8px;
+        }
+
+        .gv-card__body {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+        }
+
+        .gv-card__brand-row {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+          font-size: 0.74rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          color: var(--gv-muted);
+        }
+
+        .gv-brand-ico .card-icon {
+          width: 24px;
+          height: 18px;
+          padding: 0;
+          border: none;
+          background: transparent;
+          box-shadow: none;
+        }
+
+        .gv-brand-ico .card-icon.brand-logo-box--wide {
+          width: 34px;
+          height: 16px;
+        }
+
+        .gv-card__spec-dot {
+          font-weight: 600;
+          text-transform: none;
+          letter-spacing: 0;
+        }
+
+        .gv-card__title {
+          font-family: var(--font-display);
+          font-size: 1.24rem;
+          font-weight: 800;
+          letter-spacing: -0.02em;
+          color: var(--gv-ink);
+          text-decoration: none;
+          line-height: 1.2;
+        }
+
+        .gv-card__title:hover {
+          text-decoration: underline;
+          text-underline-offset: 4px;
+        }
+
+        .gv-card__specs {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          flex-wrap: wrap;
+          font-size: 0.78rem;
+          color: var(--gv-muted);
+        }
+
+        .gv-card__price-box {
+          margin-top: 6px;
+          padding-top: 10px;
+          border-top: 1px solid var(--gv-rule);
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+
+        .gv-price-lbl {
+          display: block;
+          font-size: 0.72rem;
+          color: var(--gv-muted);
+        }
+
+        .gv-price-val {
+          font-family: var(--font-display);
+          font-size: 1.32rem;
+          font-weight: 800;
+          letter-spacing: -0.02em;
+          color: var(--gv-ink);
+        }
+
+        .gv-price-range {
+          font-family: var(--font-mono);
+          font-size: 0.74rem;
+          color: var(--gv-muted);
+        }
+
+        .gv-card__actions {
+          margin-top: 10px;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          flex-wrap: wrap;
+        }
+
+        .gv-card-link {
+          flex: 1;
+          min-width: 110px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 5px;
+          height: 36px;
+          padding: 0 12px;
+          border-radius: 10px;
+          background: var(--gv-btn-bg);
+          color: var(--gv-btn-fg);
+          font-size: 0.8rem;
+          font-weight: 700;
+          text-decoration: none;
+          white-space: nowrap;
+        }
+
+        .gv-card-link:hover {
+          opacity: 0.9;
+        }
+
+        .gv-icon-act {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          height: 36px;
+          padding: 0 11px;
+          border-radius: 10px;
+          border: 1px solid var(--gv-rule-strong);
+          background: transparent;
+          color: var(--gv-ink-2);
+          font-size: 0.78rem;
+          font-weight: 600;
+          cursor: pointer;
+          white-space: nowrap;
+        }
+
+        .gv-icon-act:hover,
+        .gv-icon-act.is-active {
+          color: var(--gv-ink);
+          background: var(--gv-hover);
+        }
+
+        .gv-icon-act.is-alert {
+          color: var(--gv-ok);
+          border-color: var(--gv-ok);
+        }
+
+        .gv-chart-drawer {
+          margin-top: 8px;
+          padding-top: 10px;
+          border-top: 1px solid var(--gv-rule);
+        }
+
+        .gv-chart-loading {
+          padding: 16px;
+          font-size: 0.82rem;
+          color: var(--gv-muted);
+          text-align: center;
+        }
+
+        .gv-empty-box {
+          padding: 48px 24px;
+          border: 1px solid var(--gv-rule-strong);
+          border-radius: 18px;
+          background: var(--gv-panel);
+          text-align: center;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 12px;
+        }
+
+        .gv-empty-ico {
+          color: var(--gv-muted);
+        }
+
+        .gv-empty-box h2 {
+          margin: 0;
+          font-size: 1.35rem;
+          font-weight: 800;
+        }
+
+        .gv-empty-box p {
+          margin: 0;
+          max-width: 52ch;
+          font-size: 0.9rem;
+          color: var(--gv-ink-2);
+          line-height: 1.55;
+        }
+
+        .gv-empty-actions {
+          margin-top: 8px;
+          display: flex;
+          gap: 10px;
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+
+        .gv-empty {
+          padding: 40px;
+          text-align: center;
+          color: var(--gv-muted);
+        }
+
+        @media (max-width: 1024px) {
+          .gv-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+          .gv-ledger {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+          .gv-ledger__cell:nth-child(2n) {
+            border-right: none;
+          }
+          .gv-ledger__cell:nth-child(-n + 2) {
+            border-bottom: 1px solid var(--gv-rule);
+          }
+        }
+
+        @media (max-width: 680px) {
+          .gv-page {
+            padding: 6.25rem 1rem 4rem;
+          }
+          .gv-grid,
+          .gv-ledger {
+            grid-template-columns: minmax(0, 1fr);
+          }
+          .gv-ledger__cell {
+            border-right: none;
+            border-bottom: 1px solid var(--gv-rule);
+          }
+          .gv-ledger__cell:last-child {
+            border-bottom: none;
+          }
+        }
+      `}</style>
+    </main>
+  );
 }

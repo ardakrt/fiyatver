@@ -4,14 +4,17 @@ import { prisma } from '@/lib/prisma';
 export const getBrands = unstable_cache(
   async () => {
     const brands = await prisma.brand.findMany({
-      where: { isActive: true },
+      where: {
+        isActive: true,
+        models: { some: { isActive: true, vehicleCategory: { not: 'Motosiklet' } } },
+      },
       orderBy: { name: 'asc' },
       select: {
         id: true,
         name: true,
         slug: true,
         models: {
-          where: { isActive: true },
+          where: { isActive: true, vehicleCategory: { not: 'Motosiklet' } },
           select: { vehicleCategory: true },
         },
       },
@@ -32,22 +35,40 @@ export const getBrands = unstable_cache(
       };
     });
   },
-  ['brands-catalog-v2'],
+  ['brands-catalog-v3'],
   { revalidate: 1800, tags: ['brands', 'models'] }
 );
 
 export const getHomeStats = unstable_cache(
   async () => {
     const [brandCount, modelCount, trimCount] = await Promise.all([
-      prisma.brand.count({ where: { isActive: true } }),
-      prisma.model.count({ where: { isActive: true, brand: { isActive: true } } }),
+      prisma.brand.count({
+        where: {
+          isActive: true,
+          models: { some: { isActive: true, vehicleCategory: { not: 'Motosiklet' } } },
+        },
+      }),
+      prisma.model.count({
+        where: {
+          isActive: true,
+          vehicleCategory: { not: 'Motosiklet' },
+          brand: { isActive: true },
+        },
+      }),
       prisma.trim.count({
-        where: { isActive: true, model: { isActive: true, brand: { isActive: true } } },
+        where: {
+          isActive: true,
+          model: {
+            isActive: true,
+            vehicleCategory: { not: 'Motosiklet' },
+            brand: { isActive: true },
+          },
+        },
       }),
     ]);
 
     return { brandCount, modelCount, trimCount };
   },
-  ['home-stats-v1'],
+  ['home-stats-v2'],
   { revalidate: 1800, tags: ['stats', 'brands', 'models'] }
 );

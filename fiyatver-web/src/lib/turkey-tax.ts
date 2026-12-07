@@ -513,3 +513,63 @@ export function simulateVehicleLoan(params: {
     totalInterestAndTax,
   };
 }
+
+
+/**
+ * 2026 Türkiye Motosiklet ÖTV & KDV Hesaplayıcısı
+ * - İçten yanmalı ≤ 250 cc: %8 ÖTV + %20 KDV
+ * - İçten yanmalı > 250 cc: %37 ÖTV + %20 KDV
+ * - Elektrikli motosikletler: ≤ 20 kW %3, > 20 kW %37 (mevzuat dilimi)
+ */
+export function calculateMotorcycleTaxBreakdown(params: {
+  grossPrice: number;
+  engineCc?: number | null;
+  fuel?: string | null;
+  powerHp?: number | null;
+}): TaxBreakdown {
+  const gross = Math.max(0, Number(params.grossPrice) || 0);
+  const cc = params.engineCc ?? 0;
+  const hp = params.powerHp ?? 0;
+  const isElectric = params.fuel === 'Elektrik';
+
+  let otvRate = 0.08;
+  let otvLabel = 'Motosiklet ≤250cc · %8 ÖTV';
+
+  if (isElectric) {
+    const kw = hp > 0 ? hp * 0.7355 : 5;
+    if (kw <= 20) {
+      otvRate = 0.03;
+      otvLabel = 'Elektrikli Motosiklet (≤20 kW) · %3 ÖTV';
+    } else {
+      otvRate = 0.37;
+      otvLabel = 'Elektrikli Motosiklet (>20 kW) · %37 ÖTV';
+    }
+  } else if (cc > 250 || (cc === 0 && hp > 28)) {
+    otvRate = 0.37;
+    otvLabel = 'Motosiklet >250cc · %37 ÖTV';
+  }
+
+  const multiplier = (1 + otvRate) * (1 + KDV_RATE);
+  const basePrice = Math.round(gross / multiplier);
+  const otvAmount = Math.round(basePrice * otvRate);
+  const kdvAmount = Math.max(0, Math.round(gross - basePrice - otvAmount));
+  const totalTaxAmount = otvAmount + kdvAmount;
+  const taxSharePct = gross > 0 ? (totalTaxAmount / gross) * 100 : 0;
+
+  return {
+    grossPrice: gross,
+    basePrice,
+    otvRate,
+    otvAmount,
+    kdvAmount,
+    totalTaxAmount,
+    taxSharePct,
+    isLocalContentEligible: false,
+    localFactoryLabel: null,
+    otvExemptEligible: false,
+    otvExemptIneligibleReason: null,
+    otvExemptEstimatedPrice: null,
+    otvExemptSavings: null,
+    bracketLabel: otvLabel,
+  };
+}

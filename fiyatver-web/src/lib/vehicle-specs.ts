@@ -12,12 +12,63 @@ export const BODY_TYPE_LABELS: Record<BodyType, string> = {
   Pickup: 'Pick-Up',
   Panelvan: 'Panelvan / Cargo',
   Combi: 'Combi / Camlı Van',
+  Scooter: 'Scooter',
+  Naked: 'Naked',
+  Supersport: 'Supersport',
+  Touring: 'Touring / Adventure',
+  Enduro: 'Enduro / Dual-Sport',
+  Cruiser: 'Cruiser / Chopper',
+  Commuter: 'Commuter / Klasik',
+  ATV: 'ATV / UTV',
+  Cross: 'Cross / Motokros',
+  Moped: 'Moped / Cub',
 };
 
 export const VEHICLE_CATEGORY_LABELS: Record<VehicleCategory, string> = {
   Binek: 'Binek',
   Ticari: 'Hafif Ticari',
+  Motosiklet: 'Motosiklet',
 };
+
+export type MotoLicenseClass = 'B' | 'A1' | 'A2' | 'A';
+
+export const MOTO_LICENSE_META: Record<
+  MotoLicenseClass,
+  { code: MotoLicenseClass; label: string; desc: string }
+> = {
+  B: { code: 'B', label: 'B Ehliyet (50cc)', desc: 'Otomobil ehliyetiyle sürülebilir (≤50cc)' },
+  A1: { code: 'A1', label: 'A1 (≤125cc)', desc: '16+ yaş · 125cc ve ≤11 kW (15 BG)' },
+  A2: { code: 'A2', label: 'A2 (≤35 kW)', desc: '18+ yaş · 47 BG’ye kadar orta sınıf' },
+  A: { code: 'A', label: 'A (Sınırsız)', desc: '35 kW (47 BG) üzeri yüksek performans' },
+};
+
+export function inferMotoLicenseClass(params: {
+  engineCc?: number | null;
+  powerHp?: number | null;
+  fuel?: string | null;
+  modelName?: string | null;
+}): MotoLicenseClass {
+  const cc = params.engineCc ?? 0;
+  const hp = params.powerHp ?? 0;
+  const name = (params.modelName ?? '').toLowerCase();
+
+  if (params.fuel === 'Elektrik') {
+    if (hp > 0 && hp <= 6) return 'B';
+    if (hp > 0 && hp <= 15) return 'A1';
+    if (hp > 0 && hp <= 47) return 'A2';
+    if (hp > 47) return 'A';
+    return 'A1';
+  }
+
+  if (cc > 0 && cc <= 50) return 'B';
+  if (cc === 0 && /50|50cc|50\s*i/.test(name)) return 'B';
+  if ((cc > 50 && cc <= 125) && (hp === 0 || hp <= 15)) return 'A1';
+  if (hp > 0 && hp <= 47) return 'A2';
+  if (hp > 47) return 'A';
+  if (cc > 125 && cc <= 500) return 'A2';
+  if (cc > 500) return 'A';
+  return 'A2';
+}
 
 const COMMERCIAL_SLUG_PATTERNS = [
   /(?:^|-)(?:doblo|fiorino|scudo|ducato|pratico)(?:-|$)/,
@@ -508,6 +559,8 @@ function defaultTrunkForBody(bodyType: BodyType): number {
       return 3800;
     case 'Combi':
       return 775;
+    default:
+      return 0;
   }
 }
 

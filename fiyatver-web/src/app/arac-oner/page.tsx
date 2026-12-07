@@ -17,7 +17,7 @@ const getRecommendModels = unstable_cache(
     const trims = await prisma.trim.findMany({
       where: {
         isActive: true,
-        model: { isActive: true, brand: { isActive: true } },
+        model: { isActive: true, vehicleCategory: { not: 'Motosiklet' }, brand: { isActive: true } },
       },
       select: {
         id: true,

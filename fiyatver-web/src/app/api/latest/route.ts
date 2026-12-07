@@ -12,6 +12,7 @@ const getCachedLatestPrices = unstable_cache(
           isActive: true,
           model: {
             isActive: true,
+            vehicleCategory: { not: 'Motosiklet' },
             brand: { isActive: true },
           },
         },

@@ -7,7 +7,6 @@ import Image from 'next/image';
 import {
   Zap,
   Fuel,
-  Calculator,
   Car,
   Trophy,
   Sliders,
@@ -156,24 +155,25 @@ export default function TcoClient({ catalog }: { catalog: TcoCatalogCar[] }) {
 
   return (
     <div className="tco-page">
-      <div className="tco-mesh">
-        <div className="tco-orb tco-orb--1" />
-        <div className="tco-orb tco-orb--2" />
-      </div>
+
 
       <div className="tco-inner">
         <header className="tco-hero">
-          <div className="tco-badge">
-            <Calculator size={14} />
-            <span>2026 MTV &amp; Toplam Sahip Olma Maliyeti (TCO)</span>
+          <div className="tco-hero__bar">
+            <nav className="tco-crumbs" aria-label="Sayfa konumu">
+              <Link href="/">Ana Sayfa</Link>
+              <span aria-hidden="true">/</span>
+              <span>MTV &amp; Maliyet Hesaplayıcı</span>
+            </nav>
+            <span className="tco-meta-tag">2026 MTV + Enerji + Bakım Simülasyonu</span>
           </div>
-          <h1 className="tco-title">
-            Elektrikli mi, <span className="tco-accent">Benzinli mi?</span>
-          </h1>
-          <p className="tco-sub">
-            Sadece etiket fiyatına değil; 2026 MTV tarifesi (elektriklide %25 avantaj), yakıt/şarj
-            gideri, bakım ve sigortayla gerçek {years} yıllık maliyete bakın.
-          </p>
+          <div className="tco-hero__grid">
+            <h1 className="tco-title">Elektrikli mi, Benzinli mi? Gerçek {years} Yıllık Maliyet</h1>
+            <p className="tco-sub">
+              Sadece etiket fiyatına değil; 2026 MTV tarifesi (elektriklide %25 dilim), yakıt veya
+              ev/DC şarj gideri, bakım ve sigorta dahil gerçek toplam sahip olma maliyetini ölçün.
+            </p>
+          </div>
         </header>
 
         {/* Vehicle Pickers */}
@@ -499,44 +499,66 @@ export default function TcoClient({ catalog }: { catalog: TcoCatalogCar[] }) {
         .tco-inner {
           position: relative;
           z-index: 1;
-          max-width: 1180px;
+          max-width: 1240px;
           margin: 0 auto;
         }
         .tco-hero {
-          text-align: center;
-          margin-bottom: 2.25rem;
+          text-align: left;
+          margin-bottom: 2rem;
+          padding-bottom: 1.75rem;
+          border-bottom: 1px solid var(--border-highlight);
         }
-        .tco-badge {
-          display: inline-flex;
+        .tco-hero__bar {
+          display: flex;
           align-items: center;
-          gap: 6px;
-          padding: 6px 14px;
-          border-radius: 99px;
-          font-size: 0.76rem;
-          font-weight: 700;
-          color: #10b981;
-          background: rgba(16, 185, 129, 0.12);
-          border: 1px solid rgba(16, 185, 129, 0.26);
-          margin-bottom: 1rem;
+          justify-content: space-between;
+          gap: 12px;
+          flex-wrap: wrap;
+          padding-bottom: 14px;
+          margin-bottom: 20px;
+          border-bottom: 1px solid var(--border-subtle);
+        }
+        .tco-crumbs {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 0.78rem;
+          color: var(--fg-muted);
+        }
+        .tco-crumbs a {
+          color: var(--fg-secondary);
+          text-decoration: none;
+        }
+        .tco-meta-tag {
+          font-family: var(--font-mono);
+          font-size: 0.74rem;
+          color: var(--fg-muted);
+        }
+        .tco-hero__grid {
+          display: grid;
+          grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+          gap: 28px;
+          align-items: end;
         }
         .tco-title {
-          font-size: clamp(2rem, 4.4vw, 3.1rem);
-          font-weight: 850;
-          letter-spacing: -0.035em;
+          margin: 0;
+          font-size: clamp(1.9rem, 3.6vw, 2.85rem);
+          font-weight: 800;
+          line-height: 1.08;
+          letter-spacing: -0.03em;
           color: var(--fg-primary);
-          margin-bottom: 0.75rem;
-        }
-        .tco-accent {
-          background: linear-gradient(135deg, #10b981, #3b82f6);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
         }
         .tco-sub {
-          max-width: 660px;
-          margin: 0 auto;
+          margin: 0;
           color: var(--fg-secondary);
-          font-size: 0.98rem;
-          line-height: 1.55;
+          font-size: 0.94rem;
+          line-height: 1.58;
+        }
+        @media (max-width: 900px) {
+          .tco-hero__grid {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
+          }
         }
         .tco-pickers {
           display: grid;
@@ -548,13 +570,13 @@ export default function TcoClient({ catalog }: { catalog: TcoCatalogCar[] }) {
           display: flex;
           flex-direction: column;
           padding: 1.35rem;
-          border-radius: 24px;
+          border-radius: 18px;
           background: var(--bg-card);
           border: 1px solid var(--border-subtle);
         }
         .tco-card--win {
           border-color: rgba(16, 185, 129, 0.4);
-          box-shadow: 0 10px 35px rgba(16, 185, 129, 0.08);
+          box-shadow: none;
         }
         .tco-card__top {
           display: flex;

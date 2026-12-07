@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const webDir = path.resolve(__dirname, '..');
 const pythonDir = path.resolve(webDir, '../python_scrapers');
+const PARTIAL_FAILURE = 2;
 
 function loadDotEnv(envPath) {
   if (!fs.existsSync(envPath)) return {};
@@ -73,24 +75,31 @@ async function main() {
     PYTHONUTF8: '1',
   };
 
-  console.log('1/3 Python 42-marka tarama havuzu başlatılıyor...');
-  const pyExit = await runCommand(pythonCmd, ['-u', 'run_all.py'], pythonDir, minimalScraperEnv);
-  if (pyExit !== 0) {
-    console.error(`[daily-sync] Python tarama süreci hata kodu (${pyExit}) ile sonlandı.`);
-    process.exit(1);
-  }
+  const freshDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fiyatver-sync-'));
+  let scrapeExit;
+  let importExit;
+  try {
+    console.log('1/3 Python 42-marka tarama havuzu başlatılıyor...');
+    scrapeExit = await runCommand(
+      pythonCmd, ['-u', 'run_all.py', '--fresh-dir', freshDir], pythonDir, minimalScraperEnv
+    );
+    if (scrapeExit !== 0 && scrapeExit !== PARTIAL_FAILURE) {
+      throw new Error(`Python tarama süreci hata kodu (${scrapeExit}) ile sonlandı.`);
+    }
 
-  console.log('2/3 PostgreSQL tarihsel içe aktarım ve alarm kontrolü çalıştırılıyor...');
-  const npxCmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-  const importExit = await runCommand(
-    npxCmd,
-    ['tsx', 'scripts/import-all.ts', '--reconcile-stale'],
-    webDir,
-    mergedEnv
-  );
-  if (importExit !== 0) {
-    console.error(`[daily-sync] Veritabanı aktarımı hata kodu (${importExit}) ile sonlandı.`);
-    process.exit(1);
+    console.log('2/3 PostgreSQL tarihsel içe aktarım ve alarm kontrolü çalıştırılıyor...');
+    const npxCmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
+    importExit = await runCommand(
+      npxCmd,
+      ['tsx', 'scripts/import-all.ts', '--reconcile-stale', '--fresh-dir', freshDir],
+      webDir,
+      mergedEnv
+    );
+    if (importExit !== 0 && importExit !== PARTIAL_FAILURE) {
+      throw new Error(`Veritabanı aktarımı hata kodu (${importExit}) ile sonlandı.`);
+    }
+  } finally {
+    fs.rmSync(freshDir, { recursive: true, force: true });
   }
 
   const cronSecret = (mergedEnv.CRON_SECRET || '').trim();
@@ -120,7 +129,12 @@ async function main() {
   }
 
   const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1);
-  console.log(`=== [FiyatVer Daily Sync] Tamamlandı (${elapsedSec}s) ===\n`);
+  if (scrapeExit === PARTIAL_FAILURE || importExit === PARTIAL_FAILURE) {
+    console.error(`=== [FiyatVer Daily Sync] KISMİ HATA: Bazı markalar güncellenemedi (${elapsedSec}s) ===\n`);
+    process.exitCode = PARTIAL_FAILURE;
+  } else {
+    console.log(`=== [FiyatVer Daily Sync] Tamamlandı (${elapsedSec}s) ===\n`);
+  }
 }
 
 main().catch((err) => {
