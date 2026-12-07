@@ -44,3 +44,6 @@ Thumbs.db
 
 # Runtime home-dir artifacts from the server (fiyatver user HOME=/opt/fiyatver/web)
 fiyatver-web/.local/
+
+# Scraper run status (written at runtime, read by the admin panel)
+python_scrapers/_status/

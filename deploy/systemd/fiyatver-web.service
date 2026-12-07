@@ -13,6 +13,7 @@ Environment=NODE_ENV=production
 Environment=HOSTNAME=127.0.0.1
 Environment=PORT=3001
 Environment=NEXT_TELEMETRY_DISABLED=1
+Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/fiyatver/browsers
 ExecStart=/usr/bin/node /opt/fiyatver/web/node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3001
 Restart=always
 SuccessExitStatus=143

@@ -1,330 +1,541 @@
 'use server';
 
-import { FuelType, GearType } from '@prisma/client';
-import { prisma } from '@/lib/prisma';
+import { BodyType, FuelType, GearType, VehicleCategory } from '@prisma/client';
 import { revalidatePath, revalidateTag } from 'next/cache';
-import { redirect } from 'next/navigation';
+import { prisma } from '@/lib/prisma';
 import { logActivity } from '@/lib/activity-log';
 import { verifyAdminAction } from '@/lib/admin-guard';
+import { revokeAllUserSessions } from '@/lib/auth';
+
+export interface ActionResult {
+  ok?: boolean;
+  error?: string;
+  id?: string;
+}
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const TR_MAP: Record<string, string> = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
 
-async function verifyAdmin() {
-    return verifyAdminAction();
+function slugify(input: string): string {
+  return input
+    .toLocaleLowerCase('tr-TR')
+    .replace(/[çğıöşüâîû]/g, (c) => TR_MAP[c] ?? c)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80);
 }
 
-function invalidateCatalogCaches(brandSlug?: string) {
-    revalidateTag('search', 'max');
-    revalidateTag('models', 'max');
-    revalidateTag('brands', 'max');
-    revalidateTag('stats', 'max');
-    revalidateTag('deals', 'max');
-    revalidateTag('recommend', 'max');
-    revalidateTag('seo-categories', 'max');
-    if (brandSlug) {
-        revalidateTag(`brand:${brandSlug}:models`, 'max');
-    }
-    revalidatePath('/');
-    revalidatePath('/markalar');
-    revalidatePath('/firsatlar');
-    revalidatePath('/piyasa');
-    revalidatePath('/arac-oner');
-    revalidatePath('/maliyet');
-    revalidatePath('/fiyatlar', 'layout');
-    revalidatePath('/kategori', 'layout');
-    revalidatePath('/sitemap.xml');
+function str(fd: FormData, key: string): string {
+  return String(fd.get(key) ?? '').trim();
+}
+function optStr(fd: FormData, key: string, max = 300): string | null {
+  const v = str(fd, key).slice(0, max);
+  return v ? v : null;
+}
+function optInt(fd: FormData, key: string): number | null | 'invalid' {
+  const raw = str(fd, key).replace(/\./g, '').replace(',', '.');
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n) : 'invalid';
+}
+function optFloat(fd: FormData, key: string): number | null | 'invalid' {
+  const raw = str(fd, key).replace(',', '.');
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : 'invalid';
+}
+/** Accepts "1.234.567", "1234567", "1 234 567" */
+function parseMoney(value: unknown): number | null {
+  const raw = String(value ?? '').replace(/[^\d,]/g, '').replace(',', '.');
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+}
+function bool(fd: FormData, key: string): boolean {
+  const v = fd.get(key);
+  return v === 'on' || v === 'true' || v === '1';
+}
+function enumOrNull<T extends string>(value: string, allowed: readonly T[]): T | null {
+  return (allowed as readonly string[]).includes(value) ? (value as T) : null;
 }
 
-function normalizeFuelType(value: FormDataEntryValue | null): FuelType | null {
-    switch (value) {
-        case 'Benzin': return FuelType.Benzin;
-        case 'Dizel': return FuelType.Dizel;
-        case 'Hibrit':
-        case 'Hybrid': return FuelType.Hybrid;
-        case 'Elektrik': return FuelType.Elektrik;
-        default: return null;
-    }
+const FUELS = Object.values(FuelType);
+const GEARS = Object.values(GearType);
+const CATEGORIES = Object.values(VehicleCategory);
+const BODIES = Object.values(BodyType);
+
+function isUniqueError(e: unknown): boolean {
+  return (e as { code?: string })?.code === 'P2002';
 }
 
-function normalizeGearType(value: FormDataEntryValue | null): GearType | null {
-    switch (value) {
-        case 'Manuel': return GearType.Manuel;
-        case 'Otomatik': return GearType.Otomatik;
-        default: return null;
-    }
+/** Storefront caches that depend on catalog data. */
+function invalidateCatalog(brandSlug?: string) {
+  for (const tag of ['search', 'models', 'brands', 'stats', 'deals', 'recommend', 'seo-categories', 'price-changes']) {
+    revalidateTag(tag, 'max');
+  }
+  if (brandSlug) revalidateTag(`brand:${brandSlug}:models`, 'max');
+  revalidatePath('/');
+  revalidatePath('/markalar');
+  revalidatePath('/firsatlar');
+  revalidatePath('/piyasa');
+  revalidatePath('/fiyat-degisimleri');
+  revalidatePath('/arac-oner');
+  revalidatePath('/maliyet');
+  revalidatePath('/motosiklet', 'layout');
+  revalidatePath('/fiyatlar', 'layout');
+  revalidatePath('/kategori', 'layout');
+  revalidatePath('/sitemap.xml');
+  revalidatePath('/admin', 'layout');
 }
 
-// ── Brand Actions ──
-
-export async function createBrand(formData: FormData) {
-    const user = await verifyAdmin();
-    if (!user) return { error: 'Yetkisiz erişim.' };
-    const name = String(formData.get('name') ?? '').trim();
-    const slug = String(formData.get('slug') ?? '').trim().toLowerCase();
-    if (!name || !slug) return { error: 'Marka adı ve slug gereklidir.' };
-    if (!SLUG_PATTERN.test(slug)) return { error: 'Slug yalnızca küçük harf, rakam ve tire (-) içerebilir.' };
-    try {
-        const brand = await prisma.brand.create({ data: { name, slug } });
-        await logActivity({ action: 'create', entity: 'brand', entityId: brand.id, entityName: name, userId: user.id, userName: user.name });
-    } catch (e: unknown) {
-        if ((e as { code?: string })?.code === 'P2002') return { error: 'Bu marka adı veya slug zaten mevcut.' };
-        return { error: 'Marka oluşturulurken bir hata oluştu.' };
-    }
-    revalidatePath('/admin/brands');
-    revalidatePath('/admin');
-    invalidateCatalogCaches(slug);
-    redirect('/admin/brands');
+async function guard() {
+  const admin = await verifyAdminAction();
+  return admin;
 }
 
-export async function updateBrand(id: string, formData: FormData) {
-    const user = await verifyAdmin();
-    if (!user) return { error: 'Yetkisiz erişim.' };
-    const name = String(formData.get('name') ?? '').trim();
-    const slug = String(formData.get('slug') ?? '').trim().toLowerCase();
-    if (!name || !slug) return { error: 'Marka adı ve slug gereklidir.' };
-    if (!SLUG_PATTERN.test(slug)) return { error: 'Slug yalnızca küçük harf, rakam ve tire (-) içerebilir.' };
-    try {
-        await prisma.brand.update({ where: { id }, data: { name, slug } });
-        await logActivity({ action: 'update', entity: 'brand', entityId: id, entityName: name, userId: user.id, userName: user.name });
-    } catch (e: unknown) {
-        if ((e as { code?: string })?.code === 'P2002') return { error: 'Bu marka adı veya slug zaten mevcut.' };
-        return { error: 'Marka güncellenirken bir hata oluştu.' };
-    }
-    revalidatePath('/admin/brands');
-    revalidatePath('/admin');
-    invalidateCatalogCaches(slug);
+const UNAUTHORIZED: ActionResult = { error: 'Bu işlem için yönetici oturumu gerekiyor.' };
+
+/* ─────────────── Brands ─────────────── */
+
+export async function createBrand(fd: FormData): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  const name = str(fd, 'name').slice(0, 80);
+  const slug = (str(fd, 'slug') || slugify(name)).toLowerCase();
+  if (!name) return { error: 'Marka adını yazın.' };
+  if (!SLUG_PATTERN.test(slug)) return { error: 'Web adresi yalnızca küçük harf, rakam ve tire içerebilir.' };
+  try {
+    const brand = await prisma.brand.create({ data: { name, slug, isActive: fd.has('isActive') ? bool(fd, 'isActive') : true } });
+    await logActivity({ action: 'create', entity: 'brand', entityId: brand.id, entityName: name, userId: admin.id, userName: admin.name });
+    invalidateCatalog(slug);
+    return { ok: true, id: brand.id };
+  } catch (e) {
+    if (isUniqueError(e)) return { error: 'Bu ada veya web adresine sahip bir marka zaten var.' };
+    return { error: 'Marka kaydedilemedi. Lütfen tekrar deneyin.' };
+  }
 }
 
-export async function deleteBrand(id: string) {
-    const user = await verifyAdmin();
-    if (!user) return { error: 'Yetkisiz erişim.' };
-    let brandSlug: string | undefined;
-    try {
-        const brand = await prisma.brand.findUnique({ where: { id }, select: { name: true, slug: true } });
-        brandSlug = brand?.slug;
-        await prisma.brand.delete({ where: { id } });
-        await logActivity({ action: 'delete', entity: 'brand', entityId: id, entityName: brand?.name || '', userId: user.id, userName: user.name });
-    } catch {
-        return { error: 'Marka silinirken hata oluştu.' };
-    }
-    revalidatePath('/admin/brands');
-    revalidatePath('/admin/models');
-    revalidatePath('/admin/trims');
-    revalidatePath('/admin');
-    invalidateCatalogCaches(brandSlug);
+export async function updateBrand(id: string, fd: FormData): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  const name = str(fd, 'name').slice(0, 80);
+  const slug = (str(fd, 'slug') || slugify(name)).toLowerCase();
+  if (!name) return { error: 'Marka adını yazın.' };
+  if (!SLUG_PATTERN.test(slug)) return { error: 'Web adresi yalnızca küçük harf, rakam ve tire içerebilir.' };
+  try {
+    const before = await prisma.brand.findUnique({ where: { id }, select: { slug: true } });
+    await prisma.brand.update({ where: { id }, data: { name, slug, isActive: bool(fd, 'isActive') } });
+    await logActivity({ action: 'update', entity: 'brand', entityId: id, entityName: name, userId: admin.id, userName: admin.name });
+    invalidateCatalog(slug);
+    if (before?.slug && before.slug !== slug) invalidateCatalog(before.slug);
+    return { ok: true, id };
+  } catch (e) {
+    if (isUniqueError(e)) return { error: 'Bu ada veya web adresine sahip başka bir marka var.' };
+    return { error: 'Marka güncellenemedi. Lütfen tekrar deneyin.' };
+  }
 }
 
-// ── Model Actions ──
-
-export async function createModel(formData: FormData) {
-    const user = await verifyAdmin();
-    if (!user) return { error: 'Yetkisiz erişim.' };
-    const name = String(formData.get('name') ?? '').trim();
-    const slug = String(formData.get('slug') ?? '').trim().toLowerCase();
-    const brandId = String(formData.get('brandId') ?? '').trim();
-    if (!name || !slug || !brandId) return { error: 'Model adı, slug ve marka gereklidir.' };
-    if (!SLUG_PATTERN.test(slug)) return { error: 'Slug yalnızca küçük harf, rakam ve tire (-) içerebilir.' };
-    let brandSlug: string | undefined;
-    try {
-        const model = await prisma.model.create({
-            data: { name, slug, brandId },
-            include: { brand: { select: { name: true, slug: true } } },
-        });
-        brandSlug = model.brand.slug;
-        await logActivity({ action: 'create', entity: 'model', entityId: model.id, entityName: name, details: `Marka: ${model.brand.name}`, userId: user.id, userName: user.name });
-    } catch (e: unknown) {
-        if ((e as { code?: string })?.code === 'P2002') return { error: 'Bu marka için aynı slug zaten mevcut.' };
-        return { error: 'Model oluşturulurken bir hata oluştu.' };
-    }
-    revalidatePath('/admin/models');
-    revalidatePath('/admin');
-    invalidateCatalogCaches(brandSlug);
-    redirect('/admin/models');
-}
-
-export async function updateModel(id: string, formData: FormData) {
-    const user = await verifyAdmin();
-    if (!user) return { error: 'Yetkisiz erişim.' };
-    const name = String(formData.get('name') ?? '').trim();
-    const slug = String(formData.get('slug') ?? '').trim().toLowerCase();
-    if (!name || !slug) return { error: 'Model adı ve slug gereklidir.' };
-    if (!SLUG_PATTERN.test(slug)) return { error: 'Slug yalnızca küçük harf, rakam ve tire (-) içerebilir.' };
-    let brandSlug: string | undefined;
-    try {
-        const updated = await prisma.model.update({
-            where: { id },
-            data: { name, slug },
-            include: { brand: { select: { slug: true } } },
-        });
-        brandSlug = updated.brand.slug;
-        await logActivity({ action: 'update', entity: 'model', entityId: id, entityName: name, userId: user.id, userName: user.name });
-    } catch (e: unknown) {
-        if ((e as { code?: string })?.code === 'P2002') return { error: 'Bu slug zaten mevcut.' };
-        return { error: 'Model güncellenirken bir hata oluştu.' };
-    }
-    revalidatePath('/admin/models');
-    revalidatePath('/admin');
-    invalidateCatalogCaches(brandSlug);
-}
-
-export async function deleteModel(id: string) {
-    const user = await verifyAdmin();
-    if (!user) return { error: 'Yetkisiz erişim.' };
-    let brandSlug: string | undefined;
-    try {
-        const model = await prisma.model.findUnique({ where: { id }, select: { name: true, brand: { select: { name: true, slug: true } } } });
-        brandSlug = model?.brand?.slug;
-        await prisma.model.delete({ where: { id } });
-        await logActivity({ action: 'delete', entity: 'model', entityId: id, entityName: model?.name || '', details: model?.brand?.name ? `Marka: ${model.brand.name}` : undefined, userId: user.id, userName: user.name });
-    } catch {
-        return { error: 'Model silinirken hata oluştu.' };
-    }
-    revalidatePath('/admin/models');
-    revalidatePath('/admin/trims');
-    revalidatePath('/admin');
-    invalidateCatalogCaches(brandSlug);
-}
-
-// ── Trim Actions ──
-
-export async function createTrim(formData: FormData) {
-    const user = await verifyAdmin();
-    if (!user) return { error: 'Yetkisiz erişim.' };
-    const name = String(formData.get('name') ?? '').trim();
-    const modelId = String(formData.get('modelId') ?? '').trim();
-    const engine = String(formData.get('engine') ?? '').trim() || null;
-    const fuel = normalizeFuelType(formData.get('fuel'));
-    const gear = normalizeGearType(formData.get('gear'));
-    if (!name || !modelId) return { error: 'Paket adı ve model gereklidir.' };
-    let brandSlug: string | undefined;
-    try {
-        const trim = await prisma.trim.create({
-            data: { name, modelId, engine, fuel, gear },
-            include: { model: { select: { name: true, brand: { select: { name: true, slug: true } } } } },
-        });
-        brandSlug = trim.model.brand.slug;
-        await logActivity({ action: 'create', entity: 'trim', entityId: trim.id, entityName: name, details: `${trim.model.brand.name} ${trim.model.name}`, userId: user.id, userName: user.name });
-    } catch {
-        return { error: 'Paket oluşturulurken bir hata oluştu.' };
-    }
-    revalidatePath('/admin/trims');
-    revalidatePath('/admin');
-    invalidateCatalogCaches(brandSlug);
-    redirect('/admin/trims');
-}
-
-export async function updateTrim(id: string, formData: FormData) {
-    const user = await verifyAdmin();
-    if (!user) return { error: 'Yetkisiz erişim.' };
-    const name = String(formData.get('name') ?? '').trim();
-    const engine = String(formData.get('engine') ?? '').trim() || null;
-    const fuel = normalizeFuelType(formData.get('fuel'));
-    const gear = normalizeGearType(formData.get('gear'));
-    if (!name) return { error: 'Paket adı gereklidir.' };
-    let brandSlug: string | undefined;
-    try {
-        const updated = await prisma.trim.update({
-            where: { id },
-            data: { name, engine, fuel, gear },
-            include: { model: { select: { brand: { select: { slug: true } } } } },
-        });
-        brandSlug = updated.model.brand.slug;
-        await logActivity({ action: 'update', entity: 'trim', entityId: id, entityName: name, userId: user.id, userName: user.name });
-    } catch {
-        return { error: 'Paket güncellenirken bir hata oluştu.' };
-    }
-    revalidatePath('/admin/trims');
-    revalidatePath('/admin');
-    invalidateCatalogCaches(brandSlug);
-}
-
-export async function deleteTrim(id: string) {
-    const user = await verifyAdmin();
-    if (!user) return { error: 'Yetkisiz erişim.' };
-    let brandSlug: string | undefined;
-    try {
-        const trim = await prisma.trim.findUnique({ where: { id }, select: { name: true, model: { select: { name: true, brand: { select: { name: true, slug: true } } } } } });
-        brandSlug = trim?.model?.brand?.slug;
-        await prisma.trim.delete({ where: { id } });
-        await logActivity({ action: 'delete', entity: 'trim', entityId: id, entityName: trim?.name || '', details: trim?.model ? `${trim.model.brand.name} ${trim.model.name}` : undefined, userId: user.id, userName: user.name });
-    } catch {
-        return { error: 'Paket silinirken hata oluştu.' };
-    }
-    revalidatePath('/admin/trims');
-    revalidatePath('/admin');
-    invalidateCatalogCaches(brandSlug);
-}
-
-// ── Price Actions ──
-
-export async function createPrice(formData: FormData) {
-    const user = await verifyAdmin();
-    if (!user) return { error: 'Yetkisiz erişim.' };
-    const trimId = String(formData.get('trimId') ?? '').trim();
-    const amount = Number.parseFloat(String(formData.get('amount') ?? ''));
-    const campaignAmountStr = String(formData.get('campaignAmount') ?? '').trim();
-    const campaignAmount = campaignAmountStr ? Number.parseFloat(campaignAmountStr) : null;
-
-    if (!trimId || !Number.isFinite(amount) || amount <= 0) {
-        return { error: 'Geçerli bir paket ve pozitif fiyat gereklidir.' };
-    }
-    if (campaignAmount !== null && (!Number.isFinite(campaignAmount) || campaignAmount <= 0)) {
-        return { error: 'Kampanyalı fiyat geçerli ve pozitif bir sayı olmalıdır.' };
-    }
-
-    let brandSlug: string | undefined;
-    try {
-        const price = await prisma.price.create({
-            data: { trimId, amount, campaignAmount },
-            include: { trim: { select: { name: true, model: { select: { name: true, brand: { select: { name: true, slug: true } } } } } } },
-        });
-        brandSlug = price.trim.model.brand.slug;
-        const formattedAmount = amount.toLocaleString('tr-TR');
-        await logActivity({ action: 'create', entity: 'price', entityId: price.id, entityName: `${price.trim.model.brand.name} ${price.trim.model.name} ${price.trim.name}`, details: `${formattedAmount} ₺`, userId: user.id, userName: user.name });
-    } catch {
-        return { error: 'Fiyat eklenirken bir hata oluştu.' };
-    }
-    revalidatePath('/admin/trims');
-    revalidatePath('/admin/models');
-    revalidatePath('/admin');
-    invalidateCatalogCaches(brandSlug);
-}
-
-// ── Utility ──
-
-export async function getAdminStats() {
-    const user = await verifyAdmin();
-    if (!user) throw new Error('Unauthorized');
-    const [brandCount, modelCount, trimCount, priceCount] = await Promise.all([
-        prisma.brand.count({ where: { isActive: true } }),
-        prisma.model.count({ where: { isActive: true, brand: { isActive: true } } }),
-        prisma.trim.count({ where: { isActive: true, model: { isActive: true } } }),
-        prisma.price.count({ where: { trim: { isActive: true } } }),
-    ]);
-    return { brandCount, modelCount, trimCount, priceCount };
-}
-
-export async function getAllBrandsForSelect() {
-    const user = await verifyAdmin();
-    if (!user) throw new Error('Unauthorized');
-    return prisma.brand.findMany({
-        where: { isActive: true },
-        orderBy: { name: 'asc' },
-        select: { id: true, name: true, slug: true },
+export async function setBrandActive(id: string, active: boolean): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  try {
+    const b = await prisma.brand.update({ where: { id }, data: { isActive: active }, select: { name: true, slug: true } });
+    await logActivity({
+      action: 'update',
+      entity: 'brand',
+      entityId: id,
+      entityName: b.name,
+      details: active ? 'Yayına alındı' : 'Yayından kaldırıldı',
+      userId: admin.id,
+      userName: admin.name,
     });
+    invalidateCatalog(b.slug);
+    return { ok: true };
+  } catch {
+    return { error: 'Marka durumu değiştirilemedi.' };
+  }
 }
 
-export async function getAllModelsForSelect() {
-    const user = await verifyAdmin();
-    if (!user) throw new Error('Unauthorized');
-    return prisma.model.findMany({
-        where: { isActive: true, brand: { isActive: true } },
-        orderBy: [{ brand: { name: 'asc' } }, { name: 'asc' }],
-        select: {
-            id: true,
-            name: true,
-            slug: true,
-            brand: { select: { name: true } },
-        },
+export async function deleteBrand(id: string): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  try {
+    const b = await prisma.brand.delete({ where: { id }, select: { name: true, slug: true } });
+    await logActivity({ action: 'delete', entity: 'brand', entityId: id, entityName: b.name, userId: admin.id, userName: admin.name });
+    invalidateCatalog(b.slug);
+    return { ok: true };
+  } catch {
+    return { error: 'Marka silinemedi.' };
+  }
+}
+
+/* ─────────────── Models ─────────────── */
+
+function readModelFields(fd: FormData) {
+  const name = str(fd, 'name').slice(0, 120);
+  const slug = (str(fd, 'slug') || slugify(name)).toLowerCase();
+  const vehicleCategory = enumOrNull(str(fd, 'vehicleCategory'), CATEGORIES) ?? VehicleCategory.Binek;
+  const bodyType = enumOrNull(str(fd, 'bodyType'), BODIES);
+  const trunk = optInt(fd, 'trunkVolumeL');
+  const imageUrl = optStr(fd, 'imageUrl', 500);
+  return { name, slug, vehicleCategory, bodyType, trunk, imageUrl };
+}
+
+function validateImageUrl(url: string | null): string | null {
+  if (!url) return null;
+  if (url.startsWith('/')) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' || u.protocol === 'http:' ? null : 'Görsel adresi http(s) ile başlamalı.';
+  } catch {
+    return 'Görsel adresi geçerli bir bağlantı olmalı.';
+  }
+}
+
+export async function createModel(fd: FormData): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  const brandId = str(fd, 'brandId');
+  const f = readModelFields(fd);
+  if (!brandId) return { error: 'Bir marka seçin.' };
+  if (!f.name) return { error: 'Model adını yazın.' };
+  if (!SLUG_PATTERN.test(f.slug)) return { error: 'Web adresi yalnızca küçük harf, rakam ve tire içerebilir.' };
+  if (f.trunk === 'invalid') return { error: 'Bagaj hacmi pozitif bir sayı olmalı.' };
+  const imgErr = validateImageUrl(f.imageUrl);
+  if (imgErr) return { error: imgErr };
+  try {
+    const m = await prisma.model.create({
+      data: {
+        brandId,
+        name: f.name,
+        slug: f.slug,
+        vehicleCategory: f.vehicleCategory,
+        bodyType: f.bodyType,
+        trunkVolumeL: f.trunk,
+        imageUrl: f.imageUrl,
+      },
+      select: { id: true, brand: { select: { name: true, slug: true } } },
     });
+    await logActivity({ action: 'create', entity: 'model', entityId: m.id, entityName: f.name, details: `Marka: ${m.brand.name}`, userId: admin.id, userName: admin.name });
+    invalidateCatalog(m.brand.slug);
+    return { ok: true, id: m.id };
+  } catch (e) {
+    if (isUniqueError(e)) return { error: 'Bu markada aynı web adresine sahip bir model var.' };
+    return { error: 'Model kaydedilemedi. Lütfen tekrar deneyin.' };
+  }
+}
+
+export async function updateModel(id: string, fd: FormData): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  const f = readModelFields(fd);
+  if (!f.name) return { error: 'Model adını yazın.' };
+  if (!SLUG_PATTERN.test(f.slug)) return { error: 'Web adresi yalnızca küçük harf, rakam ve tire içerebilir.' };
+  if (f.trunk === 'invalid') return { error: 'Bagaj hacmi pozitif bir sayı olmalı.' };
+  const imgErr = validateImageUrl(f.imageUrl);
+  if (imgErr) return { error: imgErr };
+  try {
+    const m = await prisma.model.update({
+      where: { id },
+      data: {
+        name: f.name,
+        slug: f.slug,
+        vehicleCategory: f.vehicleCategory,
+        bodyType: f.bodyType,
+        trunkVolumeL: f.trunk,
+        imageUrl: f.imageUrl,
+        isActive: bool(fd, 'isActive'),
+      },
+      select: { brand: { select: { slug: true } } },
+    });
+    await logActivity({ action: 'update', entity: 'model', entityId: id, entityName: f.name, userId: admin.id, userName: admin.name });
+    invalidateCatalog(m.brand.slug);
+    return { ok: true, id };
+  } catch (e) {
+    if (isUniqueError(e)) return { error: 'Bu markada aynı web adresine sahip başka bir model var.' };
+    return { error: 'Model güncellenemedi. Lütfen tekrar deneyin.' };
+  }
+}
+
+export async function setModelActive(id: string, active: boolean): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  try {
+    const m = await prisma.model.update({
+      where: { id },
+      data: { isActive: active },
+      select: { name: true, brand: { select: { name: true, slug: true } } },
+    });
+    await logActivity({
+      action: 'update',
+      entity: 'model',
+      entityId: id,
+      entityName: `${m.brand.name} ${m.name}`,
+      details: active ? 'Yayına alındı' : 'Yayından kaldırıldı',
+      userId: admin.id,
+      userName: admin.name,
+    });
+    invalidateCatalog(m.brand.slug);
+    return { ok: true };
+  } catch {
+    return { error: 'Model durumu değiştirilemedi.' };
+  }
+}
+
+export async function deleteModel(id: string): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  try {
+    const m = await prisma.model.delete({ where: { id }, select: { name: true, brand: { select: { name: true, slug: true } } } });
+    await logActivity({ action: 'delete', entity: 'model', entityId: id, entityName: m.name, details: `Marka: ${m.brand.name}`, userId: admin.id, userName: admin.name });
+    invalidateCatalog(m.brand.slug);
+    return { ok: true };
+  } catch {
+    return { error: 'Model silinemedi.' };
+  }
+}
+
+/* ─────────────── Trims ─────────────── */
+
+function readTrimFields(fd: FormData) {
+  const nums = {
+    powerHp: optInt(fd, 'powerHp'),
+    engineCc: optInt(fd, 'engineCc'),
+    wltpRangeKm: optInt(fd, 'wltpRangeKm'),
+    dcChargeKw: optInt(fd, 'dcChargeKw'),
+    batteryKwh: optFloat(fd, 'batteryKwh'),
+    fuelConsumption: optFloat(fd, 'fuelConsumption'),
+    acceleration0to100: optFloat(fd, 'acceleration0to100'),
+  };
+  const invalid = Object.entries(nums).find(([, v]) => v === 'invalid');
+  return {
+    name: str(fd, 'name').slice(0, 160),
+    engine: optStr(fd, 'engine', 160),
+    fuel: enumOrNull(str(fd, 'fuel'), FUELS),
+    gear: enumOrNull(str(fd, 'gear'), GEARS),
+    nums: nums as Record<keyof typeof nums, number | null>,
+    invalidField: invalid?.[0] ?? null,
+  };
+}
+
+const NUM_LABEL: Record<string, string> = {
+  powerHp: 'Motor gücü',
+  engineCc: 'Motor hacmi',
+  wltpRangeKm: 'Menzil',
+  dcChargeKw: 'DC şarj gücü',
+  batteryKwh: 'Batarya kapasitesi',
+  fuelConsumption: 'Tüketim',
+  acceleration0to100: '0-100 hızlanma',
+};
+
+export async function createTrim(fd: FormData): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  const modelId = str(fd, 'modelId');
+  const f = readTrimFields(fd);
+  if (!modelId) return { error: 'Bir model seçin.' };
+  if (!f.name) return { error: 'Paket adını yazın.' };
+  if (f.invalidField) return { error: `${NUM_LABEL[f.invalidField]} pozitif bir sayı olmalı.` };
+  const amount = parseMoney(fd.get('amount'));
+  const campaign = parseMoney(fd.get('campaignAmount'));
+  if (str(fd, 'amount') && !amount) return { error: 'Liste fiyatı pozitif bir tutar olmalı.' };
+  if (campaign && amount && campaign >= amount) return { error: 'Kampanyalı fiyat liste fiyatından düşük olmalı.' };
+  try {
+    const t = await prisma.trim.create({
+      data: { modelId, name: f.name, engine: f.engine, fuel: f.fuel, gear: f.gear, ...f.nums },
+      select: { id: true, model: { select: { name: true, brand: { select: { name: true, slug: true } } } } },
+    });
+    if (amount) await prisma.price.create({ data: { trimId: t.id, amount, campaignAmount: campaign } });
+    await logActivity({
+      action: 'create',
+      entity: 'trim',
+      entityId: t.id,
+      entityName: f.name,
+      details: `${t.model.brand.name} ${t.model.name}${amount ? ` · ${amount.toLocaleString('tr-TR')} ₺` : ''}`,
+      userId: admin.id,
+      userName: admin.name,
+    });
+    invalidateCatalog(t.model.brand.slug);
+    return { ok: true, id: t.id };
+  } catch {
+    return { error: 'Paket kaydedilemedi. Lütfen tekrar deneyin.' };
+  }
+}
+
+export async function updateTrim(id: string, fd: FormData): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  const f = readTrimFields(fd);
+  if (!f.name) return { error: 'Paket adını yazın.' };
+  if (f.invalidField) return { error: `${NUM_LABEL[f.invalidField]} pozitif bir sayı olmalı.` };
+  try {
+    const t = await prisma.trim.update({
+      where: { id },
+      data: { name: f.name, engine: f.engine, fuel: f.fuel, gear: f.gear, ...f.nums, isActive: bool(fd, 'isActive') },
+      select: { model: { select: { name: true, brand: { select: { name: true, slug: true } } } } },
+    });
+    await logActivity({
+      action: 'update',
+      entity: 'trim',
+      entityId: id,
+      entityName: f.name,
+      details: `${t.model.brand.name} ${t.model.name}`,
+      userId: admin.id,
+      userName: admin.name,
+    });
+    invalidateCatalog(t.model.brand.slug);
+    return { ok: true, id };
+  } catch {
+    return { error: 'Paket güncellenemedi. Lütfen tekrar deneyin.' };
+  }
+}
+
+export async function setTrimActive(id: string, active: boolean): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  try {
+    const t = await prisma.trim.update({
+      where: { id },
+      data: { isActive: active },
+      select: { name: true, model: { select: { name: true, brand: { select: { name: true, slug: true } } } } },
+    });
+    await logActivity({
+      action: 'update',
+      entity: 'trim',
+      entityId: id,
+      entityName: t.name,
+      details: `${t.model.brand.name} ${t.model.name} · ${active ? 'Satışa alındı' : 'Satıştan kaldırıldı'}`,
+      userId: admin.id,
+      userName: admin.name,
+    });
+    invalidateCatalog(t.model.brand.slug);
+    return { ok: true };
+  } catch {
+    return { error: 'Paket durumu değiştirilemedi.' };
+  }
+}
+
+export async function deleteTrim(id: string): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  try {
+    const t = await prisma.trim.delete({
+      where: { id },
+      select: { name: true, model: { select: { name: true, brand: { select: { name: true, slug: true } } } } },
+    });
+    await logActivity({
+      action: 'delete',
+      entity: 'trim',
+      entityId: id,
+      entityName: t.name,
+      details: `${t.model.brand.name} ${t.model.name}`,
+      userId: admin.id,
+      userName: admin.name,
+    });
+    invalidateCatalog(t.model.brand.slug);
+    return { ok: true };
+  } catch {
+    return { error: 'Paket silinemedi.' };
+  }
+}
+
+/** Records a new price row (keeps history). Campaign price is optional. */
+export async function addPrice(trimId: string, amountRaw: string, campaignRaw: string): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  const amount = parseMoney(amountRaw);
+  const campaign = parseMoney(campaignRaw);
+  if (!amount) return { error: 'Liste fiyatı pozitif bir tutar olmalı.' };
+  if (campaign && campaign >= amount) return { error: 'Kampanyalı fiyat liste fiyatından düşük olmalı.' };
+  try {
+    const last = await prisma.price.findFirst({
+      where: { trimId },
+      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+      select: { amount: true, campaignAmount: true },
+    });
+    if (last && last.amount === amount && (last.campaignAmount ?? null) === (campaign ?? null)) {
+      return { error: 'Fiyat zaten bu tutarda; yeni kayıt eklenmedi.' };
+    }
+    const p = await prisma.price.create({
+      data: { trimId, amount, campaignAmount: campaign },
+      select: { id: true, trim: { select: { name: true, model: { select: { name: true, brand: { select: { name: true, slug: true } } } } } } },
+    });
+    await logActivity({
+      action: 'create',
+      entity: 'price',
+      entityId: p.id,
+      entityName: `${p.trim.model.brand.name} ${p.trim.model.name} ${p.trim.name}`,
+      details: `${amount.toLocaleString('tr-TR')} ₺${campaign ? ` (kampanya ${campaign.toLocaleString('tr-TR')} ₺)` : ''}`,
+      userId: admin.id,
+      userName: admin.name,
+    });
+    invalidateCatalog(p.trim.model.brand.slug);
+    return { ok: true, id: p.id };
+  } catch {
+    return { error: 'Fiyat kaydedilemedi. Lütfen tekrar deneyin.' };
+  }
+}
+
+/* ─────────────── Users & alerts ─────────────── */
+
+export async function setUserRole(userId: string, role: 'admin' | 'user'): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  if (userId === admin.id && role !== 'admin') return { error: 'Kendi yönetici yetkinizi kaldıramazsınız.' };
+  if (role !== 'admin' && role !== 'user') return { error: 'Geçersiz yetki.' };
+  try {
+    const u = await prisma.profile.update({ where: { id: userId }, data: { role }, select: { email: true } });
+    await logActivity({
+      action: 'update',
+      entity: 'user',
+      entityId: userId,
+      entityName: u.email,
+      details: role === 'admin' ? 'Yönetici yapıldı' : 'Standart üyeye çevrildi',
+      userId: admin.id,
+      userName: admin.name,
+    });
+    revalidatePath('/admin/users');
+    return { ok: true };
+  } catch {
+    return { error: 'Yetki güncellenemedi.' };
+  }
+}
+
+export async function revokeUserSessions(userId: string): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  if (userId === admin.id) return { error: 'Kendi oturumlarınızı profil sayfasından yönetin.' };
+  try {
+    const u = await prisma.profile.findUnique({ where: { id: userId }, select: { email: true } });
+    await revokeAllUserSessions(userId);
+    await logActivity({ action: 'update', entity: 'user', entityId: userId, entityName: u?.email ?? userId, details: 'Tüm oturumları kapatıldı', userId: admin.id, userName: admin.name });
+    revalidatePath('/admin/users');
+    return { ok: true };
+  } catch {
+    return { error: 'Oturumlar kapatılamadı.' };
+  }
+}
+
+export async function setAlertActive(alertId: string, active: boolean): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  try {
+    await prisma.priceAlert.update({ where: { id: alertId }, data: { isActive: active } });
+    revalidatePath('/admin/users');
+    return { ok: true };
+  } catch {
+    return { error: 'Alarm güncellenemedi.' };
+  }
+}
+
+/* ─────────────── System ─────────────── */
+
+export async function refreshStorefront(): Promise<ActionResult> {
+  const admin = await guard();
+  if (!admin) return UNAUTHORIZED;
+  invalidateCatalog();
+  await logActivity({ action: 'update', entity: 'cache', entityName: 'Vitrin önbelleği', details: 'Tüm sayfalar yenilendi', userId: admin.id, userName: admin.name });
+  return { ok: true };
 }

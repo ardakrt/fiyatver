@@ -71,6 +71,7 @@ async function main() {
     APPDATA: process.env.APPDATA,
     LANG: process.env.LANG || 'C.UTF-8',
     PLAYWRIGHT_BROWSERS_PATH: mergedEnv.PLAYWRIGHT_BROWSERS_PATH,
+    FIYATVER_SYNC_SOURCE: mergedEnv.FIYATVER_SYNC_SOURCE || 'timer',
     PYTHONIOENCODING: 'utf-8',
     PYTHONUTF8: '1',
   };
