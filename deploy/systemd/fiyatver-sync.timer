@@ -1,0 +1,12 @@
+[Unit]
+Description=Run FiyatVer Price Sync Twice Daily (08:30 & 14:30 TRT)
+
+[Timer]
+# Server clock is UTC; 05:30/11:30 UTC = 08:30/14:30 Europe/Istanbul
+OnCalendar=*-*-* 05,11:30:00 UTC
+Persistent=true
+RandomizedDelaySec=180
+Unit=fiyatver-sync.service
+
+[Install]
+WantedBy=timers.target

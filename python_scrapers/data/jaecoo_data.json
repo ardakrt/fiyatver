@@ -1,0 +1,44 @@
+[
+  {
+    "brand": "Jaecoo",
+    "model": "JAECOO 7",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "JAECOO 7 Revive 4x2 1.598 cc - 145 bg",
+    "trim_name": "Revive 4x2",
+    "engine": "1.598 cc - 145 bg",
+    "gear": "Otomatik",
+    "fuel": "Benzin",
+    "price": 2150000.0,
+    "currency": "TRY",
+    "raw_price": "2.150.000 TL"
+  },
+  {
+    "brand": "Jaecoo",
+    "model": "JAECOO 7",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "JAECOO 7 Evolve 4x2 1.598 cc - 145 bg",
+    "trim_name": "Evolve 4x2",
+    "engine": "1.598 cc - 145 bg",
+    "gear": "Otomatik",
+    "fuel": "Benzin",
+    "price": 2600000.0,
+    "currency": "TRY",
+    "raw_price": "2.600.000 TL"
+  },
+  {
+    "brand": "Jaecoo",
+    "model": "JAECOO 7",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "JAECOO 7 Evolve 4x4 1.598 cc - 145 bg",
+    "trim_name": "Evolve 4x4",
+    "engine": "1.598 cc - 145 bg",
+    "gear": "Otomatik",
+    "fuel": "Benzin",
+    "price": 2900000.0,
+    "currency": "TRY",
+    "raw_price": "2.900.000 TL"
+  }
+]

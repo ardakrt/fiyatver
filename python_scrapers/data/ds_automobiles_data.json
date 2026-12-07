@@ -1,0 +1,58 @@
+[
+  {
+    "brand": "DS Automobiles",
+    "model": "DS 7",
+    "type": "trim",
+    "model_year": "2025",
+    "raw_name": "DS 7 ÉTOILE BlueHDi 130 Otomatik",
+    "trim_name": "Étoile",
+    "engine": "BlueHDi 130 Otomatik",
+    "gear": "Otomatik",
+    "fuel": "Dizel",
+    "price": 3448000.0,
+    "currency": "TRY",
+    "raw_price": "3.448.000 TL"
+  },
+  {
+    "brand": "DS Automobiles",
+    "model": "DS 7",
+    "type": "trim",
+    "model_year": "2025",
+    "raw_name": "DS 7 ÉTOILE PLUG-IN HYBRID AWD 300",
+    "trim_name": "Étoile",
+    "engine": "PLUG-IN HYBRID AWD 300",
+    "gear": "Otomatik",
+    "fuel": "Hybrid",
+    "price": 4448000.0,
+    "currency": "TRY",
+    "raw_price": "4.448.000 TL"
+  },
+  {
+    "brand": "DS Automobiles",
+    "model": "DS 7",
+    "type": "trim",
+    "model_year": "2025",
+    "raw_name": "DS 7 PERFORMANCE PLUG-IN HYBRID AWD 360",
+    "trim_name": "PERFORMANCE",
+    "engine": "PERFORMANCE PLUG-IN HYBRID AWD 360",
+    "gear": "Otomatik",
+    "fuel": "Hybrid",
+    "price": 4825000.0,
+    "currency": "TRY",
+    "raw_price": "4.825.000 TL"
+  },
+  {
+    "brand": "DS Automobiles",
+    "model": "DS 9",
+    "type": "trim",
+    "model_year": "2024",
+    "raw_name": "DS 9 OPÉRA E-TENSE 250",
+    "trim_name": "Opéra",
+    "engine": "E-TENSE 250",
+    "gear": "Otomatik",
+    "fuel": "Hybrid",
+    "price": 4642743.0,
+    "currency": "TRY",
+    "raw_price": "4.642.743 TL"
+  }
+]

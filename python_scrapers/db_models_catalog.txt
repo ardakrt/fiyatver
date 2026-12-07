@@ -1,0 +1,291 @@
+﻿alfa-romeo|Alfa Romeo|junior-elettrica|Junior Elettrica|a306d4a4-e49e-44eb-a5bb-9d6ec3f9d3cd
+alfa-romeo|Alfa Romeo|junior-ibrida|Junior Ibrida|b6e82ce9-1961-48a6-868f-be2c2ac71d4f
+alfa-romeo|Alfa Romeo|tonale|Tonale|7025a702-6006-4549-94be-dca230750660
+alpine|Alpine|a290|A290|aecf53dc-922d-4f6a-abdb-2c1ebe122b38
+audi|Audi|3a-allstreet|3A allstreet|0e1cc183-8a4b-4548-9f22-7ec921aa0127
+audi|Audi|3a-sedan|3A Sedan|b755b5df-b28f-49cc-8152-31a12e673174
+audi|Audi|3a-sportback|3A Sportback|354e1600-13d8-4b50-91a1-dc69b7e644c6
+audi|Audi|a3-allstreet|A3 allstreet|18109d66-4165-4273-9e5b-2b6d5ebdd478
+audi|Audi|a3-sedan|A3 Sedan|86b78938-a018-4e0d-9a7d-bb6b12d65e09
+audi|Audi|a3-sportback|A3 Sportback|e3a7b135-b132-4631-b0c2-09f299a322aa
+audi|Audi|a5-avant|A5 Avant|214e6100-45e5-439f-b693-4a8b52a8be6f
+audi|Audi|a5-sedan|A5 Sedan|3f6e0f00-faba-420a-8abb-b9c2882f5398
+audi|Audi|a6|A6|0edecfd3-d149-4837-99ef-1832850e4a68
+audi|Audi|a6-avant|A6 Avant|edc96666-7d88-4b7f-9517-7ee067f1b0cf
+audi|Audi|a6-avant-e-tron|A6 Avant e-tron|360f7674-9555-4711-a324-cd4195dced26
+audi|Audi|a6-sedan|A6 Sedan|fb2c28c5-62cb-4a91-9d31-7571218f746c
+audi|Audi|a6-sportback-e-tron|A6 Sportback e-tron|289c98b0-7101-498a-8280-e11121a4430c
+audi|Audi|a8-l|A8 L|6bcaf6bf-9f4f-42ea-bbbf-4d85a2a022d8
+audi|Audi|e-tron-gt|e-tron GT|ed34b40b-c671-46c5-b353-cbde6e828f19
+audi|Audi|g8|G8|6a6a1cdb-5325-4844-bfa5-251b19ad0e3b
+audi|Audi|q3|Q3|4bc6a61d-c4bc-465f-8792-599f6c42dc02
+audi|Audi|q3-sportback|Q3 Sportback|b12c592c-2734-4942-b3ad-bce1a608de91
+audi|Audi|q4-e-tron|Q4 e-tron|efd90714-7170-414e-b002-e15190028bfa
+audi|Audi|q4-sportback-e-tron|Q4 Sportback e-tron|0d8c2453-e461-41d7-a0bc-ad38cd896196
+audi|Audi|q5|Q5|0bda0bd3-46ea-4304-bb2a-f603825d934d
+audi|Audi|q5-sportback|Q5 Sportback|f732b09b-e641-400b-bd55-6f9927086c0c
+audi|Audi|q6-e-tron|Q6 e-tron|7f678ec8-0362-430c-b672-0205a509940f
+audi|Audi|q6-sportback-e-tron|Q6 Sportback e-tron|a90498d9-88e3-4c2f-ba18-b3014b4a3664
+audi|Audi|q7|Q7|17c4f525-181b-49cd-9126-31496fc68e90
+audi|Audi|q8|Q8|784516d0-9773-4c0f-99a0-f943ca317df0
+audi|Audi|rs-3-sedan|RS 3 Sedan|edd20459-c3ef-41e7-b3e7-420f88bd0dd3
+audi|Audi|rs-3-sportback|RS 3 Sportback|b7fa9c06-38d4-4902-8a61-1c9ecd80dd11
+audi|Audi|rs-5-avant|RS 5 Avant|cb12bbc5-cdbc-4229-9276-202264ac55ba
+audi|Audi|rs-5-sedan|RS 5 Sedan|10dcd08d-f3ad-4de4-a809-a275841023c1
+audi|Audi|rs-e-tron-gt|RS e-tron GT|17db6b89-afa1-4e64-8e5a-2b56f2523a3d
+audi|Audi|rs-q8|RS Q8|f477f48e-4540-47cb-b422-6284af6891b2
+audi|Audi|s3-sedan|S3 Sedan|b5d196cf-5ed8-4afa-8b04-a3b5f99c7355
+audi|Audi|s3-sportback|S3 Sportback|da37d501-6bf7-4107-8307-fcace860f67a
+audi|Audi|s5-avant|S5 Avant|7aa3069e-3f7f-4fa7-9753-cb9121629de2
+audi|Audi|s5-sedan|S5 Sedan|c62e8f11-2256-4a89-be80-fec2073cebe5
+audi|Audi|s-e-tron-gt|S e-tron GT|b1371168-2345-47be-a566-97424d0711fb
+bmw|BMW|1-serisi|1 Serisi|22412833-504b-4fe4-a619-44ed29527f60
+bmw|BMW|2-serisi-active-tourer|2 Serisi Active Tourer|46d6dc43-e34f-488f-9b0c-6ae53a695a51
+bmw|BMW|2-serisi-gran-coupe|2 Serisi Gran Coupé|aa5ee677-072b-49c3-b3fc-1bbe74aa0956
+bmw|BMW|3-serisi-sedan|3 Serisi Sedan|d3091ef7-6877-4d80-a30d-a82cdd9e702f
+bmw|BMW|4-serisi-cabrio|4 Serisi Cabrio|45d8ecd2-1eb5-4355-8203-de7ebf699783
+bmw|BMW|4-serisi-coupe|4 Serisi Coupé|16525712-ef49-4c81-af8b-6afc62ffb833
+bmw|BMW|4-serisi-gran-coupe|4 Serisi Gran Coupé|5f96d179-f5a5-4fa5-a1ab-d468734a5bc1
+bmw|BMW|5-serisi-sedan|5 Serisi Sedan|39ca2d35-9657-472d-8079-354108153aa7
+bmw|BMW|7-serisi-sedan|7 Serisi Sedan|942ce650-9f12-4e4d-858e-443ca27921cc
+bmw|BMW|i4|i4|a83df5fd-0d0d-4521-bd6b-ceb5ae4b2dd9
+bmw|BMW|i5|i5|f5265dfd-0206-4d03-bb6f-fcf86213bfc9
+bmw|BMW|i5-sedan|i5 Sedan|517e585f-c3fe-416f-841c-61cc83d6eec6
+bmw|BMW|i5-touring|i5 Touring|cce8bc41-bd5b-47ae-a9c5-bfc23e3bb5ce
+bmw|BMW|i7-sedan|i7 Sedan|f4c3b605-a83a-4b9f-881d-af08cb13662b
+bmw|BMW|ix|iX|bbfc5fe1-72f0-407f-88a3-3402166cf4b6
+bmw|BMW|ix1|iX1|980e82e4-b840-4135-85e0-a82047bee4b8
+bmw|BMW|ix2|iX2|b2f4faa7-d678-4af0-afee-6b12e10a2d07
+bmw|BMW|m-modelleri|M Modelleri|4f28bb01-e7e2-4dc8-9fc2-9c469d31f8ed
+bmw|BMW|x1|X1|e6cd9c36-0996-4f66-bdd1-541690dfeb4d
+bmw|BMW|x2|X2|b2ed99a3-07c3-4da5-9255-a5477874d103
+bmw|BMW|x3|X3|2a67df3a-066f-448e-8141-50c156190e77
+bmw|BMW|x5|X5|cd0c2641-0390-49cb-9560-ec77e0092406
+bmw|BMW|x6|X6|92c8d62a-bc75-4d0e-9a79-6d048ee4573f
+bmw|BMW|x7|X7|b33598df-9928-4651-af46-a3c986514d38
+byd|Byd|seal|SEAL|aafe88db-2f90-477b-a462-23da30280dbd
+byd|Byd|tang|TANG|4bd0c1a4-4fc5-46bb-beb5-d41e1f9c2100
+chery|Chery|tiggo-7|TIGGO 7|51332dee-5d0d-49f1-9a99-3eed756b21c4
+chery|Chery|tiggo-8|TIGGO 8|0d41417f-7901-4843-b4b1-e6698ea158ef
+citroen|Citroën|ami|Ami|8f5f037d-72a3-4805-b5d6-96c9b718fb83
+citroen|Citroën|c3-aircross|C3 Aircross|99d061f7-7022-4acf-9765-d3a97f7abadd
+citroen|Citroën|c4|C4|481ac2ca-fe4a-476f-88ff-bd25da269028
+citroen|Citroën|c4-x|C4 X|4b575bba-3a1c-4d0a-b5a3-77616422748d
+citroen|Citroën|c5-aircross|C5 Aircross|959b5594-08b6-49c3-b213-2fc87e070511
+citroen|Citroën|e-c3|ë-C3|c6efd7b0-e741-4dbe-8614-629b78584d20
+citroen|Citroën|e-c4|ë-C4|e7ed3648-e0ab-45d7-a192-8a7dd95e8113
+citroen|Citroën|e-c4-x|ë-C4 X|069cd2ee-f9cb-42f9-add4-95982f8efb72
+cupra|Cupra|formentor|Formentor|1e419427-4003-4f31-806c-408dcdc6191a
+cupra|Cupra|leon|Leon|86e8bf2d-174c-430d-805b-6f16baa69da7
+cupra|Cupra|terramar|Terramar|2980c2e4-eaf1-44ae-8bfa-a1e9c325ffd9
+dacia|Dacia|striker|STRIKER|5f923ecd-e2b6-44aa-bfd7-ed6cbd9c6650
+dacia|Dacia|yeni-jogger|Yeni JOGGER|c6026f51-db9c-4b03-9506-f897e13a047e
+dacia|Dacia|yeni-logan|Yeni LOGAN|b1241d2a-7d0a-4e5a-a7aa-34574c7988c9
+dacia|Dacia|yeni-sandero|Yeni SANDERO|99644c74-a9d3-421a-8f91-2e3b5f0ffe32
+dacia|Dacia|yeni-sandero-stepway|Yeni SANDERO STEPWAY|5ac0e711-5454-4029-bb77-25015a743ff3
+ds-automobiles|DS Automobiles|ds-4|DS 4|39a24e8d-325f-4278-b923-b14cc4fe9be2
+ds-automobiles|DS Automobiles|ds-9|DS 9|1e5158e0-1327-4343-9c94-f253fd28eb6a
+fiat|Fiat|500e|500e|98728585-56c6-4830-8390-8ea48a258732
+fiat|Fiat|600|600|8487f018-5542-4890-ac56-6a2d4165cfc5
+fiat|Fiat|egea-cross|Egea Cross|ec7e02f8-2a94-406b-b29c-147728f0003d
+fiat|Fiat|egea-sedan|Egea Sedan|5e78e425-9692-456f-8042-174739ca42d5
+fiat|Fiat|fastback|Fastback|499bbf40-5bf0-4e41-945d-9baa2afcf09e
+fiat|Fiat|grande-panda-elektrikli|Grande Panda Elektrikli|b80fdb12-cfaf-4699-9fd4-d69e65859f88
+fiat|Fiat|grizzly|Grizzly|2c7214fc-c747-48e4-933a-5569d058da06
+fiat|Fiat|topolino|Topolino|1ae283bb-515c-4013-953e-c9adf6207e29
+ford|Ford|capri|Capri|4aa301bf-d6e4-4d00-a939-395e4dbc2274
+ford|Ford|explorer|Explorer|462a6697-48cc-49ff-bec7-fbebc58f5781
+ford|Ford|kuga|Kuga|4f72b9f5-5f87-4f7f-9da7-827bfc5597fc
+ford|Ford|puma|Puma|54012520-cda8-4788-b695-3358a516aede
+ford|Ford|puma-gen-e|Puma Gen-E|6e288fbe-b7dc-48ea-bb9b-5d6376c6f0ed
+ford|Ford|tourneo-courier-journey|Tourneo Courier Journey|04c614e3-e0d6-419c-a274-ab402dd6d9cf
+honda|Honda|cr-v|CR-V|394259b4-fcda-4d66-950f-7e08f0496126
+honda|Honda|hr-v|HR-V|fc58e4aa-8133-4327-bb58-0e1c7d55e737
+honda|Honda|jazz|Jazz|d1f02708-5843-49f6-8c76-012b44dd8bf2
+honda|Honda|prelude|Prelude|62336e6b-52a5-4a9f-b73e-8e21c8e95d9f
+hyundai|Hyundai|bayon|BAYON|440a240e-c272-4726-a29a-57c9fd5a0b4f
+hyundai|Hyundai|i20|i20|cdf8b54e-8dc0-4da5-ba65-bfda689fce30
+hyundai|Hyundai|i30|i30|2cea9214-fe9c-481f-9692-4ca5944e979c
+hyundai|Hyundai|inster|INSTER|39958330-55b1-40ba-b42a-e3ab5aff4a87
+hyundai|Hyundai|ioniq-3|IONIQ 3|0f6df4e9-48d8-40bc-af73-cf6f3573bde6
+hyundai|Hyundai|ioniq-5|IONIQ 5|44c48a69-e544-4047-8ac2-7fb14225a935
+hyundai|Hyundai|ioniq-6|IONIQ 6|be56e968-2c90-44f0-b238-9405b184ac5b
+hyundai|Hyundai|ioniq-9|IONIQ 9|0bd1994e-a74f-4f7e-bc69-68b0a4ab716d
+hyundai|Hyundai|kona|KONA|3d125843-cf0a-44eb-b431-c6991fd4c8fd
+hyundai|Hyundai|kona-elektrik|KONA Elektrik|f68d5337-0804-41eb-945a-0b61eba0b1ba
+hyundai|Hyundai|santa-fe-hibrit|SANTA FE Hibrit|e3efac3a-cad8-420d-83e6-799e6aa3053e
+hyundai|Hyundai|tucson|TUCSON|2bce6700-0f8e-49b2-9a42-50f5674bf482
+isuzu|Isuzu|big-e|BIG.e|157c96b0-5d45-4e7a-be32-577ff708e822
+isuzu|Isuzu|d-max|D-Max|88cdd7d7-3167-42ee-9095-db677f99e7d5
+jaecoo|Jaecoo|7|7|922a1dbb-e742-437b-81f6-2d0f290bf64b
+jeep|Jeep|avenger-4xe|Avenger 4XE|b6cf7144-8929-4df5-a363-12f045b5cc52
+jeep|Jeep|avenger-e-hybrid|Avenger E-hybrid|ed4f6ebf-ff0c-4da2-ae60-b3bcd99526b6
+jeep|Jeep|avenger-elektrikli|Avenger Elektri̇kli̇|7921c604-e1a5-495d-a1cd-2f8c98f16331
+jeep|Jeep|compass-e-hybrid|Compass E-Hybrid|68c1e460-c70a-4a2d-92a8-d32d9933e16d
+kgm|KGM|actyon|Actyon|176778c6-968b-4747-8178-855f39e0dbed
+kgm|KGM|korando|Korando|82f8ff3f-c65b-493f-8a38-0f380896f789
+kgm|KGM|musso-ev|Musso EV|e32eb78d-f989-449c-ab88-ed83196c8c70
+kgm|KGM|musso-grand|Musso Grand|83dc6d96-9bc5-4ab9-8811-b8b55627de37
+kgm|KGM|torres|Torres|17d060a2-8e5b-4c3e-ba51-3fdf0aa812c4
+kgm|KGM|torres-evx|Torres EVX|fd6aba8f-e191-4a40-bb48-a15309a2ee94
+kia|Kia|ev2|EV2 -|6fa7b265-af47-4047-b418-e7eabc808b92
+kia|Kia|ev3|EV3 -|d865a90d-78b9-4cb8-a6a7-cad670713088
+kia|Kia|ev6|EV6 -|031c6d97-43fd-402a-a13c-5947e2c6b578
+kia|Kia|ev9|EV9 -|58793df9-3e39-49d2-b5ff-03b2ac34b819
+kia|Kia|niro-ev|Niro EV|0830fdbe-26ff-476a-9356-ad11e94a8e36
+kia|Kia|picanto-1-0l|Picanto 1.0L|2f8608c9-4088-4840-8296-ca18970b74c7
+kia|Kia|seltos-1-6l|Seltos 1.6L|24263060-7f06-44b3-9668-2811e84fc996
+kia|Kia|sorento-1-6l|Sorento 1.6L|35dd485c-b36d-4c13-bb06-88020f09daa0
+kia|Kia|sportage-1-6l|Sportage 1.6L|14015c1c-de5c-4d13-abad-9110a6cd5d36
+kia|Kia|stonic-1-0l|Stonic 1.0L|dd89b0a6-e7bc-4abe-a716-1a25fc2d2d1d
+kia|Kia|xceed-1-0l|XCeed 1.0L|9585260b-f441-4887-8c07-c249fab439e3
+land-rover|Land Rover|defender-110|Defender 110|fe2bd031-ae62-424d-b579-6015ea39e36e
+land-rover|Land Rover|defender-130|Defender 130|280b7a15-4e58-49b6-ba21-6bc787b30445
+land-rover|Land Rover|discovery|Discovery|55529bbb-c653-4841-8eae-48616f09e205
+land-rover|Land Rover|discovery-sport|Discovery Sport|454fb690-268c-4e8f-8dba-624a59e06b1b
+land-rover|Land Rover|range-rover|Range Rover|ee78d1fd-eeb3-4b35-9027-947bacea63ed
+land-rover|Land Rover|range-rover-evoque|Range Rover Evoque|3ba248b3-662b-481c-bd0e-93f5879adb8c
+land-rover|Land Rover|range-rover-sport|Range Rover Sport|320892b6-f0e1-4516-a3d3-5720e06f6aa8
+land-rover|Land Rover|range-rover-velar|Range Rover Velar|ac4e9c81-2b1c-438e-9210-672b4b53e3b5
+lexus|Lexus|lbx-hybrid|LBX Hybrid|45644f6f-4b46-423b-9ab4-f46937d49a6a
+lexus|Lexus|lm-hybrid|LM Hybrid|64255040-c950-486c-886d-31c35ddfac29
+lexus|Lexus|nx-hybrid|NX Hybrid|f384f31c-6f61-422d-8237-41802a0f6a0d
+lexus|Lexus|rx-hybrid|RX Hybrid|adb8217a-a5fe-4661-a1d6-1e449d710a3e
+maxus|Maxus|deliver-7|Deliver 7|db05ced0-2154-4a39-8658-28832aa79f71
+maxus|Maxus|deliver-9|Deliver 9|33226481-25da-4af0-b657-3ef1714185cd
+mercedes-benz|Mercedes-Benz|amg-gt|AMG GT|fdb284aa-19a7-4a81-b7a2-631192c2c707
+mercedes-benz|Mercedes-Benz|amg-gt-4-kapi|Amg Gt 4 Kapı|a937995d-4233-43da-b1ad-55115bbb2fa3
+mercedes-benz|Mercedes-Benz|amg-sl|AMG SL|8652a1a2-4785-4f10-81bf-8a46e23cff7f
+mercedes-benz|Mercedes-Benz|a-serisi|A-Serisi|cad99a74-f541-4269-acc7-bbb23aa0695f
+mercedes-benz|Mercedes-Benz|cla|CLA|7a7be568-bfb3-4bcc-a8fc-706681a3490e
+mercedes-benz|Mercedes-Benz|cla-sb|Cla Sb|9fa1de87-0c2c-4f5c-a937-8e027e8e4f12
+mercedes-benz|Mercedes-Benz|cle-cabriolet|CLE Cabriolet|13751900-308a-43fc-875c-8a2c6dff6037
+mercedes-benz|Mercedes-Benz|cle-coupe|CLE Coupe|5d976f36-b243-4c35-86da-8f9db2ed68c9
+mercedes-benz|Mercedes-Benz|c-serisi-all-terrain|C-Serisi All-Terrain|383922bd-1fa9-4d96-b0c4-2fd113bc6260
+mercedes-benz|Mercedes-Benz|c-w520|C W520|4b68aae5-17e9-4768-bc8d-c13c59451cf5
+mercedes-benz|Mercedes-Benz|eqe|EQE|072b1d9e-e279-46e7-9306-3b0fb628942a
+mercedes-benz|Mercedes-Benz|eqs-fl|Eqs Fl|2e6a6b1a-a505-4bbb-812c-99502d33b7fb
+mercedes-benz|Mercedes-Benz|e-serisi|E-Serisi|d3aee54b-9ae6-467d-9643-06d656a5a224
+mercedes-benz|Mercedes-Benz|glc|GLC|86e24df3-0baf-4eae-89e2-dd25fe09f466
+mercedes-benz|Mercedes-Benz|glc-coupe|GLC Coupe|6d21e6dc-b132-482a-986a-3f691b3f50ae
+mercedes-benz|Mercedes-Benz|glc-x540|Glc X540|50bd62a6-17d0-46e4-afb3-2f31f1033544
+mercedes-benz|Mercedes-Benz|gle|Gle|dac0a97b-aa40-418b-8ef1-07772f2a7ac1
+mercedes-benz|Mercedes-Benz|gle-coupe|Gle Coupe|df46d32c-164e-4464-a07b-a9e643a03f73
+mercedes-benz|Mercedes-Benz|gls|Gls|36b570e7-6b24-4c7b-b58f-2f4001af9871
+mercedes-benz|Mercedes-Benz|g-serisi|G-Serisi|fd55f182-9503-45d5-a901-b1970e6004d2
+mercedes-benz|Mercedes-Benz|h244|H244|d8dc8a8f-e740-4afe-bce0-c134dce26878
+mercedes-benz|Mercedes-Benz|maybach-sl|Maybach SL|aa9f2b21-515c-4053-8601-2fd1009506f8
+mercedes-benz|Mercedes-Benz|mercedes-maybach-gls|Mercedes Maybach Gls|289a8bc7-0c7d-43b2-a651-46c5a7a7114d
+mercedes-benz|Mercedes-Benz|mercedes-maybach-s-fl|Mercedes Maybach S Fl|b59c6446-fb79-4e1b-8be1-61a66d0bf09f
+mercedes-benz|Mercedes-Benz|s-serisi-fl|S Serisi Fl|555def7d-535d-438f-ac39-83d7f5491aff
+mercedes-benz|Mercedes-Benz|x244|X244|641eba90-ded9-4a5d-b622-4d8f35b76f08
+mg|MG|hs|HS|994cb7f5-5651-46ca-903d-652028b37cfb
+mg|MG|mg7|MG7|948f7a28-1e11-4872-b0ca-54d78f38bac1
+mg|MG|zs|ZS|5e3d1ee7-9d03-40d5-861f-0524a8b4c8af
+microlino|Microlino|lite|Lite|5061065e-8945-49c8-86e4-227bdbd9a677
+microlino|Microlino|microlino|Microlino|27eeaef3-2ae9-4c01-836e-df2c0cd73ef2
+mini|Mini|cooper-3-kapi|Cooper 3 Kapı|7691e565-ea78-4c2e-ac92-0ec4f53e77a3
+mini|Mini|cooper-5-kapi|Cooper 5 Kapı|192e21c7-50f1-4c7c-bcbc-401c5efdc2d9
+mini|Mini|cooper-s-3-kapi|Cooper S 3 Kapı|763b7bc6-34a3-4c33-887a-05aa4a666257
+mini|Mini|cooper-s-cabrio|Cooper S Cabrio|5d3a5313-8f20-4d12-9e46-f0df7c4c571b
+mini|Mini|countryman-c|Countryman C|7bb5e90e-e4dd-4219-a9f5-1e70bae818b4
+mini|Mini|countryman-e|Countryman E|bbd7323b-2b02-47e1-ab2b-684106cd8724
+mini|Mini|countryman-s-all4|Countryman S ALL4|408f9d0d-d395-41a6-bb67-75db9bfd0775
+mini|Mini|countryman-se-all4|Countryman SE ALL4|9af64f9a-2d71-4d9d-8047-a08198502624
+mini|Mini|john-cooper-works|John Cooper Works|223cd241-3ce0-4ba6-b58e-f590a5811a40
+mini|Mini|john-cooper-works-cabrio|John Cooper Works Cabrio|b3407a9c-4037-40a9-8d77-39a477a8ff5f
+mini|Mini|john-cooper-works-countryman-all4|John Cooper Works Countryman ALL4|845cf03c-4fe3-49f2-bc96-1aa509b4b292
+nissan|Nissan|juke|Juke|519804f1-09e5-49f8-a898-c445aafb010b
+nissan|Nissan|qashqai|Qashqai|085e3b32-24ef-423b-9924-86045dee16da
+nissan|Nissan|qashqai-e-power|Qashqai e-Power|b573de21-92e9-4c29-af37-5c69d1ce12df
+omoda|Omoda|5|5|0ebaf73b-6075-428e-89f4-2395b9df9159
+omoda|Omoda|7|7|8c918499-026c-4785-b724-a90115ca0f19
+opel|Opel|combo|Combo|c7fc6703-d148-4f9c-85b1-cdfa1a28f012
+opel|Opel|combo-elektrik|Combo Elektrik|4a180100-36ad-4a99-96e0-2f7ac74806e0
+opel|Opel|corsa|Corsa|db45013f-48b0-4064-aec3-c1ec2afb8819
+opel|Opel|corsa-elektrik|Corsa Elektrik|ea4f74cd-688a-493e-bc3e-163428f1f74f
+opel|Opel|frontera|Frontera|2336a4d8-5c95-4e3d-8fa7-ce5a0fcbe0a4
+opel|Opel|frontera-elektrik|Frontera Elektrik|70b8e448-ba80-4ac7-946f-bfd6f4f383d5
+opel|Opel|grandland|Grandland|7eadb7a0-cf11-44fd-b95b-2aec04c2fbec
+opel|Opel|grandland-elektrik|Grandland Elektrik|c5361f19-d09f-4d3a-947b-58fdd5c5f736
+opel|Opel|mokka|Mokka|10e15116-4ec6-4d77-bf9a-a09d880492e6
+opel|Opel|mokka-gse|Mokka GSE|d9bc7e00-6a72-403c-8a79-3114d65c0ee6
+opel|Opel|vivaro-kamyonet|Vivaro Kamyonet|ee10ebc5-5666-4ed3-91f8-3f017f8849e2
+opel|Opel|yeni-astra|Yeni Astra|fa4e5b8d-945f-446d-bba4-718acb88b638
+opel|Opel|zafira|Zafira|d3c4c9f0-1ffb-43c7-ae0a-69ee15926f21
+peugeot|Peugeot|2008|2008|252eda9a-7732-4729-a2a0-8346f6661223
+peugeot|Peugeot|308|308|65fa346f-b715-418f-8f70-e2ec47e2a3a9
+peugeot|Peugeot|408|408|b18152bd-45ed-4445-9179-b13440549231
+peugeot|Peugeot|e-2008|E-2008|cc1022b6-6114-4ece-aecf-ac01953c958c
+peugeot|Peugeot|e-208|E-208|0ace6a20-e97c-4d49-a6df-c419dc243361
+peugeot|Peugeot|e-3008|E-3008|a8d7fd72-3dc5-45c8-ba22-46a764cdf53c
+peugeot|Peugeot|e-5008|E-5008|d9739e21-c733-49d7-942a-00c3316d46a2
+peugeot|Peugeot|expert-combi-van|EXPERT COMBI VAN|5d212777-98b5-4093-a561-0544ee1a416f
+porsche|Porsche|911|911|6246a669-0cba-4a24-bd13-93ac49ab1be2
+porsche|Porsche|cayenne|Cayenne|7a4ea007-7bc4-48aa-9e3d-f803bfe3209d
+porsche|Porsche|cayenne-coupe|Cayenne Coupé|f8ba6898-74f5-4f26-a1d5-f5dcbbe03295
+porsche|Porsche|cayenne-coupe-electric|Cayenne Coupé Electric|fd09f0c0-2439-4bf4-9e3a-1c3846b3f258
+porsche|Porsche|cayenne-electric|Cayenne Electric|341908a2-6fd0-43c8-a124-46c963f318da
+porsche|Porsche|macan|Macan|02b94dfd-fb6d-40f0-8788-e1bed423f0d2
+porsche|Porsche|panamera|Panamera|85a7f6f3-20eb-434f-b52c-c8b250c8a4b6
+porsche|Porsche|taycan|Taycan|5f529b6b-a344-44f9-88b4-e15151a5d108
+porsche|Porsche|taycan-cross-turismo|Taycan Cross Turismo|62d3f759-745a-46ed-9b75-9811b68044ee
+renault|Renault|austral|Austral|490d8193-b19b-40fb-ad19-2940b3a144ee
+renault|Renault|boreal|Boreal|561973a3-ca56-4beb-8bdb-9eebde022899
+renault|Renault|captur|Captur|1f40b00e-3e91-42fc-af5d-9e7cb7c992be
+renault|Renault|clio|Clio|518028d5-e1a1-4c32-8312-4909efee7c09
+renault|Renault|duster|Duster|69ef8d7d-a4ef-4ce5-b75e-3e6dc11a82af
+renault|Renault|megane-sedan|Megane Sedan|f08f8865-8ba0-4999-be2c-b574889804f5
+renault|Renault|r5-e-tech|R5 E-Tech|a7866c5a-5f14-471b-a805-febca9483643
+renault|Renault|rafale|Rafale|0237cfbd-c00f-4541-8ba0-f75bd06aac5b
+renault|Renault|scenic-e-tech|Scenic E-Tech|250334b7-9510-4d84-a11e-d79fe753b160
+seat|Seat|arona|Arona|6c28016e-c576-4994-85b1-54d118dc4677
+seat|Seat|ateca|Ateca|0f58fa85-31f8-46bd-8bf3-9623e4904702
+seat|Seat|ibiza|Ibiza|45120996-4c69-4951-8573-3f4f6f682be3
+seat|Seat|leon|Leon|d39813c1-a59c-4cc9-ad84-f12ddba0642f
+skoda|Skoda|elroq|Elroq|af08759d-73da-4986-ad0e-238d109c6f46
+skoda|Skoda|enyaq|Enyaq|15ae1b9e-2551-43f0-80be-55c77b4700dd
+skoda|Skoda|enyaq-coupe|Enyaq Coupé|c0a69e0e-ffe0-47f3-900c-9565f976c61a
+skoda|Skoda|fabia|Fabia|46496cf2-be00-4046-bae4-5b61a1882e0d
+skoda|Skoda|kamiq|Kamiq|a19ee46a-9f84-4613-baac-13c392f2213e
+skoda|Skoda|karoq|Karoq|0a58cf90-9ca4-43b2-b9b5-841122b499de
+skoda|Skoda|kodiaq|Kodiaq|8a00e9f1-5c8f-4c0d-8645-15c4f4636aa3
+skoda|Skoda|octavia|Octavia|f883cc7a-204d-4ef8-8f5f-26a3173ac7d6
+skoda|Skoda|scala|Scala|4fb97b64-e038-4e5b-bb08-f411476b61ed
+skoda|Skoda|superb|Superb|46ee19bb-8495-4b65-9b66-a4aeb1cf3a66
+subaru|Subaru|crosstrek|Crosstrek|c07b39a9-4b66-4c4c-b55c-d3ef1c2874f1
+subaru|Subaru|forester|Forester|20bb3aad-ca91-425e-8f37-1a14e48e5a8e
+suzuki|Suzuki|s-cross-hibrit|S-CROSS HİBRİT|77734f28-f9e5-4659-b604-72b3f5483ecf
+suzuki|Suzuki|swift-hibrit|SWIFT HİBRİT|3177d24f-f882-4be3-b68e-149ec242c002
+suzuki|Suzuki|vitara-hibrit|VITARA HİBRİT|e5ebeea0-be82-4f59-b441-9c99d61b413b
+swm|SWM|g01-pro|G01 PRO|b4d01b16-c97a-4df6-af9d-a3b8dae026d8
+tesla|Tesla|model-y|Model Y|f8791330-0ed0-4594-98db-8457a7cd2f73
+togg|Togg|t10f|T10F|1e9e6346-0ac9-4992-ba11-21ce9d894c57
+togg|Togg|t10x|T10X|87b93442-43d9-42aa-bb9a-d51d5164aa26
+toyota|Toyota|c-hr|C-HR|33c53bdb-c124-44f0-9226-77a069f3434d
+toyota|Toyota|corolla|Corolla|b9a7aebc-eade-4a8c-bd67-62c750d4774a
+toyota|Toyota|corolla-cross|Corolla Cross|51c25bea-a7ce-4fe8-a008-37646f87eaf1
+toyota|Toyota|corolla-hatchback-hybrid|Corolla Hatchback Hybrid|58e27b03-71eb-46e1-a9e2-408278a099ce
+toyota|Toyota|gr-yaris|GR Yaris|50137310-e340-4e23-9d44-b4782d95f75c
+toyota|Toyota|land-cruiser-prado|Land Cruiser Prado|9771932f-47a6-49e9-80f3-397751d4b43e
+toyota|Toyota|yaris|Yaris|6bd65cc3-cc5f-473d-babe-7facc5f9d70e
+toyota|Toyota|yaris-cross|Yaris Cross|05de0a4f-6a2e-4839-b2db-61be176fe14d
+volkswagen|Volkswagen|golf|Golf|003d3fc4-f3b1-45cd-882d-4a0e6646dc7f
+volkswagen|Volkswagen|golf-gti|Golf GTI|00ef142d-0956-43d3-bd18-2a50f99e7970
+volkswagen|Volkswagen|golf-r|Golf R|1d13221f-7835-4a7e-b8a8-022fc8cb6e5d
+volkswagen|Volkswagen|id-4|ID.4|ea50cc5a-f183-404a-b580-0246d12a5195
+volkswagen|Volkswagen|passat|Passat|2166ff6c-5f77-40f5-97c3-3e7cc330f669
+volkswagen|Volkswagen|taigo|Taigo|0d6e9853-ce06-4ffd-9cda-74ca3f82a6b5
+volkswagen|Volkswagen|tayron|Tayron|40f00bbd-a6a5-4c26-b5d3-aeb0e0b8766b
+volkswagen|Volkswagen|t-cross|T-Cross|a4baca13-42a2-468a-9029-85de279b7ea7
+volkswagen|Volkswagen|tiguan|Tiguan|d1a351ce-3d01-4a32-ad8b-7e20b6eb7114
+volkswagen|Volkswagen|touareg|Touareg|b1efffde-e80b-4c7c-975d-164264ecd0b0
+volkswagen|Volkswagen|yeni-t-roc|Yeni T-Roc|62770a96-efa4-490e-b4e9-fc27b2eb4bdb
+volvo|Volvo|ec40|EC40|feb887bf-f76e-4786-94a8-91f4f646ac7c
+volvo|Volvo|es90|ES90|bef6fc73-bee8-4a55-a858-deb68bb81bb4
+volvo|Volvo|ex30|EX30|a2e9c228-8141-4ee4-9a3a-274972bcc382
+volvo|Volvo|ex40|EX40|1d34e7b6-c180-4880-81b0-f6381db18de6
+volvo|Volvo|ex60|EX60,|b440e87d-82d8-44ed-ab4d-e89b98d65cf0
+volvo|Volvo|v60|V60|f37928a3-b95b-4aec-b950-fdf483c7c214
+volvo|Volvo|xc60|XC60|e512876a-5e81-4d6e-aa89-ddbcfb4641e8
+volvo|Volvo|xc90|XC90|b98372d4-223b-4dcd-abf3-802cad3250f5

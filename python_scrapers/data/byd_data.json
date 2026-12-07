@@ -1,0 +1,30 @@
+[
+  {
+    "brand": "BYD",
+    "model": "BYD SEAL",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "BYD SEAL 390 kW AWD Excellence %75 4.077.000 ₺",
+    "trim_name": "Excellence",
+    "engine": "390 kW",
+    "gear": "Otomatik",
+    "fuel": "Elektrik",
+    "price": 3772000.0,
+    "currency": "TRY",
+    "raw_price": "3.772.000 ₺"
+  },
+  {
+    "brand": "BYD",
+    "model": "BYD TANG",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "BYD TANG 380 kW AWD Flagship %75",
+    "trim_name": "Flagship",
+    "engine": "380 kW",
+    "gear": "Otomatik",
+    "fuel": "Elektrik",
+    "price": 5418000.0,
+    "currency": "TRY",
+    "raw_price": "5.418.000 ₺"
+  }
+]

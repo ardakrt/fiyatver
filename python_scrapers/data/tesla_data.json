@@ -1,0 +1,58 @@
+[
+  {
+    "brand": "Tesla",
+    "model": "Model Y",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "Tesla Model Y – Arkadan Çekiş",
+    "trim_name": "Arkadan Çekiş",
+    "engine": "Elektrik Motor",
+    "gear": "Otomatik",
+    "fuel": "Elektrik",
+    "price": 2474985.0,
+    "currency": "TRY",
+    "raw_price": "2.474.985 TL"
+  },
+  {
+    "brand": "Tesla",
+    "model": "Model Y",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "Tesla Model Y Long Range – Çift Motorlu 4 Çeker 4.410.000 TL",
+    "trim_name": "Long",
+    "engine": "Tesla Range – Çift Motorlu 4 Çeker",
+    "gear": "Otomatik",
+    "fuel": "Elektrik",
+    "price": 4620000.0,
+    "currency": "TRY",
+    "raw_price": "4.620.000 TL"
+  },
+  {
+    "brand": "Tesla",
+    "model": "Model Y",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "Tesla Model Y Long Range – Arkadan Çekiş 3.682.800 TL",
+    "trim_name": "Long",
+    "engine": "Tesla Range – Arkadan Çekiş",
+    "gear": "Otomatik",
+    "fuel": "Elektrik",
+    "price": 3906000.0,
+    "currency": "TRY",
+    "raw_price": "3.906.000 TL"
+  },
+  {
+    "brand": "Tesla",
+    "model": "Model Y",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "Tesla Model Y – Performance Dört Çeker 4.756.500 TL",
+    "trim_name": "Performance Dört Çeker",
+    "engine": "Elektrik Motor",
+    "gear": "Otomatik",
+    "fuel": "Elektrik",
+    "price": 4966500.0,
+    "currency": "TRY",
+    "raw_price": "4.966.500 TL"
+  }
+]

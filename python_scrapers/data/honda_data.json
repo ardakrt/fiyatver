@@ -1,0 +1,72 @@
+[
+  {
+    "brand": "Honda",
+    "model": "Jazz",
+    "type": "trim",
+    "model_year": "2025",
+    "raw_name": "Crosstar 1.5L Hibrit Otomatik",
+    "trim_name": "Crosstar",
+    "engine": "1.5L",
+    "gear": "Otomatik",
+    "fuel": "Hybrid",
+    "price": 2665000.0,
+    "currency": "TRY",
+    "raw_price": "2.665.000 TL"
+  },
+  {
+    "brand": "Honda",
+    "model": "HR-V",
+    "type": "trim",
+    "model_year": "2025",
+    "raw_name": "Elegance 1.5L Hibrit Otomatik",
+    "trim_name": "Elegance",
+    "engine": "1.5L",
+    "gear": "Otomatik",
+    "fuel": "Hybrid",
+    "price": 2820000.0,
+    "currency": "TRY",
+    "raw_price": "2.820.000 TL"
+  },
+  {
+    "brand": "Honda",
+    "model": "HR-V",
+    "type": "trim",
+    "model_year": "2025",
+    "raw_name": "Advance 1.5L Hibrit Otomatik",
+    "trim_name": "Advance",
+    "engine": "1.5L",
+    "gear": "Otomatik",
+    "fuel": "Hybrid",
+    "price": 2965000.0,
+    "currency": "TRY",
+    "raw_price": "2.965.000 TL"
+  },
+  {
+    "brand": "Honda",
+    "model": "Prelude",
+    "type": "trim",
+    "model_year": "2025",
+    "raw_name": "Advance 2.0L Hibrit Otomatik",
+    "trim_name": "Advance",
+    "engine": "2.0L",
+    "gear": "Otomatik",
+    "fuel": "Hybrid",
+    "price": 5770000.0,
+    "currency": "TRY",
+    "raw_price": "5.770.000 TL"
+  },
+  {
+    "brand": "Honda",
+    "model": "CR-V",
+    "type": "trim",
+    "model_year": "2025",
+    "raw_name": "Advance 2.0L Hibrit Otomatik",
+    "trim_name": "Advance",
+    "engine": "2.0L",
+    "gear": "Otomatik",
+    "fuel": "Hybrid",
+    "price": 6345000.0,
+    "currency": "TRY",
+    "raw_price": "6.345.000 TL"
+  }
+]

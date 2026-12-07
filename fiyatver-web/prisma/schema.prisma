@@ -1,0 +1,245 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum FuelType {
+  Benzin
+  Dizel
+  Hybrid
+  Elektrik
+}
+
+enum GearType {
+  Manuel
+  Otomatik
+}
+
+enum CurrencyType {
+  TRY
+  USD
+  EUR
+}
+
+enum VehicleCategory {
+  Binek
+  Ticari
+}
+
+enum BodyType {
+  SUV
+  Sedan
+  Hatchback
+  Crossover
+  StationWagon
+  Coupe
+  Cabrio
+  MPV
+  Pickup
+  Panelvan
+  Combi
+}
+
+model Profile {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  passwordHash  String?
+  fullName      String?
+  role          String         @default("user")
+  avatarUrl     String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  favorites     Favorite[]
+  priceAlerts   PriceAlert[]
+  notifications Notification[]
+  sessions      Session[]
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  userAgent String?
+  profile   Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String
+  modelId   String
+  createdAt DateTime @default(now())
+  model     Model    @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  profile   Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, modelId])
+  @@index([userId])
+  @@index([modelId])
+}
+
+model Brand {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  models    Model[]
+
+  @@index([isActive, name])
+  @@index([name(ops: raw("gin_trgm_ops"))], map: "Brand_name_trgm_idx", type: Gin)
+}
+
+model Model {
+  id              String          @id @default(uuid())
+  name            String
+  slug            String
+  brandId         String
+  imageUrl        String?
+  vehicleCategory VehicleCategory @default(Binek)
+  bodyType        BodyType?
+  trunkVolumeL    Int?
+  isActive        Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  favorites       Favorite[]
+  priceAlerts     PriceAlert[]
+  brand           Brand           @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  options         Option[]
+  trims           Trim[]
+
+  @@unique([brandId, slug])
+  @@index([brandId])
+  @@index([brandId, isActive])
+  @@index([isActive, vehicleCategory, bodyType])
+  @@index([slug])
+  @@index([name(ops: raw("gin_trgm_ops"))], map: "Model_name_trgm_idx", type: Gin)
+}
+
+model Trim {
+  id                 String    @id @default(uuid())
+  name               String
+  rawName            String?
+  engine             String?
+  gear               GearType?
+  fuel               FuelType?
+  powerHp            Int?
+  wltpRangeKm        Int?
+  batteryKwh         Float?
+  dcChargeKw         Int?
+  fuelConsumption    Float?
+  acceleration0to100 Float?
+  modelId            String
+  isActive           Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  prices             Price[]
+  model              Model     @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@index([modelId])
+  @@index([modelId, isActive])
+  @@index([isActive, fuel, gear])
+}
+
+model Price {
+  id             String       @id @default(uuid())
+  amount         Float
+  campaignAmount Float?
+  currency       CurrencyType @default(TRY)
+  date           DateTime     @default(now())
+  trimId         String
+  createdAt      DateTime     @default(now())
+  trim           Trim         @relation(fields: [trimId], references: [id], onDelete: Cascade)
+
+  @@index([trimId, date(sort: Desc)])
+  @@index([date(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  action     String
+  entity     String
+  entityId   String?
+  entityName String
+  details    String?
+  userId     String?
+  userName   String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([entity])
+}
+
+model Option {
+  id        String         @id @default(uuid())
+  name      String
+  category  String?
+  price     Float
+  currency  CurrencyType   @default(TRY)
+  date      DateTime       @default(now())
+  modelId   String
+  isActive  Boolean        @default(true)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  prices    OptionPrice[]
+  model     Model          @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@unique([modelId, name])
+  @@index([modelId])
+  @@index([modelId, isActive])
+}
+
+model OptionPrice {
+  id             String       @id @default(uuid())
+  amount         Float
+  currency       CurrencyType @default(TRY)
+  date           DateTime     @default(now())
+  optionId       String
+  createdAt      DateTime     @default(now())
+  option         Option       @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  @@index([optionId, date(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+}
+
+model PriceAlert {
+  id            String    @id @default(uuid())
+  userId        String
+  modelId       String
+  targetPrice   Float?
+  baselinePrice Float
+  isActive      Boolean   @default(true)
+  triggeredAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  profile       Profile   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  model         Model     @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, modelId])
+  @@index([userId, isActive])
+  @@index([modelId, isActive])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String   @default("price_drop")
+  title     String
+  message   String
+  href      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  profile   Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt(sort: Desc)])
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "brand": "Alpine",
+    "model": "A290",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "Alpine A290 GT Performance",
+    "trim_name": "GT Performance",
+    "engine": "Elektrikli 220 bg",
+    "gear": "Otomatik",
+    "fuel": "Elektrik",
+    "price": 2440000.0,
+    "currency": "TRY",
+    "raw_price": "2.440.000 TL"
+  },
+  {
+    "brand": "Alpine",
+    "model": "A290",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "Alpine A290 GTS",
+    "trim_name": "GTS",
+    "engine": "Elektrikli 220 bg",
+    "gear": "Otomatik",
+    "fuel": "Elektrik",
+    "price": 3190000.0,
+    "currency": "TRY",
+    "raw_price": "3.190.000 TL"
+  }
+]

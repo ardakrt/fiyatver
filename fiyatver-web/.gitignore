@@ -1,0 +1,85 @@
+﻿# Dependencies
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+jspm_packages/
+web_modules/
+bower_components/
+
+# Logs
+/logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Build / cache outputs
+.next/
+out/
+build/
+dist/
+.nuxt
+.svelte-kit/
+.cache
+.parcel-cache
+.temp
+coverage/
+.nyc_output
+*.lcov
+
+# Runtime / tooling
+pids
+*.pid
+*.seed
+*.pid.lock
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+.eslintcache
+.stylelintcache
+.node_repl_history
+*.tgz
+.yarn-integrity
+.lock-wscript
+
+# Env files
+.env
+.env.*
+!.env.example
+
+# Local databases / backups
+*.db
+*.db.backup
+*.sqlite
+*.sqlite3
+
+# Misc
+.DS_Store
+*.pem
+.vercel
+.serverless/
+.dynamodb/
+.firebase/
+.fusebox/
+.vscode-test
+.tern-port
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Vite logs
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Code analysis / scratch outputs
+codehealth_*
+
+# Local script state
+scripts/progress.json

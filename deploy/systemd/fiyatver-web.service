@@ -1,0 +1,25 @@
+﻿[Unit]
+Description=FiyatVer Next.js Production Web Application
+After=network-online.target fiyatver-media.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fiyatver
+Group=fiyatver
+WorkingDirectory=/opt/fiyatver/web
+EnvironmentFile=/opt/fiyatver/web/.env
+Environment=NODE_ENV=production
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3001
+Environment=NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/node /opt/fiyatver/web/node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3001
+Restart=always
+SuccessExitStatus=143
+RestartSec=3
+LimitNOFILE=65536
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

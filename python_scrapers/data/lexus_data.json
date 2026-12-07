@@ -1,0 +1,58 @@
+[
+  {
+    "brand": "Lexus",
+    "model": "LBX Hybrid",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "Lexus LBX 1.5L Hybrid 4x2 (Başlangıç Fiyatı: 3.220.000)",
+    "trim_name": "Başlangıç",
+    "engine": "1.5L Hybrid 4x2",
+    "gear": "Otomatik",
+    "fuel": "Hybrid",
+    "price": 3220000.0,
+    "currency": "TRY",
+    "raw_price": "3.220.000 TL"
+  },
+  {
+    "brand": "Lexus",
+    "model": "NX Hybrid",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "Lexus NX 2.5 L Hybrid 4x4 (Başlangıç Fiyatı 8.700.000)",
+    "trim_name": "Başlangıç",
+    "engine": "2.5 L Hybrid 4x4",
+    "gear": "Otomatik",
+    "fuel": "Hybrid",
+    "price": 8700000.0,
+    "currency": "TRY",
+    "raw_price": "8.700.000 TL"
+  },
+  {
+    "brand": "Lexus",
+    "model": "RX Hybrid",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "Lexus RX 2.5 L Hybrid 4x4 (Başlangıç Fiyatı 10.970.000)",
+    "trim_name": "Başlangıç",
+    "engine": "2.5 L Hybrid 4x4",
+    "gear": "Otomatik",
+    "fuel": "Hybrid",
+    "price": 10970000.0,
+    "currency": "TRY",
+    "raw_price": "10.970.000 TL"
+  },
+  {
+    "brand": "Lexus",
+    "model": "LM Hybrid",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "Lexus LM 2.5 L Hybrid 4x4 (Başlangıç Fiyatı 17.620.000)",
+    "trim_name": "Başlangıç",
+    "engine": "2.5 L Hybrid 4x4",
+    "gear": "Otomatik",
+    "fuel": "Hybrid",
+    "price": 17620000.0,
+    "currency": "TRY",
+    "raw_price": "17.620.000 TL"
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "brand": "Microlino",
+    "model": "Microlino Lite",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "Microlino Lite Standart Menzil Elektrikli 6 kW (95 km)",
+    "trim_name": "Standart Menzil",
+    "engine": "Elektrikli 6 kW (95 km)",
+    "gear": "Otomatik",
+    "fuel": "Elektrik",
+    "price": 1338866.0,
+    "currency": "TRY",
+    "raw_price": "1.338.866 TL"
+  },
+  {
+    "brand": "Microlino",
+    "model": "Microlino",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "Microlino Uzun Menzil Elektrikli 12,4 kW (228 km)",
+    "trim_name": "Uzun Menzil",
+    "engine": "Elektrikli 12,4 kW (228 km)",
+    "gear": "Otomatik",
+    "fuel": "Elektrik",
+    "price": 1737472.0,
+    "currency": "TRY",
+    "raw_price": "1.737.472 TL"
+  }
+]

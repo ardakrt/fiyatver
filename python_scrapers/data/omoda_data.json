@@ -1,0 +1,30 @@
+[
+  {
+    "brand": "Omoda",
+    "model": "OMODA 7",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "OMODA 7 Neo 4x2 1.598 cc - 145 bg",
+    "trim_name": "Neo 4x2",
+    "engine": "1.598 cc - 145 bg",
+    "gear": "Otomatik",
+    "fuel": "Benzin",
+    "price": 2590000.0,
+    "currency": "TRY",
+    "raw_price": "2.590.000 TL"
+  },
+  {
+    "brand": "Omoda",
+    "model": "OMODA 5",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "OMODA 5 Ultima 4x2 1.598 cc - 145 bg",
+    "trim_name": "Ultima 4x2",
+    "engine": "1.598 cc - 145 bg",
+    "gear": "Otomatik",
+    "fuel": "Benzin",
+    "price": 2150000.0,
+    "currency": "TRY",
+    "raw_price": "2.150.000 TL"
+  }
+]

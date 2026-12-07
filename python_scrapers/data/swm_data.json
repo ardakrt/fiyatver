@@ -1,0 +1,16 @@
+[
+  {
+    "brand": "SWM",
+    "model": "G01 PRO",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "SWM G01 PRO",
+    "trim_name": "G01 PRO",
+    "engine": "1.5 Turbo",
+    "gear": "Otomatik",
+    "fuel": "Benzin",
+    "price": 1999000.0,
+    "currency": "TRY",
+    "raw_price": "1.999.000 ₺"
+  }
+]

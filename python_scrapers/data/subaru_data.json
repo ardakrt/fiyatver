@@ -1,0 +1,58 @@
+[
+  {
+    "brand": "Subaru",
+    "model": "Forester",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "Subaru Forester 2.0i e-BOXER Style",
+    "trim_name": "Style",
+    "engine": "2.0i e-BOXER",
+    "gear": "Otomatik",
+    "fuel": "Hybrid",
+    "price": 5779900.0,
+    "currency": "TRY",
+    "raw_price": "5.779.900 TL"
+  },
+  {
+    "brand": "Subaru",
+    "model": "Forester",
+    "type": "trim",
+    "model_year": "2025",
+    "raw_name": "Subaru Forester 2.0i e-BOXER Fun",
+    "trim_name": "Fun",
+    "engine": "2.0i e-BOXER",
+    "gear": "Otomatik",
+    "fuel": "Hybrid",
+    "price": 4719900.0,
+    "currency": "TRY",
+    "raw_price": "4.719.900 TL"
+  },
+  {
+    "brand": "Subaru",
+    "model": "Forester",
+    "type": "trim",
+    "model_year": "2025",
+    "raw_name": "Subaru Forester 2.0i e-BOXER Style",
+    "trim_name": "Style",
+    "engine": "2.0i e-BOXER",
+    "gear": "Otomatik",
+    "fuel": "Hybrid",
+    "price": 4979900.0,
+    "currency": "TRY",
+    "raw_price": "4.979.900 TL"
+  },
+  {
+    "brand": "Subaru",
+    "model": "Crosstrek",
+    "type": "trim",
+    "model_year": "2025",
+    "raw_name": "Subaru Crosstrek 2.0i e-BOXER Xclusive",
+    "trim_name": "Xclusive",
+    "engine": "2.0i e-BOXER",
+    "gear": "Otomatik",
+    "fuel": "Hybrid",
+    "price": 3977671.0,
+    "currency": "TRY",
+    "raw_price": "3.977.671 TL"
+  }
+]

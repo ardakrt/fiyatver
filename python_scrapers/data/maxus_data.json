@@ -1,0 +1,32 @@
+[
+  {
+    "brand": "Maxus",
+    "model": "Deliver 7",
+    "vehicle_category": "Ticari",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "Maxus Deliver 7 L1H1 Kısa Şasi Standart Tavan Dizel",
+    "trim_name": "L1H1 Kısa Şasi Standart Tavan",
+    "engine": "2.0 Dizel",
+    "gear": "Manuel",
+    "fuel": "Dizel",
+    "price": 1399000.0,
+    "currency": "TRY",
+    "raw_price": "1.399.000 TL"
+  },
+  {
+    "brand": "Maxus",
+    "model": "Deliver 9",
+    "vehicle_category": "Ticari",
+    "type": "trim",
+    "model_year": "2026",
+    "raw_name": "Maxus Deliver 9 L3H2 Uzun Şasi Panelvan Dizel",
+    "trim_name": "L3H2 Uzun Şasi Panelvan",
+    "engine": "2.0 Dizel",
+    "gear": "Manuel",
+    "fuel": "Dizel",
+    "price": 1619000.0,
+    "currency": "TRY",
+    "raw_price": "1.619.000 TL"
+  }
+]

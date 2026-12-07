@@ -1,0 +1,18 @@
+# FiyatVer scraper runtime (tested on Python 3.12)
+scrapling[fetchers]==0.5.2
+playwright==1.65.3
+patchright==1.64.4
+curl_cffi==0.17.0
+requests==2.34.2
+beautifulsoup4==4.15.0
+lxml==6.2.1
+pdfplumber==0.11.11
+pillow==13.0.0
+psycopg2-binary==2.9.13
+python-dotenv==1.2.4
+orjson==3.13.0
+
+# Optional: studio image pipeline (studio_image_pipeline.py / polish_and_sync_images.py)
+# numpy
+# scipy
+# rembg

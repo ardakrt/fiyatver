@@ -1,0 +1,19 @@
+[Unit]
+Description=FiyatVer Automated 42-Brand Price Scraper & Historical Sync
+After=network-online.target fiyatver-web.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=fiyatver
+Group=fiyatver
+WorkingDirectory=/opt/fiyatver/web
+Environment=NODE_ENV=production
+Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/fiyatver/browsers
+Environment=INTERNAL_APP_URL=http://127.0.0.1:3001
+ExecStart=/usr/bin/node scripts/daily-sync.mjs
+TimeoutStartSec=1800
+Nice=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=fiyatver-sync

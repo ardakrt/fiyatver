@@ -1,0 +1,43 @@
+# Dependencies & virtualenvs
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Build output
+.next/
+out/
+*.tsbuildinfo
+
+# Logs
+*.log
+/fiyatver-web/logs/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Prisma generated client
+/generated/prisma
+
+# Vendored upstream library (installed from PyPI as `scrapling`)
+/Scrapling/
+
+# Local tooling / agent state
+.vscode/
+.claude/
+.git-backups/
+fiyatver-web/opencode.json
+fiyatver-web/scripts/progress.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Unrelated editor theme package at repo root
+/package.json
+/package-lock.json
