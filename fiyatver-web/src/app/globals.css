@@ -3303,7 +3303,13 @@ body:has(.adm) .global-glow-bg,
    ─────────────────────────────────────────────── */
 .mk {
   min-height: 100vh;
-  padding-top: 80px;
+  padding-top: 116px; /* clears fixed header (87px) + breathing room */
+}
+
+@media (max-width: 768px) {
+  .mk {
+    padding-top: 96px;
+  }
 }
 
 /* Hero */
@@ -7700,7 +7706,7 @@ input:-webkit-autofill:active {
    ═══════════════════════════════════════════════ */
 .wz {
   min-height: 100vh;
-  padding: 2rem 1.5rem 4rem;
+  padding: 76px 1.5rem 4rem; /* + hero 40px = title clears fixed header */
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -9035,7 +9041,7 @@ input:-webkit-autofill:active {
 /* ── Responsive ── */
 @media (max-width: 640px) {
   .wz {
-    padding: 1rem 0.75rem 3rem;
+    padding: 56px 0.75rem 3rem;
   }
 
   .wz-hero__title {
