@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   TrendingDown,
 } from 'lucide-react';
+import { CustomSelect } from '@/components/ui/custom-select';
 import {
   calculateTco,
   calculateBreakEven,
@@ -197,18 +198,21 @@ export default function TcoClient({ catalog }: { catalog: TcoCatalogCar[] }) {
                   )}
                 </div>
 
-                <select
-                  className="tco-select"
-                  aria-label={`${slot.label} seçin`}
+                <CustomSelect
+                  className="tco-select-wrap"
+                  ariaLabel={`${slot.label} seçin`}
+                  fullWidth
+                  align="stretch"
+                  searchable
+                  searchPlaceholder="Marka veya model ara..."
                   value={slot.key}
-                  onChange={(e) => slot.setKey(e.target.value)}
-                >
-                  {catalog.map((c) => (
-                    <option key={c.key} value={c.key}>
-                      {c.brandName} {c.modelName} ({c.fuel === 'Hybrid' ? 'Hibrit' : c.fuel || 'Benzin'}) — {FMT.format(c.price)}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => slot.setKey(val)}
+                  options={catalog.map((c) => ({
+                    value: c.key,
+                    label: `${c.brandName} ${c.modelName}`,
+                    badge: `${c.fuel === 'Hybrid' ? 'Hibrit' : c.fuel || 'Benzin'} · ${FMT.format(c.price)}`,
+                  }))}
+                />
 
                 <div className="tco-card__stage">
                   {slot.car.imageUrl ? (
@@ -603,24 +607,8 @@ export default function TcoClient({ catalog }: { catalog: TcoCatalogCar[] }) {
           color: #10b981;
           border: 1px solid rgba(16, 185, 129, 0.3);
         }
-        .tco-select {
-          width: 100%;
-          padding: 0.7rem 0.9rem;
-          border-radius: 12px;
-          background: var(--bg-glass-strong);
-          border: 1px solid var(--border-highlight);
-          color: var(--fg-primary);
-          font-size: 0.86rem;
-          font-weight: 650;
+        .tco-select-wrap {
           margin-bottom: 1rem;
-        }
-        .tco-select option {
-          background: #141414;
-          color: #f5f5f5;
-        }
-        [data-theme='light'] .tco-select option {
-          background: #ffffff;
-          color: #111111;
         }
         .tco-card__stage {
           position: relative;
@@ -982,7 +970,6 @@ export default function TcoClient({ catalog }: { catalog: TcoCatalogCar[] }) {
           color: #047857;
           border-color: rgba(4, 120, 87, 0.28);
         }
-        [data-theme='light'] .tco-select,
         [data-theme='light'] .tco-energy-inputs input {
           background: #f8f7f4;
           border-color: rgba(24, 24, 21, 0.16);

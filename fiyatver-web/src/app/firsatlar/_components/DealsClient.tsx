@@ -12,7 +12,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Car,
-  ChevronDown,
   GitCompareArrows,
   LayoutGrid,
   List,
@@ -21,6 +20,7 @@ import {
 } from 'lucide-react';
 import useSWR from 'swr';
 import { useAuth } from '@/components/AuthProvider';
+import { CustomSelect } from '@/components/ui/custom-select';
 import { toCardThumbUrl } from '@/lib/media-thumb';
 import FavoriteButton from '@/components/FavoriteButton';
 import type { DealItem, DealsOverview } from '@/lib/deals';
@@ -324,21 +324,22 @@ export default function DealsClient({ overview }: { overview: DealsOverview }) {
               </button>
             )}
 
-            <div className="fr-select-wrap">
-              <select
-                className="fr-select"
-                aria-label="Sıralama"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as 'best' | 'price-asc' | 'price-desc')}
-              >
-                <option value="best">
-                  {activeTab === 'campaigns' ? 'En yüksek indirim' : 'Varsayılan sıralama'}
-                </option>
-                <option value="price-asc">Fiyat: Artan</option>
-                <option value="price-desc">Fiyat: Azalan</option>
-              </select>
-              <ChevronDown size={13} className="fr-select-ico" aria-hidden="true" />
-            </div>
+            <CustomSelect
+              ariaLabel="Sıralama"
+              size="sm"
+              align="right"
+              searchable={false}
+              value={sortBy}
+              onChange={(val) => setSortBy(val as 'best' | 'price-asc' | 'price-desc')}
+              options={[
+                {
+                  value: 'best',
+                  label: activeTab === 'campaigns' ? 'En yüksek indirim' : 'Varsayılan sıralama',
+                },
+                { value: 'price-asc', label: 'Fiyat: Artan' },
+                { value: 'price-desc', label: 'Fiyat: Azalan' },
+              ]}
+            />
 
             <div className="fr-view" role="group" aria-label="Görünüm biçimi">
               <button
@@ -1185,49 +1186,6 @@ export default function DealsClient({ overview }: { overview: DealsOverview }) {
           color: var(--fg-primary);
         }
 
-        .fr-select-wrap {
-          position: relative;
-          display: inline-flex;
-          align-items: center;
-          max-width: 100%;
-        }
-
-        .fr-select {
-          height: 38px;
-          padding: 0 2rem 0 0.78rem;
-          border-radius: 9px;
-          border: 1px solid var(--fr-rule);
-          background: var(--fr-surface);
-          color: var(--fg-primary);
-          font-family: var(--font-body);
-          font-size: 0.8rem;
-          font-weight: 550;
-          line-height: 1.2;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          max-width: 100%;
-          appearance: none !important;
-          -webkit-appearance: none !important;
-          -moz-appearance: none !important;
-          background-image: none !important;
-          -moz-appearance: none;
-          outline: none;
-          cursor: pointer;
-        }
-
-        .fr-select-ico {
-          position: absolute;
-          right: 0.65rem;
-          pointer-events: none;
-          color: var(--fr-ink-3);
-        }
-
-        .fr-select option {
-          background: var(--bg-card);
-          color: var(--fg-primary);
-        }
-
         .fr-view {
           display: inline-flex;
           height: 38px;
@@ -1941,7 +1899,6 @@ export default function DealsClient({ overview }: { overview: DealsOverview }) {
         .fr-tab:focus-visible,
         .fr-seg__btn:focus-visible,
         .fr-toggle:focus-visible,
-        .fr-select:focus-visible,
         .fr-view__btn:focus-visible,
         .fr-btn-primary:focus-visible,
         .fr-btn-ghost:focus-visible,

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { AlertCircle, ImageOff, Trash2 } from 'lucide-react';
+import { CustomSelect } from '@/components/ui/custom-select';
 import { createModel, deleteModel, setModelActive, updateModel } from '../actions';
 import { ActiveSwitch, ConfirmButton, useAdminAction } from '../_components/client';
 import { BODY_LABEL, CATEGORY_LABEL } from '../_lib/format';
@@ -115,28 +116,46 @@ export function ModelForm({
               <input className="fa-input" value={brandName ?? brand?.name ?? ''} readOnly aria-readonly="true" tabIndex={-1} aria-label="Marka" />
             </div>
           ) : (
-            <label className="fa-field">
-              <span className="fa-field__label">Marka</span>
-              <select className="fa-select" name="brandId" value={values.brandId} onChange={(e) => set('brandId', e.target.value)} required>
-                <option value="">Marka seçin</option>
-                {brands.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="fa-field">
+              <label className="fa-field__label" htmlFor="model-brand-select">
+                Marka
+              </label>
+              <CustomSelect
+                id="model-brand-select"
+                name="brandId"
+                variant="admin"
+                fullWidth
+                align="stretch"
+                required
+                searchable="auto"
+                searchPlaceholder="Marka ara..."
+                ariaLabel="Marka"
+                value={values.brandId}
+                onChange={(val) => set('brandId', val)}
+                options={[
+                  { value: '', label: 'Marka seçin' },
+                  ...brands.map((b) => ({ value: b.id, label: b.name })),
+                ]}
+              />
+            </div>
           )}
-          <label className="fa-field">
-            <span className="fa-field__label">Araç sınıfı</span>
-            <select className="fa-select" name="vehicleCategory" value={values.vehicleCategory} onChange={(e) => onCategory(e.target.value)}>
-              {CATEGORY_ORDER.map((c) => (
-                <option key={c} value={c}>
-                  {CATEGORY_LABEL[c]}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="fa-field">
+            <label className="fa-field__label" htmlFor="model-category-select">
+              Araç sınıfı
+            </label>
+            <CustomSelect
+              id="model-category-select"
+              name="vehicleCategory"
+              variant="admin"
+              fullWidth
+              align="stretch"
+              searchable={false}
+              ariaLabel="Araç sınıfı"
+              value={values.vehicleCategory}
+              onChange={(val) => onCategory(val)}
+              options={CATEGORY_ORDER.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))}
+            />
+          </div>
         </div>
 
         <div className="fa-form__row">
@@ -177,17 +196,30 @@ export function ModelForm({
         </p>
 
         <div className="fa-form__row">
-          <label className="fa-field">
-            <span className="fa-field__label">Gövde tipi</span>
-            <select className="fa-select" name="bodyType" value={values.bodyType} onChange={(e) => set('bodyType', e.target.value)}>
-              <option value="">Belirtilmemiş</option>
-              {bodiesFor(values.vehicleCategory).map((b) => (
-                <option key={b} value={b}>
-                  {BODY_LABEL[b] ?? b}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="fa-field">
+            <label className="fa-field__label" htmlFor="model-body-select">
+              Gövde tipi
+            </label>
+            <CustomSelect
+              id="model-body-select"
+              name="bodyType"
+              variant="admin"
+              fullWidth
+              align="stretch"
+              searchable="auto"
+              searchPlaceholder="Gövde tipi ara..."
+              ariaLabel="Gövde tipi"
+              value={values.bodyType}
+              onChange={(val) => set('bodyType', val)}
+              options={[
+                { value: '', label: 'Belirtilmemiş' },
+                ...bodiesFor(values.vehicleCategory).map((b) => ({
+                  value: b,
+                  label: BODY_LABEL[b] ?? b,
+                })),
+              ]}
+            />
+          </div>
           {isMoto ? (
             <input type="hidden" name="trunkVolumeL" value={values.trunkVolumeL} />
           ) : (

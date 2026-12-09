@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ArrowRight, ChevronRight, Plus } from 'lucide-react';
+import { CustomSelect } from '@/components/ui/custom-select';
 import { createTrim } from '../../actions';
 import { BrandMark } from '../../_components/BrandMark';
 import { useAdminAction } from '../../_components/client';
@@ -70,19 +71,30 @@ export function NewTrimForm({ groups, preselect }: { groups: BrandGroup[]; prese
               <label className="fa-field__label" htmlFor="new-trim-model">
                 Model
               </label>
-              <select id="new-trim-model" className="fa-select" name="modelId" required value={modelId} onChange={(e) => setModelId(e.target.value)}>
-                <option value="">Model seçin…</option>
-                {groups.map((g) => (
-                  <optgroup key={g.id} label={g.isActive ? g.name : `${g.name} (yayında değil)`}>
-                    {g.models.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {g.name} {m.name}
-                        {m.isActive ? '' : ' (yayında değil)'}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
+              <CustomSelect
+                id="new-trim-model"
+                name="modelId"
+                variant="admin"
+                fullWidth
+                align="stretch"
+                required
+                searchable
+                searchPlaceholder="Marka veya model ara..."
+                ariaLabel="Model"
+                value={modelId}
+                onChange={(val) => setModelId(val)}
+                options={[
+                  { value: '', label: 'Model seçin…' },
+                  ...groups.flatMap((g) => {
+                    const groupName = g.isActive ? g.name : `${g.name} (yayında değil)`;
+                    return g.models.map((m) => ({
+                      value: m.id,
+                      group: groupName,
+                      label: `${g.name} ${m.name}${m.isActive ? '' : ' (yayında değil)'}`,
+                    }));
+                  }),
+                ]}
+              />
             </div>
 
             <TrimBasicFields idPrefix="new-trim" />

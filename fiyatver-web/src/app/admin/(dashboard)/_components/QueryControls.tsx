@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { Search, X } from 'lucide-react';
+import { CustomSelect } from '@/components/ui/custom-select';
 
 /** Updates one or more URL search params (resetting pagination) without scrolling. */
 export function useQueryUpdater() {
@@ -121,21 +122,24 @@ export function SelectFilter({
 }) {
   const { update, get } = useQueryUpdater();
   return (
-    <select
-      className="fa-select fa-select--sm"
-      style={{ width: 'auto', minWidth: 150 }}
+    <CustomSelect
+      variant="admin"
+      size="sm"
+      minWidth={150}
+      ariaLabel={label}
+      searchable="auto"
+      searchPlaceholder="Filtrele..."
       value={get(param) ?? ''}
-      onChange={(e) => update({ [param]: e.target.value || null })}
-      aria-label={label}
-    >
-      <option value="">{allLabel}</option>
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-          {typeof o.count === 'number' ? ` (${o.count})` : ''}
-        </option>
-      ))}
-    </select>
+      onChange={(val) => update({ [param]: val || null })}
+      options={[
+        { value: '', label: allLabel },
+        ...options.map((o) => ({
+          value: o.value,
+          label: o.label,
+          badge: typeof o.count === 'number' ? String(o.count) : undefined,
+        })),
+      ]}
+    />
   );
 }
 

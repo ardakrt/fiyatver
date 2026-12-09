@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useToast } from '@/components/Toast';
+import { CustomSelect } from '@/components/ui/custom-select';
 import { BODY_TYPE_LABELS } from '@/lib/vehicle-specs';
 
 export interface PriceMovementItem {
@@ -265,39 +266,47 @@ export default function PriceChangesClient({
             </div>
 
             <div className="pc-selects">
-              <select
+              <CustomSelect
+                ariaLabel="Araç sınıfı"
                 value={categoryFilter}
-                onChange={(e) => setCategoryFilter(e.target.value as 'ALL' | 'Binek' | 'Ticari')}
-                aria-label="Araç sınıfı"
-              >
-                <option value="ALL">Tüm Sınıflar</option>
-                <option value="Binek">Binek Otomobil</option>
-                <option value="Ticari">Hafif Ticari</option>
-              </select>
+                onChange={(val) => setCategoryFilter(val as 'ALL' | 'Binek' | 'Ticari')}
+                searchable={false}
+                options={[
+                  { value: 'ALL', label: 'Tüm Sınıflar' },
+                  { value: 'Binek', label: 'Binek Otomobil' },
+                  { value: 'Ticari', label: 'Hafif Ticari' },
+                ]}
+              />
 
-              <select
+              <CustomSelect
+                ariaLabel="Marka filtresi"
                 value={brandFilter}
-                onChange={(e) => setBrandFilter(e.target.value)}
-                aria-label="Marka filtresi"
-              >
-                <option value="ALL">Tüm Markalar ({brandOptions.length})</option>
-                {brandOptions.map((b) => (
-                  <option key={b.slug} value={b.slug}>
-                    {b.name} ({b.count})
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setBrandFilter(val)}
+                searchable="auto"
+                searchPlaceholder="Marka ara..."
+                options={[
+                  { value: 'ALL', label: `Tüm Markalar (${brandOptions.length})` },
+                  ...brandOptions.map((b) => ({
+                    value: b.slug,
+                    label: b.name,
+                    badge: String(b.count),
+                  })),
+                ]}
+              />
 
-              <select
+              <CustomSelect
+                ariaLabel="Sıralama"
                 value={sortMode}
-                onChange={(e) => setSortMode(e.target.value as SortMode)}
-                aria-label="Sıralama"
-              >
-                <option value="recent">Tarihe Göre (En Yeni)</option>
-                <option value="biggest_drop">En Yüksek İndirim (₺)</option>
-                <option value="biggest_pct">En Yüksek Değişim (%)</option>
-                <option value="biggest_hike">En Yüksek Zam (₺)</option>
-              </select>
+                onChange={(val) => setSortMode(val as SortMode)}
+                searchable={false}
+                align="right"
+                options={[
+                  { value: 'recent', label: 'Tarihe Göre (En Yeni)' },
+                  { value: 'biggest_drop', label: 'En Yüksek İndirim (₺)' },
+                  { value: 'biggest_pct', label: 'En Yüksek Değişim (%)' },
+                  { value: 'biggest_hike', label: 'En Yüksek Zam (₺)' },
+                ]}
+              />
             </div>
           </div>
         </section>
@@ -623,21 +632,7 @@ export default function PriceChangesClient({
           display: flex;
           gap: 0.5rem;
           flex-wrap: wrap;
-        }
-        .pc-selects select {
-          height: 40px;
-          padding: 0 0.75rem;
-          border-radius: 12px;
-          border: 1px solid var(--border-subtle);
-          background: var(--bg-surface);
-          color: var(--fg-primary);
-          font-size: 0.81rem;
-          font-weight: 600;
-          cursor: pointer;
-        }
-        .pc-selects select option {
-          background: var(--bg-card);
-          color: var(--fg-primary);
+          align-items: center;
         }
         .pc-day {
           margin-bottom: 2rem;

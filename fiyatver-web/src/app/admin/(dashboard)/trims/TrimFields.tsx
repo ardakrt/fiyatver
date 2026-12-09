@@ -1,3 +1,4 @@
+import { CustomSelect } from '@/components/ui/custom-select';
 import { FUEL_OPTIONS, GEAR_OPTIONS } from './spec';
 
 export interface TrimFormDefaults {
@@ -37,27 +38,39 @@ export function TrimBasicFields({ d = {}, idPrefix }: { d?: TrimFormDefaults; id
           <label className="fa-field__label" htmlFor={`${idPrefix}-fuel`}>
             Yakıt
           </label>
-          <select id={`${idPrefix}-fuel`} className="fa-select" name="fuel" defaultValue={d.fuel ?? ''}>
-            <option value="">Belirtilmemiş</option>
-            {FUEL_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
+          <CustomSelect
+            id={`${idPrefix}-fuel`}
+            name="fuel"
+            variant="admin"
+            fullWidth
+            align="stretch"
+            searchable={false}
+            ariaLabel="Yakıt"
+            defaultValue={d.fuel ?? ''}
+            options={[
+              { value: '', label: 'Belirtilmemiş' },
+              ...FUEL_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
+            ]}
+          />
         </div>
         <div className="fa-field">
           <label className="fa-field__label" htmlFor={`${idPrefix}-gear`}>
             Vites
           </label>
-          <select id={`${idPrefix}-gear`} className="fa-select" name="gear" defaultValue={d.gear ?? ''}>
-            <option value="">Belirtilmemiş</option>
-            {GEAR_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
+          <CustomSelect
+            id={`${idPrefix}-gear`}
+            name="gear"
+            variant="admin"
+            fullWidth
+            align="stretch"
+            searchable={false}
+            ariaLabel="Vites"
+            defaultValue={d.gear ?? ''}
+            options={[
+              { value: '', label: 'Belirtilmemiş' },
+              ...GEAR_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
+            ]}
+          />
         </div>
       </div>
     </>
