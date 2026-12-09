@@ -1,14 +1,11 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { Fragment, useState, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
   ArrowUpDown,
-  Fuel,
-  Settings2,
-  Zap,
   Tag,
   AlertCircle,
   Car,
@@ -18,10 +15,15 @@ import {
   Bell,
   BellRing,
   Sparkles,
-  Gauge,
-  BatteryCharging,
   Luggage,
   Truck,
+  Check,
+  LayoutGrid,
+  List,
+  Shield,
+  Award,
+  TrendingDown,
+  TrendingUp,
 } from 'lucide-react';
 import useSWR from 'swr';
 import { useAuth } from '@/components/AuthProvider';
@@ -33,7 +35,12 @@ import FavoriteButton from '@/components/FavoriteButton';
 import PriceChartButton from '@/components/PriceChartButton';
 import type { ExistingAlertInfo } from '@/components/PriceAlertModal';
 import type { ModelOptionItem } from '@/components/OptionTaxSimulator';
-import { isOtvExemptEligible2026 } from '@/lib/turkey-tax';
+import {
+  calculateTurkeyTaxBreakdown,
+  getBddkLoanRule,
+  isOtvExemptEligible2026,
+} from '@/lib/turkey-tax';
+import { calculate2026Mtv, DEFAULT_ENERGY_PRICES_2026 } from '@/lib/turkey-tco';
 import { BODY_TYPE_LABELS } from '@/lib/vehicle-specs';
 import type { AlternativeModelItem } from '@/lib/alternatives';
 
@@ -54,17 +61,26 @@ const TaxLoanCalculator = dynamic(() => import('@/components/TaxLoanCalculator')
 interface TrimData {
   id: string;
   name: string;
+  rawName?: string | null;
   engine: string | null;
   fuel: string | null;
   gear: string | null;
   powerHp?: number | null;
+  torqueNm?: number | null;
+  topSpeedKmh?: number | null;
+  drivetrain?: string | null;
+  gearboxLabel?: string | null;
   wltpRangeKm?: number | null;
   batteryKwh?: number | null;
   dcChargeKw?: number | null;
+  dcChargeTimeMin?: number | null;
+  acChargeKw?: number | null;
   fuelConsumption?: number | null;
   acceleration0to100?: number | null;
+  highlights?: string[];
   price: number;
   campaignPrice: number | null;
+  prevPrice?: number | null;
 }
 
 interface ModelPriceClientProps {
@@ -77,6 +93,17 @@ interface ModelPriceClientProps {
   vehicleCategory?: 'Binek' | 'Ticari' | string;
   bodyType?: string | null;
   trunkVolumeL?: number | null;
+  segment?: string | null;
+  seats?: number | null;
+  warrantyYears?: number | null;
+  warrantyKm?: number | null;
+  batteryWarrantyYears?: number | null;
+  batteryWarrantyKm?: number | null;
+  euroNcapStars?: number | null;
+  lengthMm?: number | null;
+  widthMm?: number | null;
+  wheelbaseMm?: number | null;
+  groundClearanceMm?: number | null;
   options?: ModelOptionItem[];
   trims: TrimData[];
   alternatives: AlternativeModelItem[];
@@ -88,11 +115,14 @@ interface AlertsApiPayload {
   alerts?: ExistingAlertInfo[];
 }
 
-type SortOption = 'price-asc' | 'price-desc' | 'name-asc';
+type SortOption = 'price-asc' | 'price-desc' | 'name-asc' | 'power-desc' | 'cons-asc';
+type ViewMode = 'cards' | 'table';
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: 'price-asc', label: 'En Düşük Fiyat' },
   { value: 'price-desc', label: 'En Yüksek Fiyat' },
+  { value: 'power-desc', label: 'En Güçlü (BG)' },
+  { value: 'cons-asc', label: 'En Düşük Tüketim' },
   { value: 'name-asc', label: 'Versiyon (A-Z)' },
 ];
 
@@ -101,6 +131,29 @@ const PRICE_FMT = new Intl.NumberFormat('tr-TR', {
   currency: 'TRY',
   maximumFractionDigits: 0,
 });
+
+function estimateCostPer100Km(fuel: string | null, cons: number | null | undefined): number | null {
+  if (!cons || cons <= 0) return null;
+  if (fuel === 'Elektrik') return Math.round(cons * DEFAULT_ENERGY_PRICES_2026.homeKwh);
+  if (fuel === 'Dizel') return Math.round(cons * DEFAULT_ENERGY_PRICES_2026.dizelPerLiter);
+  return Math.round(cons * DEFAULT_ENERGY_PRICES_2026.benzinPerLiter);
+}
+
+function cleanTrimSubtitle(trim: TrimData): string {
+  const parts: string[] = [];
+  if (trim.engine && trim.engine.toLowerCase() !== trim.name.toLowerCase()) {
+    parts.push(trim.engine);
+  } else if (trim.rawName) {
+    const stripped = trim.rawName
+      .replace(/\s*\(202\d\)\s*$/, '')
+      .replace(new RegExp(`^${trim.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*`, 'i'), '')
+      .trim();
+    if (stripped) parts.push(stripped);
+  }
+  if (trim.powerHp) parts.push(`${trim.powerHp} BG`);
+  if (trim.fuel) parts.push(trim.fuel === 'Hybrid' ? 'Hibrit' : trim.fuel);
+  return parts.join(' · ');
+}
 
 export default function ModelPriceClient({
   modelId,
@@ -112,12 +165,24 @@ export default function ModelPriceClient({
   vehicleCategory = 'Binek',
   bodyType = null,
   trunkVolumeL = null,
+  segment = null,
+  seats = null,
+  warrantyYears = null,
+  warrantyKm = null,
+  batteryWarrantyYears = null,
+  batteryWarrantyKm = null,
+  euroNcapStars = null,
+  lengthMm = null,
+  widthMm = null,
+  wheelbaseMm = null,
+  groundClearanceMm = null,
   options = [],
   trims,
   alternatives,
   lastUpdated,
 }: ModelPriceClientProps) {
   const [sortBy, setSortOption] = useState<SortOption>('price-asc');
+  const [viewMode, setViewMode] = useState<ViewMode>('cards');
   const [fuelFilter, setFuelFilter] = useState<string>('ALL');
   const [gearFilter, setGearFilter] = useState<string>('ALL');
   const [expandedCharts, setExpandedCharts] = useState<Record<string, boolean>>({});
@@ -169,8 +234,72 @@ export default function ModelPriceClient({
     const max = Math.max(...vals);
     const hasOtvExempt = vals.some((v) => isOtvExemptEligible2026(v, brandSlug, modelSlug));
     const hasCampaign = trims.some((t) => t.campaignPrice && t.campaignPrice < t.price);
-    return { min, max, hasOtvExempt, hasCampaign };
+
+    let sumCurr = 0;
+    let sumPrev = 0;
+    for (const t of trims) {
+      const curr = t.campaignPrice || t.price;
+      if (curr > 0 && t.prevPrice && t.prevPrice > 0) {
+        sumCurr += curr;
+        sumPrev += t.prevPrice;
+      }
+    }
+    const trendPct = sumPrev > 0 ? Number((((sumCurr - sumPrev) / sumPrev) * 100).toFixed(1)) : null;
+
+    return { min, max, hasOtvExempt, hasCampaign, trendPct };
   }, [trims, brandSlug, modelSlug]);
+
+  const modelSpecSummary = useMemo(() => {
+    const hps = trims.map((t) => t.powerHp).filter((v): v is number => Boolean(v && v > 0));
+    const torques = trims.map((t) => t.torqueNm).filter((v): v is number => Boolean(v && v > 0));
+    const ranges = trims.map((t) => t.wltpRangeKm).filter((v): v is number => Boolean(v && v > 0));
+    const dcPowers = trims.map((t) => t.dcChargeKw).filter((v): v is number => Boolean(v && v > 0));
+    const dcTimes = trims.map((t) => t.dcChargeTimeMin).filter((v): v is number => Boolean(v && v > 0));
+    const cons = trims.map((t) => t.fuelConsumption).filter((v): v is number => Boolean(v && v > 0));
+    const drives = Array.from(new Set(trims.map((t) => t.drivetrain).filter((d): d is string => Boolean(d))));
+    const gearboxes = Array.from(new Set(trims.map((t) => t.gearboxLabel || t.gear).filter((g): g is string => Boolean(g))));
+
+    const fmtRange = (arr: number[], suffix: string) => {
+      if (!arr.length) return null;
+      const mn = Math.min(...arr);
+      const mx = Math.max(...arr);
+      return mn === mx ? `${mn} ${suffix}` : `${mn}–${mx} ${suffix}`;
+    };
+
+    const powerRange = fmtRange(hps, 'BG');
+    const torqueRange = fmtRange(torques, 'Nm');
+    const wltpRange = fmtRange(ranges, 'km WLTP');
+    const isAllElectric = availableFuels.length > 0 && availableFuels.every((f) => f === 'Elektrik');
+    const consUnit = isAllElectric ? 'kWh/100km' : 'L/100km';
+    const consRange = cons.length
+      ? (() => {
+          const mn = Math.min(...cons);
+          const mx = Math.max(...cons);
+          return mn === mx ? `${mn} ${consUnit}` : `${mn}–${mx} ${consUnit}`;
+        })()
+      : null;
+
+    const maxDcKw = dcPowers.length ? Math.max(...dcPowers) : null;
+    const minDcMin = dcTimes.length ? Math.min(...dcTimes) : null;
+    const chargeText = maxDcKw
+      ? `${maxDcKw} kW DC${minDcMin ? ` · ~${minDcMin} dk` : ''}`
+      : null;
+
+    const warrantyText = warrantyYears
+      ? `${warrantyYears} Yıl / ${warrantyKm ? `${(warrantyKm / 1000).toLocaleString('tr-TR')} bin km` : 'Sınırsız km'}`
+      : null;
+
+    return {
+      powerRange,
+      torqueRange,
+      wltpRange,
+      consRange,
+      chargeText,
+      drivesText: drives.join(' / ') || null,
+      gearboxText: gearboxes.slice(0, 2).join(' / ') || null,
+      warrantyText,
+    };
+  }, [trims, availableFuels, warrantyYears, warrantyKm]);
 
   const sortedTrims = useMemo(() => {
     return trims
@@ -185,6 +314,8 @@ export default function ModelPriceClient({
 
         if (sortBy === 'price-asc') return priceA - priceB;
         if (sortBy === 'price-desc') return priceB - priceA;
+        if (sortBy === 'power-desc') return (b.powerHp ?? 0) - (a.powerHp ?? 0) || priceA - priceB;
+        if (sortBy === 'cons-asc') return (a.fuelConsumption ?? 999) - (b.fuelConsumption ?? 999) || priceA - priceB;
         if (sortBy === 'name-asc') return a.name.localeCompare(b.name, 'tr');
         return 0;
       });
@@ -245,18 +376,33 @@ export default function ModelPriceClient({
                 <span>{brandName}</span>
               </div>
               {vehicleCategory === 'Ticari' && (
-                <span className="mp-hero__pill">
+                <span className="mp-hero__pill mp-hero__pill--neutral">
                   <Truck size={12} /> Hafif Ticari
                 </span>
               )}
-              {bodyType && (
-                <span className="mp-hero__pill">
+              {segment && (
+                <span className="mp-hero__pill mp-hero__pill--neutral">
+                  <Car size={12} /> {segment}
+                </span>
+              )}
+              {!segment && bodyType && (
+                <span className="mp-hero__pill mp-hero__pill--neutral">
                   <Car size={12} /> {BODY_TYPE_LABELS[bodyType as keyof typeof BODY_TYPE_LABELS] ?? bodyType}
                 </span>
               )}
               {trunkVolumeL && trunkVolumeL > 0 && (
-                <span className="mp-hero__pill">
+                <span className="mp-hero__pill mp-hero__pill--neutral">
                   <Luggage size={12} /> {trunkVolumeL.toLocaleString('tr-TR')} L {bodyType === 'Panelvan' ? 'Yük Hacmi' : 'Bagaj'}
+                </span>
+              )}
+              {seats && seats > 0 && (
+                <span className="mp-hero__pill mp-hero__pill--neutral">
+                  {seats} Kişilik
+                </span>
+              )}
+              {euroNcapStars && euroNcapStars > 0 && (
+                <span className="mp-hero__pill mp-hero__pill--ncap">
+                  <Award size={12} /> {euroNcapStars}★ Euro NCAP
                 </span>
               )}
               {priceSummary?.hasCampaign && (
@@ -296,6 +442,18 @@ export default function ModelPriceClient({
                       {PRICE_FMT.format(priceSummary.max)}
                     </strong>
                   </div>
+                )}
+                {priceSummary.trendPct !== null && priceSummary.trendPct !== 0 && (
+                  <>
+                    <div className="mp-hero__price-sep" />
+                    <div className={`mp-hero__trend${priceSummary.trendPct < 0 ? ' is-down' : ' is-up'}`}>
+                      <span className="mp-hero__price-lbl">Son Değişim</span>
+                      <strong>
+                        {priceSummary.trendPct < 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
+                        {priceSummary.trendPct > 0 ? '+' : ''}%{String(priceSummary.trendPct).replace('.', ',')}
+                      </strong>
+                    </div>
+                  </>
                 )}
               </div>
             )}
@@ -342,9 +500,60 @@ export default function ModelPriceClient({
               </>
             ) : heroImage}
           </div>
+
+          {(modelSpecSummary.powerRange || modelSpecSummary.warrantyText || lengthMm) && (
+            <div className="mp-hero__specs">
+              {modelSpecSummary.powerRange && (
+                <div className="mp-hspec">
+                  <span>Güç &amp; Tork</span>
+                  <strong>
+                    {modelSpecSummary.powerRange}
+                    {modelSpecSummary.torqueRange ? ` · ${modelSpecSummary.torqueRange}` : ''}
+                  </strong>
+                </div>
+              )}
+              {(modelSpecSummary.wltpRange || modelSpecSummary.consRange) && (
+                <div className="mp-hspec">
+                  <span>{modelSpecSummary.wltpRange ? 'Menzil / Tüketim' : 'Ortalama Tüketim'}</span>
+                  <strong>
+                    {modelSpecSummary.wltpRange ?? modelSpecSummary.consRange}
+                    {modelSpecSummary.chargeText ? ` · ${modelSpecSummary.chargeText}` : ''}
+                  </strong>
+                </div>
+              )}
+              {(modelSpecSummary.gearboxText || modelSpecSummary.drivesText) && (
+                <div className="mp-hspec">
+                  <span>Şanzıman &amp; Çekiş</span>
+                  <strong>
+                    {[modelSpecSummary.gearboxText, modelSpecSummary.drivesText].filter(Boolean).join(' · ')}
+                  </strong>
+                </div>
+              )}
+              {(lengthMm || modelSpecSummary.warrantyText) && (
+                <div className="mp-hspec">
+                  <span>{lengthMm ? 'Boyutlar (U × G · Aks)' : 'Garanti'}</span>
+                  <strong>
+                    {lengthMm
+                      ? `${lengthMm.toLocaleString('tr-TR')} × ${(widthMm ?? 0).toLocaleString('tr-TR')} mm${wheelbaseMm ? ` · ${wheelbaseMm.toLocaleString('tr-TR')}` : ''}${groundClearanceMm ? ` · ${groundClearanceMm} mm yerden` : ''}`
+                      : modelSpecSummary.warrantyText}
+                  </strong>
+                </div>
+              )}
+              {lengthMm && modelSpecSummary.warrantyText && (
+                <div className="mp-hspec">
+                  <span>Araç Garantisi</span>
+                  <strong>
+                    <Shield size={12} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 4 }} />
+                    {modelSpecSummary.warrantyText}
+                    {batteryWarrantyYears ? ` · Batarya ${batteryWarrantyYears} Yıl` : ''}
+                  </strong>
+                </div>
+              )}
+            </div>
+          )}
         </header>
 
-        {/* Controls: Fuel/Gear Chips + Sort */}
+        {/* Controls: Fuel/Gear Chips + View Mode + Sort */}
         <div className="price-controls mp-controls anim-in anim-delay-1">
           <div className="mp-filters">
             {availableFuels.length > 1 && (
@@ -392,31 +601,94 @@ export default function ModelPriceClient({
             )}
           </div>
 
-          <div className="sort-group">
-            <div className="sort-label">
-              <ArrowUpDown size={14} />
-              <span>Sıralama</span>
+          <div className="mp-controls__right">
+            <div className="mp-view" role="group" aria-label="Görünüm biçimi">
+              <button
+                type="button"
+                className={`mp-view__btn${viewMode === 'cards' ? ' mp-view__btn--on' : ''}`}
+                onClick={() => setViewMode('cards')}
+                title="Kart görünümü"
+                aria-label="Kart görünümü"
+              >
+                <LayoutGrid size={14} />
+                <span>Kartlar</span>
+              </button>
+              <button
+                type="button"
+                className={`mp-view__btn${viewMode === 'table' ? ' mp-view__btn--on' : ''}`}
+                onClick={() => setViewMode('table')}
+                title="Karşılaştırma tablosu"
+                aria-label="Karşılaştırma tablosu"
+              >
+                <List size={14} />
+                <span>Tablo</span>
+              </button>
             </div>
-            <CustomSelect
-              ariaLabel="Sıralama"
-              size="sm"
-              align="right"
-              searchable={false}
-              value={sortBy}
-              onChange={(val) => setSortOption(val as SortOption)}
-              options={SORT_OPTIONS}
-            />
+
+            <div className="sort-group">
+              <div className="sort-label">
+                <ArrowUpDown size={14} />
+                <span>Sıralama</span>
+              </div>
+              <CustomSelect
+                ariaLabel="Sıralama"
+                size="sm"
+                align="right"
+                searchable={false}
+                value={sortBy}
+                onChange={(val) => setSortOption(val as SortOption)}
+                options={SORT_OPTIONS}
+              />
+            </div>
           </div>
         </div>
 
-        {/* Trims Grid */}
-        <div className="price-grid anim-in anim-delay-1">
-          {sortedTrims.length > 0 ? (
-            sortedTrims.map((trim, i) => {
+        {/* Trims Grid or Table */}
+        {sortedTrims.length === 0 ? (
+          <div className="price-empty">
+            <AlertCircle size={40} strokeWidth={1.5} />
+            <p>Seçili filtrelere uygun donanım bulunamadı.</p>
+          </div>
+        ) : viewMode === 'cards' ? (
+          <div className="price-grid anim-in anim-delay-1">
+            {sortedTrims.map((trim, i) => {
               const effectivePrice = trim.campaignPrice || trim.price;
               const isOtvEligible = isOtvExemptEligible2026(effectivePrice, brandSlug, modelSlug);
               const isCalcOpen = !!expandedCalcs[trim.id];
               const isChartOpen = !!expandedCharts[trim.id];
+              const deltaFromBase = priceSummary && effectivePrice > 0 ? effectivePrice - priceSummary.min : 0;
+              const campaignDiscountPct =
+                trim.campaignPrice && trim.price > trim.campaignPrice
+                  ? Math.round(((trim.price - trim.campaignPrice) / trim.price) * 100)
+                  : null;
+              const subtitle = cleanTrimSubtitle(trim);
+              const cost100Km = estimateCostPer100Km(trim.fuel, trim.fuelConsumption);
+              const taxInfo =
+                effectivePrice > 0
+                  ? calculateTurkeyTaxBreakdown({
+                      grossPrice: effectivePrice,
+                      fuel: trim.fuel,
+                      engine: trim.engine,
+                      trimName: trim.name,
+                      brandSlug,
+                      modelSlug,
+                      vehicleCategory,
+                      bodyType,
+                    })
+                  : null;
+              const mtvInfo =
+                effectivePrice > 0
+                  ? calculate2026Mtv({
+                      grossPrice: effectivePrice,
+                      fuel: trim.fuel,
+                      engine: trim.engine,
+                      trimName: trim.name,
+                    })
+                  : null;
+              const loanInfo =
+                effectivePrice > 0
+                  ? getBddkLoanRule(effectivePrice, trim.fuel, vehicleCategory)
+                  : null;
 
               return (
                 <div
@@ -426,59 +698,100 @@ export default function ModelPriceClient({
                 >
                   <div className="trim-card__content">
                     <div className="mp-trim-head">
-                      <h3 className="trim-name">{trim.name}</h3>
-                      {isOtvEligible && (
-                        <span className="mp-otv-tag">
-                          <ShieldCheck size={11} /> ÖTV Muafiyeti
-                        </span>
-                      )}
+                      <div className="mp-trim-title-wrap">
+                        <h3 className="trim-name">{trim.name}</h3>
+                        {subtitle && <p className="mp-trim-sub">{subtitle}</p>}
+                      </div>
+                      <div className="mp-trim-badges">
+                        {deltaFromBase === 0 && sortedTrims.length > 1 ? (
+                          <span className="mp-base-pill">Baz Paket</span>
+                        ) : deltaFromBase > 0 ? (
+                          <span className="mp-delta-pill">+{PRICE_FMT.format(deltaFromBase)}</span>
+                        ) : null}
+                        {campaignDiscountPct !== null && campaignDiscountPct > 0 && (
+                          <span className="mp-deal-pill">-%{campaignDiscountPct}</span>
+                        )}
+                        {isOtvEligible && (
+                          <span className="mp-otv-tag">
+                            <ShieldCheck size={11} /> ÖTV Muaf
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    <div className="trim-specs">
-                      {trim.engine && (
-                        <div className="trim-spec">
-                          <Zap size={12} />
-                          <span>{trim.engine}</span>
+                    <div className="mp-trim-specs-grid">
+                      {(trim.powerHp || trim.torqueNm) && (
+                        <div className="mp-tspec">
+                          <span>Güç &amp; Tork</span>
+                          <strong>
+                            {trim.powerHp ? `${trim.powerHp} BG` : '—'}
+                            {trim.torqueNm ? ` · ${trim.torqueNm} Nm` : ''}
+                          </strong>
                         </div>
                       )}
-                      {trim.fuel && (
-                        <div className="trim-spec">
-                          <Fuel size={12} />
-                          <span>{trim.fuel === 'Hybrid' ? 'Hibrit' : trim.fuel}</span>
-                        </div>
-                      )}
-                      {trim.gear && (
-                        <div className="trim-spec">
-                          <Settings2 size={12} />
-                          <span>{trim.gear}</span>
-                        </div>
-                      )}
-                      {trim.powerHp && (
-                        <div className="trim-spec">
-                          <Gauge size={12} />
-                          <span>{trim.powerHp} BG</span>
-                        </div>
-                      )}
-                      {trim.wltpRangeKm && (
-                        <div className="trim-spec">
-                          <BatteryCharging size={12} />
-                          <span>
-                            {trim.wltpRangeKm} km WLTP
-                            {trim.batteryKwh ? ` · ${trim.batteryKwh} kWh` : ''}
-                            {trim.dcChargeKw ? ` (${trim.dcChargeKw} kW DC)` : ''}
-                          </span>
+                      {(trim.gearboxLabel || trim.gear || trim.drivetrain) && (
+                        <div className="mp-tspec">
+                          <span>Aktarma</span>
+                          <strong>
+                            {[trim.gearboxLabel || trim.gear, trim.drivetrain].filter(Boolean).join(' · ')}
+                          </strong>
                         </div>
                       )}
                       {trim.fuelConsumption && (
-                        <div className="trim-spec">
-                          <Fuel size={12} />
-                          <span>
-                            {trim.fuelConsumption} {trim.fuel === 'Elektrik' ? 'kWh/100km' : 'L/100km'}
-                            {trim.acceleration0to100 ? ` · 0-100: ${trim.acceleration0to100} sn` : ''}
-                          </span>
+                        <div className="mp-tspec">
+                          <span>Tüketim{cost100Km ? ' (100 km)' : ''}</span>
+                          <strong>
+                            {String(trim.fuelConsumption).replace('.', ',')} {trim.fuel === 'Elektrik' ? 'kWh' : 'L'}
+                            {cost100Km ? ` · ~${PRICE_FMT.format(cost100Km)}` : ''}
+                          </strong>
                         </div>
                       )}
+                      {trim.wltpRangeKm ? (
+                        <div className="mp-tspec">
+                          <span>Menzil &amp; Şarj</span>
+                          <strong>
+                            {trim.wltpRangeKm} km WLTP
+                            {trim.dcChargeKw
+                              ? ` · ${trim.dcChargeKw} kW DC${trim.dcChargeTimeMin ? ` (${trim.dcChargeTimeMin} dk)` : ''}`
+                              : trim.batteryKwh
+                                ? ` · ${trim.batteryKwh} kWh`
+                                : ''}
+                          </strong>
+                        </div>
+                      ) : (trim.acceleration0to100 || trim.topSpeedKmh) ? (
+                        <div className="mp-tspec">
+                          <span>Performans</span>
+                          <strong>
+                            {trim.acceleration0to100 ? `0-100: ${String(trim.acceleration0to100).replace('.', ',')} sn` : ''}
+                            {trim.acceleration0to100 && trim.topSpeedKmh ? ' · ' : ''}
+                            {trim.topSpeedKmh ? `${trim.topSpeedKmh} km/s` : ''}
+                          </strong>
+                        </div>
+                      ) : null}
                     </div>
+
+                    {trim.highlights && trim.highlights.length > 0 && (
+                      <ul className="mp-trim-highlights">
+                        {trim.highlights.map((item, idx) => (
+                          <li key={idx}>
+                            <Check size={12} aria-hidden="true" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {taxInfo && mtvInfo && loanInfo && (
+                      <div className="mp-finance-strip">
+                        <span>%{Math.round(taxInfo.otvRate * 100)} ÖTV</span>
+                        <span>MTV {PRICE_FMT.format(mtvInfo.annualMtv)}/yıl</span>
+                        <span>
+                          {loanInfo.isEligible && loanInfo.maxLoanAmount > 0
+                            ? `Kredi %${Math.round(loanInfo.maxLoanRatio * 100)} (${loanInfo.maxMonths} ay)`
+                            : 'Kredi limiti üstü'}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   <div className="trim-card__footer">
@@ -541,14 +854,144 @@ export default function ModelPriceClient({
                   )}
                 </div>
               );
-            })
-          ) : (
-            <div className="price-empty">
-              <AlertCircle size={40} strokeWidth={1.5} />
-              <p>Seçili filtrelere uygun donanım bulunamadı.</p>
-            </div>
-          )}
-        </div>
+            })}
+          </div>
+        ) : (
+          <div className="mp-table-wrap anim-in anim-delay-1">
+            <table className="mp-table">
+              <thead>
+                <tr>
+                  <th>Donanım &amp; Motor</th>
+                  <th>Güç / Tork</th>
+                  <th>Aktarma</th>
+                  <th>Tüketim / 0-100</th>
+                  <th>ÖTV &amp; MTV</th>
+                  <th className="num">Fiyat &amp; Fark</th>
+                  <th className="num">Detay</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sortedTrims.map((trim) => {
+                  const effectivePrice = trim.campaignPrice || trim.price;
+                  const deltaFromBase = priceSummary && effectivePrice > 0 ? effectivePrice - priceSummary.min : 0;
+                  const subtitle = cleanTrimSubtitle(trim);
+                  const isCalcOpen = !!expandedCalcs[trim.id];
+                  const isChartOpen = !!expandedCharts[trim.id];
+                  const taxInfo =
+                    effectivePrice > 0
+                      ? calculateTurkeyTaxBreakdown({
+                          grossPrice: effectivePrice,
+                          fuel: trim.fuel,
+                          engine: trim.engine,
+                          trimName: trim.name,
+                          brandSlug,
+                          modelSlug,
+                          vehicleCategory,
+                          bodyType,
+                        })
+                      : null;
+                  const mtvInfo =
+                    effectivePrice > 0
+                      ? calculate2026Mtv({
+                          grossPrice: effectivePrice,
+                          fuel: trim.fuel,
+                          engine: trim.engine,
+                          trimName: trim.name,
+                        })
+                      : null;
+
+                  return (
+                    <Fragment key={trim.id}>
+                      <tr className={isCalcOpen || isChartOpen ? 'mp-table__row--open' : undefined}>
+                        <td>
+                          <div className="mp-table__name">{trim.name}</div>
+                          {subtitle && <div className="mp-table__sub">{subtitle}</div>}
+                        </td>
+                        <td className="num">
+                          <div>{trim.powerHp ? `${trim.powerHp} BG` : '—'}</div>
+                          {trim.torqueNm && <div className="mp-table__sub">{trim.torqueNm} Nm</div>}
+                        </td>
+                        <td>
+                          <div>{trim.gearboxLabel || trim.gear || '—'}</div>
+                          {trim.drivetrain && <div className="mp-table__sub">{trim.drivetrain}</div>}
+                        </td>
+                        <td className="num">
+                          <div>
+                            {trim.fuelConsumption
+                              ? `${String(trim.fuelConsumption).replace('.', ',')} ${trim.fuel === 'Elektrik' ? 'kWh' : 'L'}/100`
+                              : '—'}
+                          </div>
+                          {trim.wltpRangeKm ? (
+                            <div className="mp-table__sub">{trim.wltpRangeKm} km WLTP</div>
+                          ) : trim.acceleration0to100 ? (
+                            <div className="mp-table__sub">0-100: {String(trim.acceleration0to100).replace('.', ',')} sn</div>
+                          ) : null}
+                        </td>
+                        <td className="num">
+                          {taxInfo ? <div>%{Math.round(taxInfo.otvRate * 100)} ÖTV</div> : <div>—</div>}
+                          {mtvInfo && <div className="mp-table__sub">MTV {PRICE_FMT.format(mtvInfo.annualMtv)}</div>}
+                        </td>
+                        <td className="num">
+                          <div className="mp-table__price">{PRICE_FMT.format(effectivePrice)}</div>
+                          {trim.campaignPrice ? (
+                            <div className="mp-table__sub line-through">{PRICE_FMT.format(trim.price)}</div>
+                          ) : deltaFromBase > 0 ? (
+                            <div className="mp-table__sub">+{PRICE_FMT.format(deltaFromBase)}</div>
+                          ) : (
+                            <div className="mp-table__sub">Baz Paket</div>
+                          )}
+                        </td>
+                        <td className="num">
+                          <div className="mp-table__actions">
+                            {effectivePrice > 0 && (
+                              <button
+                                type="button"
+                                className={`mp-calc-btn${isCalcOpen ? ' mp-calc-btn--on' : ''}`}
+                                onClick={() => toggleCalc(trim.id)}
+                                title="Vergi, Kredi & MTV"
+                              >
+                                <Calculator size={13} />
+                              </button>
+                            )}
+                            <PriceChartButton
+                              expanded={isChartOpen}
+                              onToggle={() => toggleChart(trim.id)}
+                              size="sm"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                      {(isCalcOpen || isChartOpen) && (
+                        <tr className="mp-table__drawer">
+                          <td colSpan={7}>
+                            {isCalcOpen && effectivePrice > 0 && (
+                              <TaxLoanCalculator
+                                grossPrice={effectivePrice}
+                                fuel={trim.fuel}
+                                engine={trim.engine}
+                                trimName={trim.name}
+                                brandSlug={brandSlug}
+                                modelSlug={modelSlug}
+                                modelKey={`${brandSlug}/${modelSlug}`}
+                                vehicleCategory={vehicleCategory}
+                                bodyType={bodyType}
+                              />
+                            )}
+                            {isChartOpen && (
+                              <div style={{ marginTop: isCalcOpen ? 16 : 0 }}>
+                                <PriceHistoryChart trimId={trim.id} compact={true} />
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
 
         {/* Factory Options & 2026 ÖTV Bracket Jump Simulator */}
         {options.length > 0 && sortedTrims.length > 0 && (
@@ -1058,12 +1501,103 @@ export default function ModelPriceClient({
             min-height: clamp(218px, 42vw, 300px);
           }
         }
+        .mp-hero__pill--neutral {
+          background: var(--bg-glass-strong);
+          border: 1px solid var(--border-subtle);
+          color: var(--fg-secondary);
+        }
+        .mp-hero__pill--ncap {
+          background: rgba(59, 130, 246, 0.12);
+          color: #93c5fd;
+          border: 1px solid rgba(59, 130, 246, 0.28);
+        }
+        .mp-hero__trend strong {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          font-size: 1.05rem;
+          font-weight: 800;
+          font-variant-numeric: tabular-nums;
+        }
+        .mp-hero__trend.is-down strong {
+          color: #10b981;
+        }
+        .mp-hero__trend.is-up strong {
+          color: #f87171;
+        }
+        .mp-hero__specs {
+          grid-column: 1 / -1;
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+          gap: 0.75rem 1.25rem;
+          padding-top: 1.15rem;
+          margin-top: 0.25rem;
+          border-top: 1px solid var(--border-subtle);
+        }
+        .mp-hspec {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          min-width: 0;
+        }
+        .mp-hspec span {
+          font-size: 0.7rem;
+          font-weight: 650;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          color: var(--fg-muted);
+        }
+        .mp-hspec strong {
+          font-size: 0.86rem;
+          font-weight: 700;
+          color: var(--fg-primary);
+          font-variant-numeric: tabular-nums;
+          line-height: 1.35;
+        }
         .mp-controls {
           display: flex;
           flex-wrap: wrap;
           justify-content: space-between;
           align-items: center;
           gap: 0.9rem;
+        }
+        .mp-controls__right {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.6rem;
+          margin-left: auto;
+        }
+        .mp-view {
+          display: inline-flex;
+          align-items: center;
+          padding: 4px;
+          border-radius: 12px;
+          background: rgba(255, 255, 255, 0.03);
+          border: 1px solid var(--border-subtle);
+          gap: 2px;
+        }
+        .mp-view__btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          height: 34px;
+          padding: 0 0.72rem;
+          border: none;
+          border-radius: 8px;
+          background: transparent;
+          color: var(--fg-secondary);
+          font-size: 0.78rem;
+          font-weight: 650;
+          cursor: pointer;
+          transition: background-color 0.15s, color 0.15s;
+        }
+        .mp-view__btn:not(.mp-view__btn--on):hover {
+          color: var(--fg-primary);
+        }
+        .mp-view__btn.mp-view__btn--on {
+          background: var(--fg-primary);
+          color: var(--bg-main);
         }
         .mp-filters {
           display: flex;
@@ -1099,9 +1633,190 @@ export default function ModelPriceClient({
         .mp-trim-head {
           display: flex;
           flex-wrap: wrap;
-          align-items: center;
+          align-items: flex-start;
           justify-content: space-between;
+          gap: 0.55rem 0.75rem;
+          margin-bottom: 0.9rem;
+        }
+        .mp-trim-title-wrap {
+          min-width: 0;
+          flex: 1 1 160px;
+        }
+        .mp-trim-sub {
+          margin: 3px 0 0;
+          font-size: 0.78rem;
+          font-weight: 550;
+          color: var(--fg-secondary);
+          line-height: 1.35;
+        }
+        .mp-trim-badges {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 0.35rem;
+        }
+        .mp-base-pill,
+        .mp-delta-pill,
+        .mp-deal-pill {
+          display: inline-flex;
+          align-items: center;
+          padding: 3px 8px;
+          border-radius: 99px;
+          font-size: 0.7rem;
+          font-weight: 700;
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+        }
+        .mp-base-pill {
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid var(--border-subtle);
+          color: var(--fg-secondary);
+        }
+        .mp-delta-pill {
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid var(--border-subtle);
+          color: var(--fg-primary);
+        }
+        .mp-deal-pill {
+          background: rgba(245, 158, 11, 0.14);
+          border: 1px solid rgba(245, 158, 11, 0.3);
+          color: #f59e0b;
+        }
+        .mp-trim-specs-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 0.5rem;
+          margin-bottom: 0.85rem;
+        }
+        .mp-tspec {
+          padding: 0.55rem 0.7rem;
+          border-radius: 10px;
+          background: rgba(255, 255, 255, 0.025);
+          border: 1px solid var(--border-subtle);
+          min-width: 0;
+        }
+        .mp-tspec span {
+          display: block;
+          font-size: 0.67rem;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          color: var(--fg-muted);
+          margin-bottom: 2px;
+        }
+        .mp-tspec strong {
+          display: block;
+          font-size: 0.78rem;
+          font-weight: 650;
+          color: var(--fg-primary);
+          font-variant-numeric: tabular-nums;
+          line-height: 1.3;
+        }
+        .mp-trim-highlights {
+          list-style: none;
+          margin: 0 0 0.85rem;
+          padding: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 0.34rem;
+        }
+        .mp-trim-highlights li {
+          display: flex;
+          align-items: flex-start;
+          gap: 0.45rem;
+          font-size: 0.77rem;
+          line-height: 1.4;
+          color: var(--fg-secondary);
+        }
+        .mp-trim-highlights li svg {
+          color: #10b981;
+          flex-shrink: 0;
+          margin-top: 2px;
+        }
+        .mp-finance-strip {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.35rem 0.65rem;
+          padding: 0.5rem 0.7rem;
+          border-radius: 10px;
+          background: rgba(16, 185, 129, 0.07);
+          border: 1px solid rgba(16, 185, 129, 0.18);
+          font-size: 0.72rem;
+          font-weight: 650;
+          color: var(--fg-primary);
+          font-variant-numeric: tabular-nums;
+        }
+        .mp-finance-strip span + span::before {
+          content: '·';
+          margin-right: 0.65rem;
+          color: var(--fg-muted);
+        }
+        .mp-table-wrap {
+          width: 100%;
+          overflow-x: auto;
+          border-radius: 18px;
+          border: 1px solid var(--border-subtle);
+          background: var(--bg-card);
+        }
+        .mp-table {
+          width: 100%;
+          border-collapse: collapse;
+          min-width: 780px;
+          font-variant-numeric: tabular-nums;
+        }
+        .mp-table th {
+          padding: 0.85rem 1rem;
+          text-align: left;
+          font-size: 0.71rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          color: var(--fg-muted);
+          border-bottom: 1px solid var(--border-subtle);
+          background: rgba(255, 255, 255, 0.02);
+        }
+        .mp-table th.num,
+        .mp-table td.num {
+          text-align: right;
+        }
+        .mp-table td {
+          padding: 0.9rem 1rem;
+          font-size: 0.82rem;
+          color: var(--fg-primary);
+          border-bottom: 1px solid var(--border-subtle);
+          vertical-align: middle;
+        }
+        .mp-table tbody tr:last-child td {
+          border-bottom: none;
+        }
+        .mp-table tbody tr:not(.mp-table__drawer):hover {
+          background: rgba(255, 255, 255, 0.025);
+        }
+        .mp-table__name {
+          font-weight: 750;
+          color: var(--fg-primary);
+          font-size: 0.88rem;
+        }
+        .mp-table__sub {
+          font-size: 0.73rem;
+          color: var(--fg-muted);
+          margin-top: 2px;
+        }
+        .mp-table__price {
+          font-weight: 800;
+          font-size: 0.92rem;
+          color: var(--fg-primary);
+        }
+        .mp-table__actions {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+        }
+        .mp-table__drawer td {
+          background: rgba(255, 255, 255, 0.015);
+          padding: 1rem 1.25rem;
         }
         .mp-otv-tag {
           display: inline-flex;
@@ -1242,6 +1957,60 @@ export default function ModelPriceClient({
         [data-theme='light'] .mp-alt-btn--view:hover {
           background: #eae8e1;
           border-color: rgba(24, 24, 21, 0.26);
+        }
+        [data-theme='light'] .mp-hero__pill--neutral {
+          background: #f3f2ee;
+          border-color: rgba(24, 24, 21, 0.11);
+          color: #474641;
+        }
+        [data-theme='light'] .mp-hero__pill--ncap {
+          background: #eaf1fe;
+          border-color: rgba(29, 78, 216, 0.25);
+          color: #1d4ed8;
+        }
+        [data-theme='light'] .mp-hero__trend.is-down strong {
+          color: #047857;
+        }
+        [data-theme='light'] .mp-hero__trend.is-up strong {
+          color: #b91c1c;
+        }
+        [data-theme='light'] .mp-view {
+          background: #ffffff;
+          border-color: rgba(24, 24, 21, 0.12);
+        }
+        [data-theme='light'] .mp-base-pill,
+        [data-theme='light'] .mp-delta-pill {
+          background: #f3f2ee;
+          border-color: rgba(24, 24, 21, 0.12);
+          color: #141412;
+        }
+        [data-theme='light'] .mp-deal-pill {
+          background: #fef3e2;
+          border-color: rgba(154, 91, 4, 0.26);
+          color: #9a5b04;
+        }
+        [data-theme='light'] .mp-tspec {
+          background: #f8f7f4;
+          border-color: rgba(24, 24, 21, 0.1);
+        }
+        [data-theme='light'] .mp-trim-highlights li svg {
+          color: #047857;
+        }
+        [data-theme='light'] .mp-finance-strip {
+          background: #e6f4ee;
+          border-color: rgba(4, 120, 87, 0.22);
+          color: #141412;
+        }
+        [data-theme='light'] .mp-table-wrap {
+          background: #ffffff;
+          border-color: rgba(24, 24, 21, 0.12);
+          box-shadow: var(--shadow-md);
+        }
+        [data-theme='light'] .mp-table th {
+          background: #f8f7f4;
+        }
+        [data-theme='light'] .mp-table tbody tr:not(.mp-table__drawer):hover {
+          background: #f8f7f4;
         }
         @media (max-width: 860px) {
           .price-grid {

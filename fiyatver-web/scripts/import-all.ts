@@ -7,6 +7,10 @@ import {
     sendTelegramPriceDrop,
 } from '../src/lib/notifications';
 import {
+    estimateRichModelSpecs,
+    estimateRichTrimSpecs,
+} from '../src/lib/auto-rich-specs';
+import {
     estimateTrimEngineeringSpecs,
     inferBodyTypeAndTrunk,
     inferOptionCategory,
@@ -47,6 +51,8 @@ type TrimCacheEntity = CacheEntity & {
     gear?: GearType | null;
     fuel?: FuelType | null;
     powerHp?: number | null;
+    drivetrain?: string | null;
+    highlights?: string[];
     isActive?: boolean;
 };
 
@@ -566,6 +572,13 @@ async function importScrapingData() {
             );
 
             if (!model) {
+                const richModel = estimateRichModelSpecs({
+                    brandSlug,
+                    modelSlug,
+                    bodyType: inferredBodyType,
+                    vehicleCategory: inferredCategory,
+                    fuels: [item.fuel],
+                });
                 model = await prisma.model.upsert({
                     where: { brandId_slug: { brandId: brand.id, slug: modelSlug } },
                     create: {
@@ -575,6 +588,17 @@ async function importScrapingData() {
                         vehicleCategory: inferredCategory,
                         bodyType: inferredBodyType,
                         trunkVolumeL: inferredTrunkL,
+                        segment: richModel.segment,
+                        seats: richModel.seats,
+                        warrantyYears: richModel.warrantyYears,
+                        warrantyKm: richModel.warrantyKm,
+                        batteryWarrantyYears: richModel.batteryWarrantyYears,
+                        batteryWarrantyKm: richModel.batteryWarrantyKm,
+                        euroNcapStars: richModel.euroNcapStars,
+                        lengthMm: richModel.lengthMm,
+                        widthMm: richModel.widthMm,
+                        wheelbaseMm: richModel.wheelbaseMm,
+                        groundClearanceMm: richModel.groundClearanceMm,
                         isActive: true,
                         ...(preservedImg ? { imageUrl: preservedImg } : {}),
                     },
@@ -651,6 +675,18 @@ async function importScrapingData() {
                     bodyType: model.bodyType ?? inferredBodyType,
                     vehicleCategory: model.vehicleCategory ?? inferredCategory,
                 });
+                const richTrim = estimateRichTrimSpecs({
+                    brandSlug,
+                    modelSlug,
+                    trimName: rawTrimName,
+                    rawName,
+                    engine,
+                    fuel,
+                    gear,
+                    powerHp: engSpecs.powerHp,
+                    dcChargeKw: engSpecs.dcChargeKw,
+                    vehicleCategory: model.vehicleCategory ?? inferredCategory,
+                });
 
                 let trim = trimCache.get(trimCacheKey);
 
@@ -664,11 +700,18 @@ async function importScrapingData() {
                             gear,
                             fuel,
                             powerHp: engSpecs.powerHp,
+                            torqueNm: richTrim.torqueNm,
+                            topSpeedKmh: richTrim.topSpeedKmh,
+                            drivetrain: richTrim.drivetrain,
+                            gearboxLabel: richTrim.gearboxLabel,
                             wltpRangeKm: engSpecs.wltpRangeKm,
                             batteryKwh: engSpecs.batteryKwh,
                             dcChargeKw: engSpecs.dcChargeKw,
+                            dcChargeTimeMin: richTrim.dcChargeTimeMin,
+                            acChargeKw: richTrim.acChargeKw,
                             fuelConsumption: engSpecs.fuelConsumption,
                             acceleration0to100: engSpecs.acceleration0to100,
+                            highlights: richTrim.highlights,
                             isActive: true,
                         },
                     });
@@ -679,6 +722,8 @@ async function importScrapingData() {
                     trim.gear !== gear ||
                     trim.fuel !== fuel ||
                     !trim.powerHp ||
+                    !trim.drivetrain ||
+                    !trim.highlights?.length ||
                     trim.isActive === false
                 ) {
                     trim = await prisma.trim.update({
@@ -698,6 +743,17 @@ async function importScrapingData() {
                                       acceleration0to100: engSpecs.acceleration0to100,
                                   }
                                 : {}),
+                            ...(!trim.drivetrain
+                                ? {
+                                      torqueNm: richTrim.torqueNm,
+                                      topSpeedKmh: richTrim.topSpeedKmh,
+                                      drivetrain: richTrim.drivetrain,
+                                      gearboxLabel: richTrim.gearboxLabel,
+                                      dcChargeTimeMin: richTrim.dcChargeTimeMin,
+                                      acChargeKw: richTrim.acChargeKw,
+                                  }
+                                : {}),
+                            ...(!trim.highlights?.length ? { highlights: richTrim.highlights } : {}),
                             isActive: true,
                         },
                     });

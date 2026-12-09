@@ -53,6 +53,17 @@ const fetchModelDetailCached = (brandSlug: string, modelSlug: string) =>
           vehicleCategory: true,
           bodyType: true,
           trunkVolumeL: true,
+          segment: true,
+          seats: true,
+          warrantyYears: true,
+          warrantyKm: true,
+          batteryWarrantyYears: true,
+          batteryWarrantyKm: true,
+          euroNcapStars: true,
+          lengthMm: true,
+          widthMm: true,
+          wheelbaseMm: true,
+          groundClearanceMm: true,
           brand: {
             select: { name: true, slug: true },
           },
@@ -71,25 +82,33 @@ const fetchModelDetailCached = (brandSlug: string, modelSlug: string) =>
             select: {
               id: true,
               name: true,
+              rawName: true,
               engine: true,
               fuel: true,
               gear: true,
               powerHp: true,
+              torqueNm: true,
+              topSpeedKmh: true,
+              drivetrain: true,
+              gearboxLabel: true,
               wltpRangeKm: true,
               batteryKwh: true,
               dcChargeKw: true,
+              dcChargeTimeMin: true,
+              acChargeKw: true,
               fuelConsumption: true,
               acceleration0to100: true,
+              highlights: true,
               prices: {
                 orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
-                take: 1,
+                take: 2,
                 select: { amount: true, campaignAmount: true, date: true },
               },
             },
           },
         },
       }),
-    ['model-detail-v2', brandSlug, modelSlug],
+    ['model-detail-v3', brandSlug, modelSlug],
     {
       revalidate: 1800,
       tags: ['models', `brand:${brandSlug}:models`],
@@ -176,6 +195,7 @@ export default async function ModelPricePage({ params }: PageProps) {
 
   const trimsData = model.trims.map((trim) => {
     const latestPrice = trim.prices[0];
+    const prevPriceRow = trim.prices[1];
     const listPrice = latestPrice?.amount || 0;
     const campaignPrice =
       latestPrice?.campaignAmount &&
@@ -183,21 +203,37 @@ export default async function ModelPricePage({ params }: PageProps) {
       latestPrice.campaignAmount < listPrice
         ? latestPrice.campaignAmount
         : null;
+    const effective = campaignPrice || listPrice;
+    const prevEffective = prevPriceRow
+      ? prevPriceRow.campaignAmount && prevPriceRow.campaignAmount > 0 && prevPriceRow.campaignAmount < prevPriceRow.amount
+        ? prevPriceRow.campaignAmount
+        : prevPriceRow.amount
+      : null;
 
     return {
       id: trim.id,
       name: trim.name,
+      rawName: trim.rawName,
       engine: trim.engine,
       fuel: trim.fuel,
       gear: trim.gear,
       powerHp: trim.powerHp,
+      torqueNm: trim.torqueNm,
+      topSpeedKmh: trim.topSpeedKmh,
+      drivetrain: trim.drivetrain,
+      gearboxLabel: trim.gearboxLabel,
       wltpRangeKm: trim.wltpRangeKm,
       batteryKwh: trim.batteryKwh,
       dcChargeKw: trim.dcChargeKw,
+      dcChargeTimeMin: trim.dcChargeTimeMin,
+      acChargeKw: trim.acChargeKw,
       fuelConsumption: trim.fuelConsumption,
       acceleration0to100: trim.acceleration0to100,
+      highlights: trim.highlights,
       price: listPrice,
       campaignPrice,
+      prevPrice: prevEffective && prevEffective !== effective ? prevEffective : null,
+      priceDate: latestPrice?.date ? latestPrice.date.toISOString() : null,
     };
   });
 
@@ -294,6 +330,17 @@ export default async function ModelPricePage({ params }: PageProps) {
         vehicleCategory={model.vehicleCategory}
         bodyType={model.bodyType}
         trunkVolumeL={model.trunkVolumeL}
+        segment={model.segment}
+        seats={model.seats}
+        warrantyYears={model.warrantyYears}
+        warrantyKm={model.warrantyKm}
+        batteryWarrantyYears={model.batteryWarrantyYears}
+        batteryWarrantyKm={model.batteryWarrantyKm}
+        euroNcapStars={model.euroNcapStars}
+        lengthMm={model.lengthMm}
+        widthMm={model.widthMm}
+        wheelbaseMm={model.wheelbaseMm}
+        groundClearanceMm={model.groundClearanceMm}
         options={model.options}
         trims={trimsData}
         alternatives={alternatives}

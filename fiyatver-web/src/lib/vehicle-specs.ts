@@ -80,7 +80,7 @@ const COMMERCIAL_SLUG_PATTERNS = [
   /(?:^|-)(?:combo|vivaro|movano|zafira)(?:-|$)/,
   /(?:^|-)(?:proace|hilux)(?:-|$)/,
   /(?:^|-)(?:d-max|musso|edeliver|e-deliver|deliver|t90)(?:-|$)/,
-  /(?:^|-)(?:sprinter|vito|citan|staria|h-100|townstar|l200|tasman)(?:-|$)/,
+  /(?:^|-)(?:sprinter|vito|citan|staria|h-100|townstar|primastar|l200|tasman)(?:-|$)/,
 ];
 
 export function inferVehicleCategory(
@@ -90,20 +90,16 @@ export function inferVehicleCategory(
   explicit?: string | null
 ): VehicleCategory {
   if (explicit === 'Motosiklet') return 'Motosiklet';
+  // Explicit station-wagon / Avant cars must never be hijacked by substring "van"
+  if (/\b(?:avant|shooting-brake|estate|touring|variant)\b/i.test(`${modelSlug} ${modelName}`)) {
+    return 'Binek';
+  }
   if (explicit === 'Ticari') return 'Ticari';
   const s = `${brandSlug}/${modelSlug}`.toLowerCase();
   const n = modelName.toLowerCase();
 
   if (
-    n.includes('panelvan') ||
-    n.includes('kamyonet') ||
-    n.includes('cargo') ||
-    n.includes('van') ||
-    n.includes('combi') ||
-    n.includes('minibüs') ||
-    n.includes('minibus') ||
-    n.includes('şasi') ||
-    n.includes('sasi')
+    /\b(?:panelvan|kamyonet|cargo|van|combi|minibüs|minibus|şasi|sasi)\b/i.test(n)
   ) {
     return 'Ticari';
   }
@@ -352,9 +348,21 @@ export function inferBodyTypeAndTrunk(
 
   if (vehicleCategory === 'Ticari') {
     if (
+      s.includes('minibüs') ||
+      s.includes('minibus') ||
+      s.includes('traveller') ||
+      s.includes('spacetourer') ||
+      s.includes('zafira') ||
+      s.includes('verso') ||
+      s.includes('caravelle') ||
+      s.includes('ulysse')
+    ) {
+      return { bodyType: 'MPV', trunkVolumeL: 1200 };
+    }
+    if (
       s.includes('panelvan') ||
       s.includes('cargo') ||
-      s.includes('van') ||
+      /\bvan\b/i.test(s) ||
       s.includes('kamyonet') ||
       s.includes('şasi') ||
       s.includes('sasi') ||
@@ -368,27 +376,11 @@ export function inferBodyTypeAndTrunk(
       if (
         s.includes('combi') ||
         s.includes('multix') ||
-        s.includes('journey') ||
-        s.includes('verso') ||
-        s.includes('traveller') ||
-        s.includes('spacetourer') ||
-        s.includes('zafira')
+        s.includes('journey')
       ) {
         return { bodyType: 'Combi', trunkVolumeL: 775 };
       }
       return { bodyType: 'Panelvan', trunkVolumeL: 3800 };
-    }
-    if (
-      s.includes('minibüs') ||
-      s.includes('minibus') ||
-      s.includes('traveller') ||
-      s.includes('spacetourer') ||
-      s.includes('zafira') ||
-      s.includes('verso') ||
-      s.includes('caravelle') ||
-      s.includes('ulysse')
-    ) {
-      return { bodyType: 'MPV', trunkVolumeL: 1200 };
     }
     return { bodyType: 'Combi', trunkVolumeL: 775 };
   }

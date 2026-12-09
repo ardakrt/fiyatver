@@ -1,5 +1,9 @@
 import { CurrencyType, PrismaClient } from '@prisma/client';
 import {
+  estimateRichModelSpecs,
+  estimateRichTrimSpecs,
+} from '../src/lib/auto-rich-specs';
+import {
   estimateTrimEngineeringSpecs,
   inferBodyTypeAndTrunk,
   inferOptionCategory,
@@ -99,6 +103,17 @@ async function main() {
       vehicleCategory: true,
       bodyType: true,
       trunkVolumeL: true,
+      segment: true,
+      seats: true,
+      warrantyYears: true,
+      warrantyKm: true,
+      batteryWarrantyYears: true,
+      batteryWarrantyKm: true,
+      euroNcapStars: true,
+      lengthMm: true,
+      widthMm: true,
+      wheelbaseMm: true,
+      groundClearanceMm: true,
       brand: { select: { slug: true, name: true } },
       options: { where: { isActive: true }, select: { id: true, name: true, category: true } },
       trims: {
@@ -109,12 +124,20 @@ async function main() {
           rawName: true,
           engine: true,
           fuel: true,
+          gear: true,
           powerHp: true,
+          torqueNm: true,
+          topSpeedKmh: true,
+          drivetrain: true,
+          gearboxLabel: true,
           wltpRangeKm: true,
           batteryKwh: true,
           dcChargeKw: true,
+          dcChargeTimeMin: true,
+          acChargeKw: true,
           fuelConsumption: true,
           acceleration0to100: true,
+          highlights: true,
           prices: {
             orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
             take: 1,
@@ -142,10 +165,29 @@ async function main() {
       category
     );
 
+    const richModel = estimateRichModelSpecs({
+      brandSlug: m.brand.slug,
+      modelSlug: m.slug,
+      bodyType,
+      vehicleCategory: category,
+      fuels: m.trims.map((t) => t.fuel),
+    });
+
     if (
       m.vehicleCategory !== category ||
       m.bodyType !== bodyType ||
-      m.trunkVolumeL !== trunkVolumeL
+      m.trunkVolumeL !== trunkVolumeL ||
+      m.segment !== richModel.segment ||
+      m.seats !== richModel.seats ||
+      m.warrantyYears !== richModel.warrantyYears ||
+      m.warrantyKm !== richModel.warrantyKm ||
+      m.batteryWarrantyYears !== richModel.batteryWarrantyYears ||
+      m.batteryWarrantyKm !== richModel.batteryWarrantyKm ||
+      m.euroNcapStars !== richModel.euroNcapStars ||
+      m.lengthMm !== richModel.lengthMm ||
+      m.widthMm !== richModel.widthMm ||
+      m.wheelbaseMm !== richModel.wheelbaseMm ||
+      m.groundClearanceMm !== richModel.groundClearanceMm
     ) {
       await prisma.model.update({
         where: { id: m.id },
@@ -153,6 +195,17 @@ async function main() {
           vehicleCategory: category,
           bodyType,
           trunkVolumeL,
+          segment: richModel.segment,
+          seats: richModel.seats,
+          warrantyYears: richModel.warrantyYears,
+          warrantyKm: richModel.warrantyKm,
+          batteryWarrantyYears: richModel.batteryWarrantyYears,
+          batteryWarrantyKm: richModel.batteryWarrantyKm,
+          euroNcapStars: richModel.euroNcapStars,
+          lengthMm: richModel.lengthMm,
+          widthMm: richModel.widthMm,
+          wheelbaseMm: richModel.wheelbaseMm,
+          groundClearanceMm: richModel.groundClearanceMm,
         },
       });
       updatedModels++;
@@ -181,13 +234,37 @@ async function main() {
         existingPowerHp: t.powerHp,
       });
 
+      const richTrim = estimateRichTrimSpecs({
+        brandSlug: m.brand.slug,
+        modelSlug: m.slug,
+        trimName: t.name,
+        rawName: t.rawName,
+        engine: t.engine,
+        fuel: t.fuel,
+        gear: t.gear,
+        powerHp: specs.powerHp,
+        dcChargeKw: specs.dcChargeKw,
+        vehicleCategory: category,
+      });
+
+      const highlightsChanged =
+        t.highlights.length !== richTrim.highlights.length ||
+        t.highlights.some((h, i) => h !== richTrim.highlights[i]);
+
       if (
         t.powerHp !== specs.powerHp ||
         t.wltpRangeKm !== specs.wltpRangeKm ||
         t.batteryKwh !== specs.batteryKwh ||
         t.dcChargeKw !== specs.dcChargeKw ||
         t.fuelConsumption !== specs.fuelConsumption ||
-        t.acceleration0to100 !== specs.acceleration0to100
+        t.acceleration0to100 !== specs.acceleration0to100 ||
+        t.torqueNm !== richTrim.torqueNm ||
+        t.topSpeedKmh !== richTrim.topSpeedKmh ||
+        t.drivetrain !== richTrim.drivetrain ||
+        t.gearboxLabel !== richTrim.gearboxLabel ||
+        t.dcChargeTimeMin !== richTrim.dcChargeTimeMin ||
+        t.acChargeKw !== richTrim.acChargeKw ||
+        highlightsChanged
       ) {
         await prisma.trim.update({
           where: { id: t.id },
@@ -198,6 +275,13 @@ async function main() {
             dcChargeKw: specs.dcChargeKw,
             fuelConsumption: specs.fuelConsumption,
             acceleration0to100: specs.acceleration0to100,
+            torqueNm: richTrim.torqueNm,
+            topSpeedKmh: richTrim.topSpeedKmh,
+            drivetrain: richTrim.drivetrain,
+            gearboxLabel: richTrim.gearboxLabel,
+            dcChargeTimeMin: richTrim.dcChargeTimeMin,
+            acChargeKw: richTrim.acChargeKw,
+            highlights: richTrim.highlights,
           },
         });
         updatedTrims++;

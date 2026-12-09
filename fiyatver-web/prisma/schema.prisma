@@ -111,22 +111,33 @@ model Brand {
 }
 
 model Model {
-  id              String          @id @default(uuid())
-  name            String
-  slug            String
-  brandId         String
-  imageUrl        String?
-  vehicleCategory VehicleCategory @default(Binek)
-  bodyType        BodyType?
-  trunkVolumeL    Int?
-  isActive        Boolean         @default(true)
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-  favorites       Favorite[]
-  priceAlerts     PriceAlert[]
-  brand           Brand           @relation(fields: [brandId], references: [id], onDelete: Cascade)
-  options         Option[]
-  trims           Trim[]
+  id                   String          @id @default(uuid())
+  name                 String
+  slug                 String
+  brandId              String
+  imageUrl             String?
+  vehicleCategory      VehicleCategory @default(Binek)
+  bodyType             BodyType?
+  trunkVolumeL         Int?
+  segment              String?
+  seats                Int?
+  warrantyYears        Int?
+  warrantyKm           Int?
+  batteryWarrantyYears Int?
+  batteryWarrantyKm    Int?
+  euroNcapStars        Int?
+  lengthMm             Int?
+  widthMm              Int?
+  wheelbaseMm          Int?
+  groundClearanceMm    Int?
+  isActive             Boolean         @default(true)
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  favorites            Favorite[]
+  priceAlerts          PriceAlert[]
+  brand                Brand           @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  options              Option[]
+  trims                Trim[]
 
   @@unique([brandId, slug])
   @@index([brandId, isActive])
@@ -144,11 +155,18 @@ model Trim {
   gear               GearType?
   fuel               FuelType?
   powerHp            Int?
+  torqueNm           Int?
+  topSpeedKmh        Int?
+  drivetrain         String?
+  gearboxLabel       String?
   wltpRangeKm        Int?
   batteryKwh         Float?
   dcChargeKw         Int?
+  dcChargeTimeMin    Int?
+  acChargeKw         Float?
   fuelConsumption    Float?
   acceleration0to100 Float?
+  highlights         String[]  @default([])
   modelId            String
   isActive           Boolean   @default(true)
   createdAt          DateTime  @default(now())
