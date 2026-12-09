@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { prisma } from '@/lib/prisma';
+import { getSiteUrl } from '@/lib/seo';
 
 export const revalidate = 3600;
 export const alt = 'Marka Sıfır Araç Fiyat Listesi — FiyatVer';
@@ -25,7 +26,7 @@ export default async function BrandOpenGraphImage({
     select: {
       name: true,
       models: {
-        where: { isActive: true },
+        where: { isActive: true, vehicleCategory: { not: 'Motosiklet' } },
         select: {
           name: true,
           trims: {
@@ -43,8 +44,13 @@ export default async function BrandOpenGraphImage({
     },
   });
 
-  const brandName = brand?.name || brandSlug.toUpperCase();
-  const modelCount = brand?.models.length ?? 0;
+  if (!brand || brand.models.length === 0) {
+    return new Response('Not Found', { status: 404 });
+  }
+
+  const host = getSiteUrl().replace(/^https?:\/\//, '');
+  const brandName = brand.name;
+  const modelCount = brand.models.length;
   let trimCount = 0;
   let minPrice = Infinity;
 
@@ -132,7 +138,7 @@ export default async function BrandOpenGraphImage({
             </span>
           </div>
           <span style={{ fontSize: '20px', color: '#d4d4d8' }}>
-            fiyatver.com/fiyatlar/{brandSlug}
+            {host}/fiyatlar/{brandSlug}
           </span>
         </div>
       </div>

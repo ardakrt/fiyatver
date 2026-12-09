@@ -9,6 +9,7 @@ import { finishScraperJob, startScraperJob, stopActiveScraperJob } from '@/lib/s
 
 const EXCLUDED_SCRAPER_PREFIXES = ['image_scraper', 'studio_image'];
 const SAFE_SCRIPT_PATTERN = /^[a-z0-9_]+_scraper\.py$/;
+const PARTIAL_FAILURE_EXIT = 2;
 
 function formatScraperLabel(filename: string): string {
   const base = filename.replace(/_scraper\.py$/, '');
@@ -225,25 +226,56 @@ export async function POST(request: NextRequest) {
             return;
           }
 
-          if (pythonCode !== 0) {
+          if (pythonCode !== 0 && pythonCode !== PARTIAL_FAILURE_EXIT) {
             emit('log', `Python tarama işlemi hata kodu ile sonlandı: ${pythonCode}`);
             emit('error', 'Python tarama işlemi başarısız oldu, veritabanı aktarımına geçilmedi.');
             return;
           }
 
-          emit('log', 'Tarama tamamlandı. PostgreSQL veritabanı senkronizasyonuna geçiliyor...');
+          if (pythonCode === PARTIAL_FAILURE_EXIT) {
+            emit('log', 'Bazı markalarda kısmi tarama hatası oluştu; başarılı markalar veritabanına aktarılıyor...');
+          } else {
+            emit('log', 'Tarama tamamlandı. PostgreSQL veritabanı senkronizasyonuna geçiliyor...');
+          }
         } else {
           emit('total', '1');
           emit('progress', 'Tarama adımı atlandı (Sadece DB Aktarım modu)');
           emit('log', 'Mevcut JSON verileri PostgreSQL veritabanına aktarılıyor...');
         }
 
-        const npxCmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-        const importProcess = spawn(npxCmd, ['tsx', 'scripts/import-all.ts'], {
-          cwd: process.cwd(),
-          detached: process.platform !== 'win32',
-          windowsHide: true,
-        });
+        const minimalImportEnv: NodeJS.ProcessEnv = {
+          NODE_ENV: process.env.NODE_ENV,
+          PATH: process.env.PATH,
+          SYSTEMROOT: process.env.SYSTEMROOT,
+          COMSPEC: process.env.COMSPEC,
+          TEMP: process.env.TEMP,
+          TMP: process.env.TMP,
+          HOME: process.env.HOME,
+          DATABASE_URL: process.env.DATABASE_URL,
+          DIRECT_URL: process.env.DIRECT_URL,
+          RESEND_API_KEY: process.env.RESEND_API_KEY,
+          EMAIL_FROM: process.env.EMAIL_FROM,
+          TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
+          TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID,
+          TELEGRAM_ADMIN_CHAT_ID: process.env.TELEGRAM_ADMIN_CHAT_ID,
+          ALERT_WEBHOOK_URL: process.env.ALERT_WEBHOOK_URL,
+          SITE_URL: process.env.SITE_URL,
+          NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+        };
+        const tsxCliPath = path.join(process.cwd(), 'node_modules', 'tsx', 'dist', 'cli.mjs');
+        const importProcess = fs.existsSync(tsxCliPath)
+          ? spawn(process.execPath, [tsxCliPath, 'scripts/import-all.ts'], {
+              cwd: process.cwd(),
+              detached: process.platform !== 'win32',
+              windowsHide: true,
+              env: minimalImportEnv,
+            })
+          : spawn(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['tsx', 'scripts/import-all.ts'], {
+              cwd: process.cwd(),
+              detached: process.platform !== 'win32',
+              windowsHide: true,
+              env: minimalImportEnv,
+            });
         job.importProcess = importProcess;
 
         importProcess.stdout.on('data', (data: Buffer) => {
@@ -282,19 +314,25 @@ export async function POST(request: NextRequest) {
 
         emit('log', `Aktarım komutu kod: ${importCode} ile bitti.`);
 
-        if (importCode !== 0) {
+        if (importCode !== 0 && importCode !== PARTIAL_FAILURE_EXIT) {
           emit('error', `Veritabanı aktarımı hata kodu (${importCode}) ile başarısız oldu.`);
           return;
         }
 
-        revalidateTag('search', 'max');
-        revalidateTag('models', 'max');
-        revalidateTag('brands', 'max');
-        revalidateTag('stats', 'max');
-        revalidateTag('deals', 'max');
-        revalidateTag('recommend', 'max');
-        revalidateTag('seo-categories', 'max');
-        revalidateTag('price-changes', 'max');
+        if (importCode === PARTIAL_FAILURE_EXIT) {
+          emit('log', 'Bazı markalar anomali kalkanı tarafından korundu; güncellenen veriler yayına alınıyor...');
+        }
+
+        const immediate = { expire: 0 } as const;
+        revalidateTag('search', immediate);
+        revalidateTag('models', immediate);
+        revalidateTag('brands', immediate);
+        revalidateTag('motos', immediate);
+        revalidateTag('stats', immediate);
+        revalidateTag('deals', immediate);
+        revalidateTag('recommend', immediate);
+        revalidateTag('seo-categories', immediate);
+        revalidateTag('price-changes', immediate);
         revalidatePath('/');
         revalidatePath('/markalar');
         revalidatePath('/fiyat-degisimleri');
@@ -302,7 +340,8 @@ export async function POST(request: NextRequest) {
         revalidatePath('/piyasa');
         revalidatePath('/arac-oner');
         revalidatePath('/maliyet');
-        revalidatePath('/motosiklet');
+        revalidatePath('/karsilastir');
+        revalidatePath('/motosiklet', 'layout');
         revalidatePath('/fiyatlar', 'layout');
         revalidatePath('/kategori', 'layout');
         revalidatePath('/sitemap.xml');

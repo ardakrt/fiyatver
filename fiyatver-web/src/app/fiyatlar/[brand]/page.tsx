@@ -7,7 +7,9 @@ import Image from 'next/image';
 import { Car } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { BrandLogo } from '@/components/BrandLogo';
+import SmartBackButton from '@/components/SmartBackButton';
 import { isOtvExemptEligible2026 } from '@/lib/turkey-tax';
+import { toCardThumbUrl } from '@/lib/media-thumb';
 import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
@@ -329,8 +331,14 @@ export default async function BrandPriceListPage({ params }: PageProps) {
       </header>
 
       <div className="seo-pills">
-        <Link href="/markalar" className="seo-pill">
-          ← Tüm Markalar
+        <SmartBackButton
+          fallbackHref="/markalar"
+          fallbackLabel="Tüm Markalar"
+          className="seo-pill"
+          iconSize={14}
+        />
+        <Link href={`/markalar?brand=${data.slug}`} className="seo-pill">
+          {data.name} Model Vitrini
         </Link>
         <Link href="/firsatlar" className="seo-pill">
           Aktif Kampanyalar
@@ -367,11 +375,11 @@ export default async function BrandPriceListPage({ params }: PageProps) {
                 </div>
                 {m.imageUrl ? (
                   <Image
-                    src={m.imageUrl}
+                    src={toCardThumbUrl(m.imageUrl) ?? m.imageUrl}
                     alt={`${data.name} ${m.name}`}
                     fill
                     sizes="(max-width: 620px) 100vw, (max-width: 960px) 50vw, 360px"
-                    loading={idx < 6 ? 'eager' : 'lazy'}
+                    loading={idx < 3 ? 'eager' : 'lazy'}
                     style={{ objectFit: 'contain', padding: '14px' }}
                     unoptimized
                   />

@@ -89,6 +89,7 @@ export function inferVehicleCategory(
   modelName: string,
   explicit?: string | null
 ): VehicleCategory {
+  if (explicit === 'Motosiklet') return 'Motosiklet';
   if (explicit === 'Ticari') return 'Ticari';
   const s = `${brandSlug}/${modelSlug}`.toLowerCase();
   const n = modelName.toLowerCase();

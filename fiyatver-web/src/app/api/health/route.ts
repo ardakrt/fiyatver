@@ -15,14 +15,20 @@ export async function GET() {
         name: true,
         slug: true,
         models: {
+          where: { isActive: true },
           select: {
             id: true,
             trims: {
+              where: { isActive: true },
               select: {
                 id: true,
-                prices: { select: { amount: true, date: true }, orderBy: { date: 'desc' }, take: 1 },
+                prices: {
+                  select: { amount: true, date: true },
+                  orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+                  take: 1,
+                },
               },
-            }
+            },
           },
         },
       },
@@ -67,15 +73,18 @@ export async function GET() {
     const totalModels = brandHealth.reduce((s, b) => s + b.modelCount, 0);
     const totalTrims = brandHealth.reduce((s, b) => s + b.trimCount, 0);
 
-    return NextResponse.json({
-      totalBrands: brands.length,
-      totalModels,
-      totalTrims,
-      okCount: brandHealth.filter(b => b.status === 'ok').length,
-      warnCount: brandHealth.filter(b => b.status === 'warning').length,
-      errCount: brandHealth.filter(b => b.status === 'error').length,
-      brands: brandHealth,
-    });
+    return NextResponse.json(
+      {
+        totalBrands: brands.length,
+        totalModels,
+        totalTrims,
+        okCount: brandHealth.filter(b => b.status === 'ok').length,
+        warnCount: brandHealth.filter(b => b.status === 'warning').length,
+        errCount: brandHealth.filter(b => b.status === 'error').length,
+        brands: brandHealth,
+      },
+      { headers: { 'Cache-Control': 'private, no-store' } }
+    );
   } catch {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }

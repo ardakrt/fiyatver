@@ -75,7 +75,7 @@ export async function sendPriceAlertEmail(payload: PriceAlertPayload): Promise<b
             : ''
         }
       </div>
-      <a href="${url}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#ffffff;color:#09090b;font-weight:700;font-size:14px;text-decoration:none">
+      <a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#ffffff;color:#09090b;font-weight:700;font-size:14px;text-decoration:none">
         Güncel Fiyat Listesini İncele →
       </a>
     </div>
@@ -117,11 +117,11 @@ export async function sendTelegramPriceDrop(payload: PriceAlertPayload): Promise
     payload.previousPrice > 0 ? ((diff / payload.previousPrice) * 100).toFixed(1) : '0.0';
 
   const text = [
-    `📉 *Fiyat Düşüşü Yakalandı*`,
-    `🚗 *${payload.carName}*`,
-    `💰 Yeni Fiyat: *${TL_FMT.format(payload.currentPrice)}*`,
-    diff > 0 ? `🔻 İndirim: *-${TL_FMT.format(diff)} (%${pct})*` : null,
-    `🔗 [Fiyat Listesini Gör](${url})`,
+    `📉 <b>Fiyat Düşüşü Yakalandı</b>`,
+    `🚗 <b>${escapeHtml(payload.carName)}</b>`,
+    `💰 Yeni Fiyat: <b>${escapeHtml(TL_FMT.format(payload.currentPrice))}</b>`,
+    diff > 0 ? `🔻 İndirim: <b>-${escapeHtml(TL_FMT.format(diff))} (%${pct})</b>` : null,
+    `🔗 <a href="${escapeHtml(url)}">Fiyat Listesini Gör</a>`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -137,10 +137,10 @@ export async function sendAdminAnomalyAlert(payload: AnomalyAlertPayload): Promi
   const adminChatId = (process.env.TELEGRAM_ADMIN_CHAT_ID || process.env.TELEGRAM_CHAT_ID || '').trim();
 
   const message = [
-    `⚠️ *FiyatVer Veri Karantinası (Anomali)*`,
-    `📁 Dosya/Marka: \`${payload.brandFile}\``,
-    `🛑 Neden: ${payload.reason}`,
-    payload.details ? `ℹ️ Detay: ${payload.details}` : null,
+    `⚠️ <b>FiyatVer Veri Karantinası (Anomali)</b>`,
+    `📁 Dosya/Marka: <code>${escapeHtml(payload.brandFile)}</code>`,
+    `🛑 Neden: ${escapeHtml(payload.reason)}`,
+    payload.details ? `ℹ️ Detay: ${escapeHtml(payload.details)}` : null,
   ]
     .filter(Boolean)
     .join('\n');
@@ -172,8 +172,8 @@ async function postTelegramMessage(token: string, chatId: string, text: string):
       body: JSON.stringify({
         chat_id: chatId,
         text,
-        parse_mode: 'Markdown',
-        disable_web_page_preview: false,
+        parse_mode: 'HTML',
+        disable_web_page_preview: true,
       }),
       signal: AbortSignal.timeout(8000),
     });

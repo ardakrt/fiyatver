@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { unstable_cache } from 'next/cache';
-import { prisma } from '@/lib/prisma';
+import { getCarTrimSnapshot } from '@/lib/car-catalog-snapshot';
 import {
   buildBreadcrumbJsonLd,
   buildItemListJsonLd,
@@ -32,42 +32,7 @@ export const metadata: Metadata = {
 
 const getPriceMovements = unstable_cache(
   async (): Promise<PriceMovementItem[]> => {
-    const trims = await prisma.trim.findMany({
-      where: {
-        isActive: true,
-        model: { isActive: true, vehicleCategory: { not: 'Motosiklet' }, brand: { isActive: true } },
-      },
-      select: {
-        id: true,
-        name: true,
-        engine: true,
-        fuel: true,
-        gear: true,
-        powerHp: true,
-        model: {
-          select: {
-            id: true,
-            name: true,
-            slug: true,
-            imageUrl: true,
-            vehicleCategory: true,
-            bodyType: true,
-            brand: {
-              select: { name: true, slug: true },
-            },
-          },
-        },
-        prices: {
-          orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
-          take: 2,
-          select: {
-            amount: true,
-            campaignAmount: true,
-            date: true,
-          },
-        },
-      },
-    });
+    const trims = await getCarTrimSnapshot();
 
     const movements: PriceMovementItem[] = [];
 

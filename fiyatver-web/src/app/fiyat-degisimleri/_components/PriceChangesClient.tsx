@@ -581,13 +581,14 @@ export default function PriceChangesClient({
           cursor: pointer;
           transition: background 0.15s, color 0.15s, border-color 0.15s;
         }
-        .pc-tab:hover {
+        .pc-tab:not(.pc-tab--on):hover {
           color: var(--fg-primary);
           border-color: var(--border-highlight);
         }
-        .pc-tab--on {
+        .pc-tab.pc-tab--on,
+        .pc-tab.pc-tab--on:hover {
           background: var(--fg-primary);
-          color: var(--bg-void);
+          color: var(--bg-main);
           border-color: var(--fg-primary);
           font-weight: 700;
         }
@@ -633,6 +634,10 @@ export default function PriceChangesClient({
           font-size: 0.81rem;
           font-weight: 600;
           cursor: pointer;
+        }
+        .pc-selects select option {
+          background: var(--bg-card);
+          color: var(--fg-primary);
         }
         .pc-day {
           margin-bottom: 2rem;
@@ -733,13 +738,13 @@ export default function PriceChangesClient({
           font-weight: 700;
         }
         .pc-badge--drop {
-          background: rgba(16, 185, 129, 0.12);
-          color: #10b981;
+          background: var(--accent-success-soft);
+          color: var(--accent-success);
           border: 1px solid rgba(16, 185, 129, 0.28);
         }
         .pc-badge--hike {
-          background: rgba(239, 68, 68, 0.12);
-          color: #ef4444;
+          background: var(--accent-danger-soft);
+          color: var(--accent-danger);
           border: 1px solid rgba(239, 68, 68, 0.28);
         }
         .pc-chip {
@@ -754,7 +759,7 @@ export default function PriceChangesClient({
           color: var(--fg-muted);
         }
         .pc-chip--lcv {
-          color: #10b981;
+          color: var(--accent-success);
           border-color: rgba(16, 185, 129, 0.3);
         }
         .pc-item__title {
@@ -793,10 +798,10 @@ export default function PriceChangesClient({
           font-weight: 700;
         }
         .pc-delta--drop {
-          color: #10b981;
+          color: var(--accent-success);
         }
         .pc-delta--hike {
-          color: #ef4444;
+          color: var(--accent-danger);
         }
         .pc-price-pair {
           display: flex;
@@ -861,7 +866,7 @@ export default function PriceChangesClient({
           border-radius: 12px;
           border: 1px solid var(--border-subtle);
           background: var(--fg-primary);
-          color: var(--bg-void);
+          color: var(--bg-main);
           font-size: 0.82rem;
           font-weight: 700;
           cursor: pointer;

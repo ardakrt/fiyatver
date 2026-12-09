@@ -65,9 +65,19 @@ export async function GET(
 
   try {
     const { slug } = await params;
+    const cleanSlug = (slug || '').trim().toLowerCase();
     const brandSlug = req.nextUrl.searchParams.get('brand')?.trim().toLowerCase() || '';
+    const slugRe = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+    if (
+      !cleanSlug ||
+      cleanSlug.length > 80 ||
+      !slugRe.test(cleanSlug) ||
+      (brandSlug && (brandSlug.length > 80 || !slugRe.test(brandSlug)))
+    ) {
+      return NextResponse.json({ trims: [] }, { status: 400 });
+    }
 
-    const trims = await getCachedModelTrims(slug, brandSlug);
+    const trims = await getCachedModelTrims(cleanSlug, brandSlug);
 
     if (!trims) {
       return NextResponse.json({ trims: [] }, { status: 404 });

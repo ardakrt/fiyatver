@@ -1,5 +1,5 @@
 import { unstable_cache } from 'next/cache';
-import { prisma } from '@/lib/prisma';
+import { getCarTrimSnapshot } from '@/lib/car-catalog-snapshot';
 
 export interface BudgetIndexedModel {
   modelId: string;
@@ -30,66 +30,35 @@ export interface AlternativeModelItem {
 
 const getBudgetModelIndex = unstable_cache(
   async (): Promise<BudgetIndexedModel[]> => {
-    const models = await prisma.model.findMany({
-      where: { isActive: true, vehicleCategory: { not: 'Motosiklet' }, brand: { isActive: true } },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        imageUrl: true,
-        brandId: true,
-        brand: { select: { name: true, slug: true } },
-        trims: {
-          where: { isActive: true },
-          select: {
-            fuel: true,
-            gear: true,
-            prices: {
-              orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
-              take: 1,
-              select: { amount: true, campaignAmount: true },
-            },
-          },
-        },
-      },
-    });
+    const trims = await getCarTrimSnapshot();
+    const byModel = new Map<string, BudgetIndexedModel>();
 
-    const out: BudgetIndexedModel[] = [];
-    for (const m of models) {
-      let bestPrice = Infinity;
-      let primaryFuel: string | null = null;
-      let primaryGear: string | null = null;
-      for (const t of m.trims) {
-        const p = t.prices[0];
-        if (!p || !p.amount || p.amount <= 0) continue;
-        const eff =
-          p.campaignAmount && p.campaignAmount > 0 && p.campaignAmount < p.amount
-            ? p.campaignAmount
-            : p.amount;
-        if (eff < bestPrice) {
-          bestPrice = eff;
-          primaryFuel = t.fuel;
-          primaryGear = t.gear;
-        }
-      }
-      if (Number.isFinite(bestPrice)) {
-        out.push({
-          modelId: m.id,
-          brandId: m.brandId,
-          brandName: m.brand.name,
-          brandSlug: m.brand.slug,
-          modelName: m.name,
-          modelSlug: m.slug,
-          imageUrl: m.imageUrl,
-          minPrice: bestPrice,
-          primaryFuel,
-          primaryGear,
+    for (const t of trims) {
+      const p = t.prices[0];
+      if (!p || !p.amount || p.amount <= 0) continue;
+      const eff =
+        p.campaignAmount && p.campaignAmount > 0 && p.campaignAmount < p.amount
+          ? p.campaignAmount
+          : p.amount;
+      const prev = byModel.get(t.model.id);
+      if (!prev || eff < prev.minPrice) {
+        byModel.set(t.model.id, {
+          modelId: t.model.id,
+          brandId: t.model.brandId,
+          brandName: t.model.brand.name,
+          brandSlug: t.model.brand.slug,
+          modelName: t.model.name,
+          modelSlug: t.model.slug,
+          imageUrl: t.model.imageUrl,
+          minPrice: eff,
+          primaryFuel: t.fuel,
+          primaryGear: t.gear,
         });
       }
     }
-    return out;
+    return Array.from(byModel.values());
   },
-  ['model-budget-index-v3'],
+  ['model-budget-index-v4'],
   { revalidate: 1800, tags: ['models', 'brands'] }
 );
 

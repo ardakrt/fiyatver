@@ -152,21 +152,21 @@ function RegisterForm() {
                                 }
                             `}</style>
                                 <div
-                                    className="p-6 text-sm text-emerald-400 bg-emerald-950/20 border border-emerald-900/30 rounded-xl text-center"
-                                    style={{ animation: 'reg-success-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both' }}
+                                    className="p-6 text-sm text-[var(--accent-success)] bg-[var(--accent-success-soft)] border border-[var(--accent-success)]/30 rounded-xl text-center"
+                                    style={{ animation: 'reg-success-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both' }}
                                 >
-                                    <div style={{ animation: 'reg-icon-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both' }}>
-                                        <CheckCircle2 className="size-12 mx-auto mb-3 text-emerald-400" />
+                                    <div style={{ animation: 'reg-icon-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both' }}>
+                                        <CheckCircle2 className="size-12 mx-auto mb-3 text-[var(--accent-success)]" />
                                     </div>
                                     <p className="font-bold text-base mb-2" style={{ animation: 'reg-text-in 0.4s ease 0.3s both', opacity: 0 }}>
                                         Kayıt Başarılı!
                                     </p>
-                                    <p className="text-emerald-400/80 leading-relaxed" style={{ animation: 'reg-text-in 0.4s ease 0.45s both', opacity: 0 }}>
+                                    <p className="opacity-90 leading-relaxed" style={{ animation: 'reg-text-in 0.4s ease 0.45s both', opacity: 0 }}>
                                         {state.message}
                                     </p>
                                     <Link
                                         href="/login"
-                                        className="mt-4 inline-flex items-center gap-1.5 text-white/60 hover:text-white transition-colors font-medium text-sm"
+                                        className="mt-4 inline-flex items-center gap-1.5 text-foreground/75 hover:text-foreground transition-colors font-medium text-sm"
                                         style={{ animation: 'reg-text-in 0.4s ease 0.6s both', opacity: 0 }}
                                     >
                                         Giriş sayfasına dön →
@@ -177,7 +177,7 @@ function RegisterForm() {
                             <>
                                 {/* Hata Mesajı */}
                                 {displayError && (
-                                    <div className="p-3 text-sm text-red-400 bg-red-950/20 border border-red-900/30 rounded-lg mb-6">
+                                    <div className="p-3 text-sm text-[var(--accent-danger)] bg-[var(--accent-danger-soft)] border border-[var(--accent-danger)]/30 rounded-lg mb-6">
                                         {displayError}
                                     </div>
                                 )}
@@ -193,7 +193,7 @@ function RegisterForm() {
                                             placeholder="Adınız Soyadınız"
                                             required
                                             disabled={isPending}
-                                            className="h-12 bg-background border-border/60 focus:border-white/50 focus-visible:ring-white/20"
+                                            className="h-12 bg-background border-border/60 focus:border-foreground/50 focus-visible:ring-foreground/20"
                                         />
                                     </div>
 
@@ -208,7 +208,7 @@ function RegisterForm() {
                                             disabled={isPending}
                                             onFocus={() => setUiState(s => ({ ...s, isTypingEmail: true }))}
                                             onBlur={() => setUiState(s => ({ ...s, isTypingEmail: false }))}
-                                            className="h-12 bg-background border-border/60 focus:border-white/50 focus-visible:ring-white/20"
+                                            className="h-12 bg-background border-border/60 focus:border-foreground/50 focus-visible:ring-foreground/20"
                                         />
                                     </div>
 
@@ -225,7 +225,7 @@ function RegisterForm() {
                                                 required
                                                 minLength={8}
                                                 disabled={isPending}
-                                                className="h-12 pr-10 bg-background border-border/60 focus:border-white/50 focus-visible:ring-white/20"
+                                                className="h-12 pr-10 bg-background border-border/60 focus:border-foreground/50 focus-visible:ring-foreground/20"
                                             />
                                             <button
                                                 type="button"
@@ -250,7 +250,7 @@ function RegisterForm() {
                                                 required
                                                 minLength={8}
                                                 disabled={isPending}
-                                                className="h-12 pr-10 bg-background border-border/60 focus:border-white/50 focus-visible:ring-white/20"
+                                                className="h-12 pr-10 bg-background border-border/60 focus:border-foreground/50 focus-visible:ring-foreground/20"
                                             />
                                             <button
                                                 type="button"
@@ -261,19 +261,19 @@ function RegisterForm() {
                                             </button>
                                         </div>
                                         {uiState.confirm.length > 0 && uiState.password !== uiState.confirm && (
-                                            <p className="text-xs text-red-400 mt-1">Şifreler eşleşmiyor</p>
+                                            <p className="text-xs text-[var(--accent-danger)] mt-1">Şifreler eşleşmiyor</p>
                                         )}
                                     </div>
 
                                     <Button
                                         type="submit"
-                                        className="w-full h-12 text-base font-semibold bg-white text-zinc-900 hover:bg-white/90 transition-all"
+                                        className="w-full h-12 text-base font-semibold bg-foreground text-background hover:bg-foreground/90 transition-all"
                                         size="lg"
                                         disabled={isPending}
                                     >
                                         {isPending ? (
                                             <span className="flex items-center gap-2">
-                                                <Loader2 className="size-4 animate-spin text-zinc-400" />
+                                                <Loader2 className="size-4 animate-spin opacity-70" />
                                                 <span>Kayıt Olunuyor</span>
                                                 <Check className="size-4 text-emerald-500" />
                                             </span>

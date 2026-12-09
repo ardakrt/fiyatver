@@ -384,7 +384,7 @@ export default function PriceAlertModal({
         }
         .pam-btn--primary {
           background: #10b981;
-          color: #fff;
+          color: #042f20;
         }
         .pam-btn--primary:disabled {
           opacity: 0.6;
@@ -412,6 +412,7 @@ export default function PriceAlertModal({
         [data-theme='light'] .pam-mode--on {
           background: #e6f4ee;
           border-color: rgba(4, 120, 87, 0.42);
+          color: #141412;
         }
         [data-theme='light'] .pam-presets button:hover {
           color: #047857;

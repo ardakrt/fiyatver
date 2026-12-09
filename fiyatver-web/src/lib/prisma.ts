@@ -20,9 +20,7 @@ const globalForPrisma = globalThis as unknown as {
 
 function createPrisma(): PrismaClient {
     const baseClient = globalForPrisma.prismaBase ?? new PrismaClient();
-    if (process.env.NODE_ENV !== 'production') {
-        globalForPrisma.prismaBase = baseClient;
-    }
+    globalForPrisma.prismaBase = baseClient;
 
     const extended = baseClient.$extends({
         query: {
@@ -155,7 +153,4 @@ function createPrisma(): PrismaClient {
 }
 
 export const prisma = globalForPrisma.prisma ?? createPrisma();
-
-if (process.env.NODE_ENV !== 'production') {
-    globalForPrisma.prisma = prisma;
-}
+globalForPrisma.prisma = prisma;

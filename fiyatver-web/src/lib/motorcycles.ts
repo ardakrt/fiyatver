@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import {
@@ -54,7 +55,7 @@ export interface MotoCatalogSummary {
   models: MotoModelCard[];
 }
 
-export const getMotorcycleCatalog = unstable_cache(
+const getMotorcycleCatalogCached = unstable_cache(
   async (): Promise<MotoCatalogSummary> => {
     const rawModels = await prisma.model.findMany({
       where: {
@@ -227,12 +228,20 @@ export const getMotorcycleCatalog = unstable_cache(
   { revalidate: 1800, tags: ['motos', 'models', 'brands'] }
 );
 
-export async function getMotorcycleBrandDetail(brandSlug: string) {
+export const getMotorcycleCatalog = cache(getMotorcycleCatalogCached);
+
+const VALID_MOTO_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export const getMotorcycleBrandDetail = cache(async (brandSlug: string) => {
+  const cleanSlug = typeof brandSlug === 'string' ? brandSlug.trim().toLowerCase() : '';
+  if (!cleanSlug || cleanSlug.length > 80 || !VALID_MOTO_SLUG_RE.test(cleanSlug)) {
+    return null;
+  }
   return unstable_cache(
     async () => {
       const brand = await prisma.brand.findFirst({
         where: {
-          slug: brandSlug,
+          slug: cleanSlug,
           isActive: true,
           models: { some: { isActive: true, vehicleCategory: 'Motosiklet' } },
         },
@@ -345,20 +354,32 @@ export async function getMotorcycleBrandDetail(brandSlug: string) {
         models,
       };
     },
-    ['moto-brand-detail-v1', brandSlug],
-    { revalidate: 1800, tags: ['motos', 'models', 'brands'] }
+    ['moto-brand-detail-v1', cleanSlug],
+    { revalidate: 1800, tags: ['motos', 'models', 'brands', `brand:${cleanSlug}:models`] }
   )();
-}
+});
 
-export async function getMotorcycleModelDetail(brandSlug: string, modelSlug: string) {
+const getMotorcycleModelCore = cache(async (brandSlug: string, modelSlug: string) => {
+  const cleanBrand = typeof brandSlug === 'string' ? brandSlug.trim().toLowerCase() : '';
+  const cleanModel = typeof modelSlug === 'string' ? modelSlug.trim().toLowerCase() : '';
+  if (
+    !cleanBrand ||
+    !cleanModel ||
+    cleanBrand.length > 80 ||
+    cleanModel.length > 80 ||
+    !VALID_MOTO_SLUG_RE.test(cleanBrand) ||
+    !VALID_MOTO_SLUG_RE.test(cleanModel)
+  ) {
+    return null;
+  }
   return unstable_cache(
     async () => {
       const model = await prisma.model.findFirst({
         where: {
-          slug: modelSlug,
+          slug: cleanModel,
           isActive: true,
           vehicleCategory: 'Motosiklet',
-          brand: { slug: brandSlug, isActive: true },
+          brand: { slug: cleanBrand, isActive: true },
         },
         select: {
           id: true,
@@ -439,20 +460,6 @@ export async function getMotorcycleModelDetail(brandSlug: string, modelSlug: str
       const minPrice = trims[0].effectivePrice;
       const bodyKey = model.bodyType ?? 'Commuter';
 
-      // Fetch similar budget & same-bodyType motorcycles
-      const catalog = await getMotorcycleCatalog();
-      const alternatives = catalog.models
-        .filter((m) => m.id !== model.id)
-        .map((m) => {
-          const priceDiff = Math.abs(m.minPrice - minPrice) / Math.max(minPrice, 1);
-          const sameBody = m.bodyType === bodyKey ? -0.22 : 0;
-          const sameLicense = m.licenseClass === trims[0].licenseClass ? -0.12 : 0;
-          return { model: m, score: priceDiff + sameBody + sameLicense };
-        })
-        .sort((a, b) => a.score - b.score)
-        .slice(0, 6)
-        .map((x) => x.model);
-
       return {
         id: model.id,
         name: model.name,
@@ -466,10 +473,34 @@ export async function getMotorcycleModelDetail(brandSlug: string, modelSlug: str
         maxPrice: trims[trims.length - 1].effectivePrice,
         licenseClass: trims[0].licenseClass,
         trims,
-        alternatives,
       };
     },
-    ['moto-model-detail-v1', brandSlug, modelSlug],
-    { revalidate: 1800, tags: ['motos', 'models', 'brands'] }
+    ['moto-model-detail-v2', brandSlug, modelSlug],
+    { revalidate: 1800, tags: ['motos', 'models', 'brands', `brand:${brandSlug}:models`] }
   )();
-}
+});
+
+export const getMotorcycleModelDetail = cache(async (brandSlug: string, modelSlug: string) => {
+  const [core, catalog] = await Promise.all([
+    getMotorcycleModelCore(brandSlug, modelSlug),
+    getMotorcycleCatalog(),
+  ]);
+  if (!core) return null;
+
+  const alternatives = catalog.models
+    .filter((m) => m.id !== core.id)
+    .map((m) => {
+      const priceDiff = Math.abs(m.minPrice - core.minPrice) / Math.max(core.minPrice, 1);
+      const sameBody = m.bodyType === core.bodyType ? -0.22 : 0;
+      const sameLicense = m.licenseClass === core.licenseClass ? -0.12 : 0;
+      return { model: m, score: priceDiff + sameBody + sameLicense };
+    })
+    .sort((a, b) => a.score - b.score)
+    .slice(0, 6)
+    .map((x) => x.model);
+
+  return {
+    ...core,
+    alternatives,
+  };
+});

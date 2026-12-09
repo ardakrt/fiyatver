@@ -1,49 +1,42 @@
 'use client';
-import React, { useRef, useCallback } from 'react';
+import React, { useRef, useCallback, useState, useEffect } from 'react';
 import { Search } from 'lucide-react';
 
-/* ── Header trigger (tıklanınca spotlight açar) ── */
-export const SearchComponent = ({ onClick }: { onClick?: () => void }) => {
-  return (
-    <div
-      className="relative hidden md:flex items-center justify-center cursor-pointer group animated-search-trigger"
-      onClick={onClick}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter') onClick?.(); }}
-      aria-label="Arama kutusu aç"
-    >
-      {/* Glow katmanları — animasyonlu border efekti */}
-      <div className="absolute inset-0 z-[-1] overflow-hidden rounded-[10px] blur-[3px]
-                before:absolute before:content-[''] before:z-[-2] before:w-[600px] before:h-[600px] before:bg-no-repeat before:top-1/2 before:left-1/2 before:-translate-x-1/2 before:-translate-y-1/2 before:rotate-[60deg]
-                before:bg-[conic-gradient(#000,#404040_5%,#000_38%,#000_50%,#606060_60%,#000_87%)] before:transition-all before:duration-[2000ms]
-                group-hover:before:rotate-[-120deg]" />
-      <div className="absolute inset-0 z-[-1] overflow-hidden rounded-[10px] blur-[2px]
-                before:absolute before:content-[''] before:z-[-2] before:w-[600px] before:h-[600px] before:bg-no-repeat before:top-1/2 before:left-1/2 before:-translate-x-1/2 before:-translate-y-1/2 before:rotate-[83deg]
-                before:bg-[conic-gradient(rgba(0,0,0,0)_0%,#888,rgba(0,0,0,0)_8%,rgba(0,0,0,0)_50%,#aaa,rgba(0,0,0,0)_58%)] before:brightness-[1.4]
-                before:transition-all before:duration-[2000ms] group-hover:before:rotate-[-97deg]" />
-      <div className="absolute inset-[1px] z-[-1] overflow-hidden rounded-[9px] blur-[0.5px]
-                before:absolute before:content-[''] before:z-[-2] before:w-[600px] before:h-[600px] before:bg-no-repeat before:top-1/2 before:left-1/2 before:-translate-x-1/2 before:-translate-y-1/2 before:rotate-[70deg]
-                before:bg-[conic-gradient(#0a0a0a,#3a3a3a_5%,#0a0a0a_14%,#0a0a0a_50%,#555_60%,#0a0a0a_64%)] before:brightness-[1.3]
-                before:transition-all before:duration-[2000ms] group-hover:before:rotate-[-110deg]" />
+const ROTATING_HINTS = [
+  'Marka / model ara',
+  'PCX 125 ara',
+  'Togg vs Tesla',
+  '2M altı otomatik',
+];
 
-      {/* İçerik */}
-      <div className="header-search-inner relative flex items-center gap-2 rounded-[10px] px-3 h-[38px] w-[150px]">
-        <Search
-          size={14}
-          className="header-search-icon transition-colors duration-200 flex-shrink-0"
-          strokeWidth={2.5}
-        />
-        <span className="header-search-text text-[13px] font-medium transition-colors duration-200 flex-1 truncate tracking-wide">
-          Ara...
-        </span>
-        <kbd className="header-search-kbd flex items-center gap-[2px] px-[6px] py-[2px] rounded-[6px] text-[10.5px] font-mono leading-none transition-colors duration-200 flex-shrink-0">
-          ⌘K
-        </kbd>
-      </div>
-    </div>
+/* ── Header trigger (birleşik 36px kapsül + akıllı dönen ipuçları) ── */
+export const SearchComponent = ({ onClick }: { onClick?: () => void }) => {
+  const [hintIdx, setHintIdx] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setHintIdx((i) => (i + 1) % ROTATING_HINTS.length);
+    }, 3800);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <button
+      type="button"
+      className="gh-cmd-btn"
+      onClick={onClick}
+      aria-label="Arama ve komut kutusunu aç"
+    >
+      <Search size={14} strokeWidth={2.25} className="gh-cmd-btn__icon" />
+      <span key={hintIdx} className="gh-cmd-btn__text">
+        {ROTATING_HINTS[hintIdx]}
+      </span>
+      <kbd className="gh-cmd-btn__kbd">⌘K</kbd>
+    </button>
   );
 };
+
+export default SearchComponent;
 
 /* ── Hero arama kutusu (gerçek input, aynı animasyon) ── */
 interface HeroSearchInputProps {
@@ -126,4 +119,4 @@ export function HeroSearchInput({
   );
 }
 
-export default SearchComponent;
+

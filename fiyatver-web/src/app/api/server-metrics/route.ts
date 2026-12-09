@@ -19,25 +19,28 @@ export async function GET() {
   const uptimeSec = os.uptime();
   const cpus = os.cpus();
 
-  return NextResponse.json({
-    cpu: {
-      pct: cpuPct,
-      cores: cpus.length,
-      model: cpus[0]?.model ?? 'Unknown',
+  return NextResponse.json(
+    {
+      cpu: {
+        pct: cpuPct,
+        cores: cpus.length,
+        model: cpus[0]?.model ?? 'Unknown',
+      },
+      memory: {
+        totalMb: Math.round(totalMem / 1024 / 1024),
+        usedMb: Math.round(usedMem / 1024 / 1024),
+        freeMb: Math.round(freeMem / 1024 / 1024),
+        pct: memPct,
+      },
+      uptime: {
+        seconds: Math.floor(uptimeSec),
+      },
+      platform: os.platform(),
+      nodeVersion: process.version,
+      loadAvg: os.loadavg(),
     },
-    memory: {
-      totalMb: Math.round(totalMem / 1024 / 1024),
-      usedMb: Math.round(usedMem / 1024 / 1024),
-      freeMb: Math.round(freeMem / 1024 / 1024),
-      pct: memPct,
-    },
-    uptime: {
-      seconds: Math.floor(uptimeSec),
-    },
-    platform: os.platform(),
-    nodeVersion: process.version,
-    loadAvg: os.loadavg(),
-  });
+    { headers: { 'Cache-Control': 'private, no-store' } }
+  );
 }
 
 function getCpuUsage(): Promise<number> {

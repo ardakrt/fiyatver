@@ -3,7 +3,21 @@ interface RateLimitEntry {
   resetAt: number;
 }
 
-const rateLimitStore = new Map<string, RateLimitEntry>();
+// Isolate security-critical namespaces (auth, profile, admin) from public GET traffic
+// so high-volume public scraping cannot evict brute-force lockouts via LRU pressure.
+const criticalRateLimitStore = new Map<string, RateLimitEntry>();
+const publicRateLimitStore = new Map<string, RateLimitEntry>();
+
+function isCriticalNamespace(namespace: string): boolean {
+  return (
+    namespace.startsWith('auth:') ||
+    namespace.startsWith('profil:') ||
+    namespace.startsWith('admin:') ||
+    namespace.startsWith('api:profile:') ||
+    namespace.startsWith('api:admin:') ||
+    namespace.startsWith('alerts:')
+  );
+}
 
 export const rateLimit = {
   windowMs: 60 * 1000,
@@ -19,8 +33,9 @@ export const rateLimit = {
     const now = Date.now();
     const windowMs = customWindowMs ?? this.windowMs;
     const key = `${namespace}:${ip}`;
+    const store = isCriticalNamespace(namespace) ? criticalRateLimitStore : publicRateLimitStore;
 
-    const existing = rateLimitStore.get(key);
+    const existing = store.get(key);
     if (existing && existing.resetAt > now) {
       const limit = customLimit ?? this.maxRequests;
       if (existing.count >= limit) {
@@ -28,33 +43,33 @@ export const rateLimit = {
       }
       existing.count++;
       // Refresh insertion order for LRU eviction
-      rateLimitStore.delete(key);
-      rateLimitStore.set(key, existing);
+      store.delete(key);
+      store.set(key, existing);
       return true;
     }
 
     if (existing) {
-      rateLimitStore.delete(key);
+      store.delete(key);
     }
 
     // Hard-cap memory: sweep expired entries, then evict oldest LRU keys if still full.
-    if (rateLimitStore.size >= this.maxEntries) {
-      for (const [entryKey, entryData] of rateLimitStore.entries()) {
+    if (store.size >= this.maxEntries) {
+      for (const [entryKey, entryData] of store.entries()) {
         if (entryData.resetAt <= now) {
-          rateLimitStore.delete(entryKey);
+          store.delete(entryKey);
         }
-        if (rateLimitStore.size < this.maxEntries * 0.85) {
+        if (store.size < this.maxEntries * 0.85) {
           break;
         }
       }
-      while (rateLimitStore.size >= this.maxEntries) {
-        const oldestKey = rateLimitStore.keys().next().value;
+      while (store.size >= this.maxEntries) {
+        const oldestKey = store.keys().next().value;
         if (!oldestKey) break;
-        rateLimitStore.delete(oldestKey);
+        store.delete(oldestKey);
       }
     }
 
-    rateLimitStore.set(key, { count: 1, resetAt: now + windowMs });
+    store.set(key, { count: 1, resetAt: now + windowMs });
     return true;
   },
 };

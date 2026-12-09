@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath, revalidateTag } from 'next/cache';
+import { rateLimit } from '@/lib/rate-limit';
+import { getClientIp } from '@/lib/request-ip';
 
 function verifyCronSecret(request: NextRequest): { ok: boolean; status: number; error?: string } {
   const configured = process.env.CRON_SECRET?.trim();
@@ -28,19 +30,27 @@ function verifyCronSecret(request: NextRequest): { ok: boolean; status: number; 
 }
 
 export async function POST(request: NextRequest) {
+  const ip = getClientIp(request);
+  if (!rateLimit.check(ip, 30, 'api:internal:revalidate')) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+  }
+
   const check = verifyCronSecret(request);
   if (!check.ok) {
     return NextResponse.json({ error: check.error }, { status: check.status });
   }
 
-  revalidateTag('search', 'max');
-  revalidateTag('models', 'max');
-  revalidateTag('brands', 'max');
-  revalidateTag('stats', 'max');
-  revalidateTag('deals', 'max');
-  revalidateTag('recommend', 'max');
-  revalidateTag('seo-categories', 'max');
-  revalidateTag('price-changes', 'max');
+  const immediate = { expire: 0 } as const;
+  revalidateTag('search', immediate);
+  revalidateTag('models', immediate);
+  revalidateTag('brands', immediate);
+  revalidateTag('motos', immediate);
+  revalidateTag('stats', immediate);
+  revalidateTag('deals', immediate);
+  revalidateTag('recommend', immediate);
+  revalidateTag('seo-categories', immediate);
+  revalidateTag('price-changes', immediate);
+  revalidateTag('fx', immediate);
 
   revalidatePath('/');
   revalidatePath('/markalar');
@@ -51,6 +61,7 @@ export async function POST(request: NextRequest) {
   revalidatePath('/maliyet');
   revalidatePath('/karsilastir');
   revalidatePath('/fiyatlar', 'layout');
+  revalidatePath('/motosiklet', 'layout');
   revalidatePath('/kategori', 'layout');
   revalidatePath('/sitemap.xml');
 

@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: 'Garajım & Favori Araçlar - FiyatVer',
   description:
     'Kaydettiğiniz sıfır kilometre araçları güncel resmi fiyatlarıyla tek ekranda izleyin, fiyat geçmişini inceleyin ve yan yana karşılaştırın.',
+  robots: { index: false, follow: false },
 };
 
 export default async function FavoritesPage() {

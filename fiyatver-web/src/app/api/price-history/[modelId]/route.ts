@@ -7,11 +7,14 @@ import { isUuid } from '@/lib/auth-shared';
 
 const getModelPriceHistory = unstable_cache(
   async (modelId: string) => {
+    const since = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);
     const trims = await prisma.trim.findMany({
       where: { modelId, isActive: true },
       select: {
         prices: {
-          orderBy: { date: 'asc' },
+          where: { date: { gte: since } },
+          orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+          take: 180,
           select: {
             amount: true,
             campaignAmount: true,

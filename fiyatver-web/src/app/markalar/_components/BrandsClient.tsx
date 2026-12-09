@@ -1,18 +1,27 @@
 'use client';
 
-import { useState, useEffect, Suspense, useMemo, useRef, useCallback } from 'react';
+import { useState, useEffect, Suspense, useMemo, useRef, useCallback, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { BrandLogo } from '@/components/BrandLogo';
 import { getBrandTheme } from '@/lib/brand-colors';
+import {
+  describeRouteLabel,
+  getNavHistorySnapshot,
+  getServerNavHistorySnapshot,
+  subscribeNavHistory,
+} from '@/lib/nav-history';
 import { triggerRouteStart } from '@/lib/route-transition';
 import { SearchInput } from '@/components/SearchInput';
 import { useSearch } from '@/hooks/useSearch';
 import { ArrowLeft, ArrowRight, Car, Search, Zap, Fuel, Droplets, Leaf, ArrowUpDown, ChevronDown, Truck } from 'lucide-react';
 import { BODY_TYPE_LABELS } from '@/lib/vehicle-specs';
+import { toCardThumbUrl } from '@/lib/media-thumb';
 import FavoriteButton from '@/components/FavoriteButton';
 import PriceChartButton from '@/components/PriceChartButton';
 import useSWR, { preload } from 'swr';
+import { useAuth } from '@/components/AuthProvider';
 import Image from 'next/image';
 
 const PriceHistoryChart = dynamic(() => import('@/components/PriceHistoryChart'), {
@@ -102,10 +111,34 @@ function BrandsContent({ initialBrands, initialBrandSlug, initialModels }: Brand
     targetSlug: string | null;
   } | null>(null);
 
+  useEffect(() => {
+    const onPopState = () => setOptimisticNav(null);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (!optimisticNav || urlBrandSlug === optimisticNav.fromUrl) return;
+    const tid = window.setTimeout(() => setOptimisticNav(null), 0);
+    return () => window.clearTimeout(tid);
+  }, [urlBrandSlug, optimisticNav]);
+
   const activeBrandSlug =
     optimisticNav && optimisticNav.fromUrl === urlBrandSlug
       ? optimisticNav.targetSlug
       : urlBrandSlug;
+
+  const navSnapshot = useSyncExternalStore(
+    subscribeNavHistory,
+    getNavHistorySnapshot,
+    getServerNavHistorySnapshot
+  );
+  const prevAppPath =
+    navSnapshot.index > 0 ? navSnapshot.stack[navSnapshot.index - 1] ?? null : null;
+  const cameFromBrandsList = Boolean(
+    prevAppPath && prevAppPath.startsWith('/markalar') && !prevAppPath.includes('brand=')
+  );
+  const backButtonLabel = prevAppPath ? describeRouteLabel(prevAppPath) || 'Önceki Sayfa' : 'Markalar';
 
   const selectedBrand = useMemo(
     () => (activeBrandSlug ? brands.find((b) => b.slug === activeBrandSlug) ?? null : null),
@@ -155,9 +188,12 @@ function BrandsContent({ initialBrands, initialBrandSlug, initialModels }: Brand
   const handleBrandSelect = useCallback((brand: Brand) => {
     setOptimisticNav({ fromUrl: urlBrandSlug, targetSlug: brand.slug });
     if (urlBrandSlug !== brand.slug) {
-      router.push(`/markalar?brand=${encodeURIComponent(brand.slug)}`, { scroll: false });
+      const params = new URLSearchParams();
+      params.set('brand', brand.slug);
+      if (categoryFilter !== 'ALL') params.set('category', categoryFilter);
+      router.push(`/markalar?${params.toString()}`, { scroll: false });
     }
-  }, [router, urlBrandSlug]);
+  }, [router, urlBrandSlug, categoryFilter]);
 
   const handleModelSelect = (model: Model) => {
     if (!selectedBrand) return;
@@ -196,8 +232,9 @@ function BrandsContent({ initialBrands, initialBrandSlug, initialModels }: Brand
     return models.map((model) => model.id).join(',');
   }, [step, models]);
 
+  const { isAuthenticated } = useAuth();
   const { data: favoriteStatusData } = useSWR<FavoriteMapResponse>(
-    favoriteIdsQuery ? `/api/favorites/check?modelIds=${favoriteIdsQuery}` : null,
+    isAuthenticated && favoriteIdsQuery ? `/api/favorites/check?modelIds=${favoriteIdsQuery}` : null,
     (url: string) => fetch(url).then((response) => response.json()),
     {
       revalidateOnFocus: false,
@@ -209,10 +246,16 @@ function BrandsContent({ initialBrands, initialBrandSlug, initialModels }: Brand
 
   const handleBack = (e?: React.MouseEvent) => {
     e?.preventDefault();
-    setOptimisticNav({ fromUrl: urlBrandSlug, targetSlug: null });
-    router.push('/markalar', { scroll: false });
     brandSearch.setQuery('');
     modelSearch.setQuery('');
+    if (prevAppPath) {
+      setOptimisticNav(null);
+      triggerRouteStart();
+      router.back();
+      return;
+    }
+    setOptimisticNav({ fromUrl: urlBrandSlug, targetSlug: null });
+    router.push('/markalar', { scroll: false });
   };
 
   const getBrandModelCount = useCallback(
@@ -329,10 +372,21 @@ function BrandsContent({ initialBrands, initialBrandSlug, initialModels }: Brand
       <section className="mk-hero">
         <div className="mk-hero__content">
           {step === 'model' && (
-            <button onClick={handleBack} className="mk-back">
-              <ArrowLeft size={16} />
-              <span>Markalar</span>
-            </button>
+            <div className="mk-nav-row">
+              <button type="button" onClick={handleBack} className="mk-back">
+                <ArrowLeft size={16} />
+                <span>{backButtonLabel}</span>
+              </button>
+              {prevAppPath && !cameFromBrandsList && (
+                <Link
+                  href="/markalar"
+                  className="mk-all-brands-link"
+                  onClick={() => setOptimisticNav({ fromUrl: urlBrandSlug, targetSlug: null })}
+                >
+                  Tüm Markalar
+                </Link>
+              )}
+            </div>
           )}
           <h1 className="mk-hero__title">
             {step === 'brand' ? (
@@ -636,7 +690,7 @@ function BrandsContent({ initialBrands, initialBrandSlug, initialModels }: Brand
                               <div className="mk-model__img" style={{ position: 'relative' }}>
                                 {model.imageUrl && !brokenImages[model.id] ? (
                                   <Image
-                                    src={model.imageUrl}
+                                    src={toCardThumbUrl(model.imageUrl) ?? model.imageUrl}
                                     alt={model.name}
                                     fill
                                     sizes="(max-width: 768px) 100vw, 320px"
@@ -688,6 +742,31 @@ function BrandsContent({ initialBrands, initialBrandSlug, initialModels }: Brand
       </section>
 
       <style jsx>{`
+        .mk-nav-row {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.65rem;
+          flex-wrap: wrap;
+          margin-bottom: 0.5rem;
+        }
+        .mk-all-brands-link {
+          display: inline-flex;
+          align-items: center;
+          padding: 0.42rem 0.85rem;
+          border-radius: 99px;
+          border: 1px solid var(--border-subtle);
+          background: var(--bg-glass);
+          color: var(--fg-secondary);
+          font-size: 0.78rem;
+          font-weight: 600;
+          text-decoration: none;
+          transition: border-color 0.15s, color 0.15s;
+        }
+        .mk-all-brands-link:hover {
+          border-color: var(--border-highlight);
+          color: var(--fg-primary);
+        }
         .mk-cat-switch {
           display: inline-flex;
           align-items: center;
@@ -712,12 +791,13 @@ function BrandsContent({ initialBrands, initialBrandSlug, initialModels }: Brand
           cursor: pointer;
           transition: background 0.15s, color 0.15s;
         }
-        .mk-cat-btn:hover {
+        .mk-cat-btn:not(.mk-cat-btn--on):hover {
           color: var(--fg-primary);
         }
-        .mk-cat-btn--on {
+        .mk-cat-btn.mk-cat-btn--on,
+        .mk-cat-btn.mk-cat-btn--on:hover {
           background: var(--fg-primary);
-          color: var(--bg-void);
+          color: var(--bg-main);
           font-weight: 700;
         }
         .mk-body-chips {
@@ -736,12 +816,17 @@ function BrandsContent({ initialBrands, initialBrandSlug, initialModels }: Brand
           font-size: 0.74rem;
           font-weight: 600;
           cursor: pointer;
-          transition: border-color 0.15s, color 0.15s, background 0.15s;
+          transition: border-color 0.15s, color 0.15s, background-color 0.15s;
         }
-        .mk-body-chip--on {
+        .mk-body-chip:not(.mk-body-chip--on):hover {
+          border-color: var(--border-highlight);
+          color: var(--fg-primary);
+        }
+        .mk-body-chip.mk-body-chip--on,
+        .mk-body-chip.mk-body-chip--on:hover {
           border-color: var(--fg-primary);
           background: var(--fg-primary);
-          color: var(--bg-void);
+          color: var(--bg-main);
         }
         .mk-model__meta-row {
           display: flex;
@@ -766,7 +851,7 @@ function BrandsContent({ initialBrands, initialBrandSlug, initialModels }: Brand
           background: var(--bg-surface);
         }
         .mk-model__tag--lcv {
-          color: #10b981;
+          color: var(--accent-success);
           border-color: rgba(16, 185, 129, 0.32);
         }
       `}</style>

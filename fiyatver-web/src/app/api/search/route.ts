@@ -218,8 +218,6 @@ function parseSmartFilterIntent(query: string): SearchResultItem | null {
 }
 
 async function getSearchResults(query: string): Promise<SearchResultItem[]> {
-  return unstable_cache(
-    async () => {
       const results: SearchResultItem[] = [];
       const catalog = await getCatalogLite();
       const normQuery = normalizeTerm(query);
@@ -413,13 +411,6 @@ async function getSearchResults(query: string): Promise<SearchResultItem[]> {
       }
 
       return results.slice(0, 14);
-    },
-    ['search-v3', query],
-    {
-      revalidate: 300,
-      tags: ['search', 'models', 'brands'],
-    }
-  )();
 }
 
 export async function GET(req: NextRequest) {

@@ -1,55 +1,142 @@
 'use client';
 
 /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5
- * genre: editorial · macrostructure: Asymmetric Search Masthead + Brand Marquee + Compact 4-Car Fırsat Desk + 4-Column Tool Index
- * theme: FiyatVer system tokens (dark obsidian / light paper + restrained emerald savings ink)
+ * genre: editorial · macrostructure: 15 Split Studio (Alternating Narrative & Live Proof Diptychs + Membership Comparison Ledger)
+ * theme: FiyatVer system tokens (Obsidian Dark / Porcelain Stone Light + restrained emerald savings ink)
  */
 
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
   ArrowRight,
   ArrowUpRight,
+  BellRing,
+  Bike,
   Car,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Cloud,
   GitCompareArrows,
-  Search,
-  X,
+  Minus,
+  ShieldCheck,
+  TrendingDown,
+  TrendingUp,
 } from 'lucide-react';
-import useSWR, { preload } from 'swr';
+import { useAuth } from '@/components/AuthProvider';
 import { BrandLogo } from '@/components/BrandLogo';
-import { useSearch } from '@/hooks/useSearch';
 import { BrandLogoStrip } from './BrandLogoStrip';
-import type { DealItem, DealsOverview } from '@/lib/deals';
-import { calculateTurkeyTaxBreakdown, OTV_EXEMPT_CEILING_2026 } from '@/lib/turkey-tax';
+import { OTV_EXEMPT_CEILING_2026 } from '@/lib/turkey-tax';
 
-interface Brand {
+export interface ShowcaseBrand {
   id: string;
   name: string;
   slug: string;
   _count?: { models: number };
 }
 
-interface SearchModelResult {
+export interface ShowcaseVehicle {
   id: string;
-  type: string;
-  label: string;
-  sub?: string;
-  href: string;
-  modelName: string;
-  modelSlug: string;
+  kind: 'car' | 'moto';
   brandName: string;
   brandSlug: string;
+  modelName: string;
+  modelSlug: string;
+  trimName: string;
+  imageUrl: string | null;
+  href: string;
+  listPrice: number;
+  campaignPrice: number | null;
+  effectivePrice: number;
+  savingsAmount: number;
+  discountPct: number;
+  fuel: string | null;
+  gear: string | null;
+  engine: string | null;
+  engineCc?: number | null;
+  powerHp?: number | null;
+  licenseClass?: string | null;
+  bodyLabel?: string | null;
+  tax: {
+    basePrice: number;
+    otvAmount: number;
+    kdvAmount: number;
+    otvRatePct: number;
+    taxSharePct: number;
+    bracketLabel: string;
+    otvExemptEstimatedPrice: number | null;
+  };
 }
 
-interface HomeClientProps {
-  initialBrands: Brand[];
-  totalTrims: number;
-  deals: DealsOverview;
+export interface ShowcaseMove {
+  id: string;
+  brandName: string;
+  brandSlug: string;
+  modelName: string;
+  trimName: string;
+  href: string;
+  prevPrice: number;
+  currentPrice: number;
+  deltaAmount: number;
+  deltaPct: number;
+  kind: 'drop' | 'hike' | 'campaign';
+  dateLabel: string;
 }
 
-type HomeDealTab = 'campaigns' | 'otv' | 'budget' | 'drops';
+export interface ShowcaseFuelStat {
+  fuel: string;
+  label: string;
+  modelCount: number;
+  avgPrice: number;
+  minPrice: number;
+  sharePct: number;
+  cheapestLabel: string;
+  cheapestHref: string;
+}
+
+export interface HomeShowcaseData {
+  brands: ShowcaseBrand[];
+  counts: {
+    carBrands: number;
+    carModels: number;
+    carTrims: number;
+    motoBrands: number;
+    motoModels: number;
+    motoTrims: number;
+    campaignCount: number;
+    otvExemptCount: number;
+    maxSavingsAmount: number;
+  };
+  featuredCars: ShowcaseVehicle[];
+  featuredMotos: ShowcaseVehicle[];
+  recentMoves: ShowcaseMove[];
+  otvShowcase: {
+    brandName: string;
+    brandSlug: string;
+    modelName: string;
+    trimName: string;
+    href: string;
+    effectivePrice: number;
+    basePrice: number;
+    otvAmount: number;
+    kdvAmount: number;
+    otvRatePct: number;
+    taxSharePct: number;
+    bracketLabel: string;
+    localFactoryLabel: string | null;
+    otvExemptEstimatedPrice: number | null;
+    bddkMaxMonths: number;
+    bddkMaxLoanAmount: number;
+    bddkBandLabel: string;
+  } | null;
+  comparePair: ShowcaseVehicle[];
+  fuelStats: ShowcaseFuelStat[];
+}
+
+type HeroSegment = 'car' | 'moto';
+type ToolTab = 'tax' | 'compare' | 'fuel';
+type AlertPreset = 'any' | '3' | '5' | '10';
 
 const PRICE_FMT = new Intl.NumberFormat('tr-TR', {
   style: 'currency',
@@ -57,1019 +144,1694 @@ const PRICE_FMT = new Intl.NumberFormat('tr-TR', {
   maximumFractionDigits: 0,
 });
 
-const QUICK_BRAND_SLUGS = ['togg', 'renault', 'fiat', 'toyota', 'volkswagen', 'bmw'] as const;
-const BRAND_SEARCH_KEYS: (keyof Brand)[] = ['name'];
+const NUM_FMT = new Intl.NumberFormat('tr-TR');
 
-function HighlightedText({ text, query }: { text: string; query: string }) {
-  if (!query.trim()) return <>{text}</>;
-  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const parts = text.split(new RegExp(`(${escaped})`, 'gi'));
+const ALERT_PRESETS: ReadonlyArray<{ key: AlertPreset; label: string; pct: number }> = [
+  { key: '3', label: '-%3', pct: 3 },
+  { key: '5', label: '-%5', pct: 5 },
+  { key: '10', label: '-%10', pct: 10 },
+  { key: 'any', label: 'Her Düşüş', pct: 0 },
+];
 
-  return (
-    <>
-      {parts.map((part, i) =>
-        part.toLowerCase() === query.toLowerCase() ? (
-          <mark key={i} className="hm-mark">
-            {part}
-          </mark>
-        ) : (
-          part
-        )
-      )}
-    </>
-  );
-}
+const MEMBERSHIP_ROWS: ReadonlyArray<{
+  feature: string;
+  guest: string | boolean;
+  member: string | boolean;
+}> = [
+  {
+    feature: 'Tüm otomobil, hafif ticari ve motosiklet fiyat listeleri',
+    guest: true,
+    member: true,
+  },
+  {
+    feature: '2026 ÖTV, fabrika opsiyon matrahı, BDDK kredi ve 5 yıllık TCO hesabı',
+    guest: true,
+    member: true,
+  },
+  {
+    feature: '3 araca kadar yan yana donanım ve fiyat karşılaştırması',
+    guest: true,
+    member: true,
+  },
+  {
+    feature: 'Favori Garajı',
+    guest: 'Yalnızca bu tarayıcı',
+    member: 'Bulutta saklanır, tüm cihazlarda senkron',
+  },
+  {
+    feature: 'Hedef Fiyat & İndirim Alarmı kurma',
+    guest: false,
+    member: 'Sınırsız model için anlık alarm',
+  },
+  {
+    feature: 'Üst menü Canlı Bildirim Merkezi ve alarm takibi',
+    guest: false,
+    member: 'Aktif bildirim rozeti & tek tıkla yönetim',
+  },
+  {
+    feature: 'Misafir favorilerini tek tıkla hesaba aktarma & profil ayarları',
+    guest: false,
+    member: 'Otomatik aktarım · e-posta veya Google',
+  },
+];
 
-function pickDistinctTop(items: DealItem[], limit: number): Array<DealItem & { extraTrims: number }> {
-  const byModel = new Map<string, DealItem & { extraTrims: number }>();
-  for (const item of items) {
-    const existing = byModel.get(item.modelId);
-    if (!existing) {
-      byModel.set(item.modelId, { ...item, extraTrims: 0 });
-    } else {
-      existing.extraTrims += 1;
-    }
-  }
-  return Array.from(byModel.values()).slice(0, limit);
-}
-
-export function HomeClient({ initialBrands, totalTrims, deals }: HomeClientProps) {
-  const router = useRouter();
-  const [brands] = useState<Brand[]>(initialBrands);
-  const searchWrapRef = useRef<HTMLDivElement>(null);
-  const [searchFocused, setSearchFocused] = useState(false);
-  const [dealTab, setDealTab] = useState<HomeDealTab>(
-    deals.campaigns.length > 0 ? 'campaigns' : 'otv'
-  );
+export function HomeClient({ data }: { data: HomeShowcaseData }) {
+  const [heroSeg, setHeroSeg] = useState<HeroSegment>('car');
+  const [carIdx, setCarIdx] = useState(0);
+  const [motoIdx, setMotoIdx] = useState(0);
+  const [proofPaused, setProofPaused] = useState(false);
+  const [toolTab, setToolTab] = useState<ToolTab>('tax');
+  const [alertPreset, setAlertPreset] = useState<AlertPreset>('5');
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+  const { isAuthenticated } = useAuth();
 
-  const brandSearch = useSearch<Brand>({
-    items: brands,
-    keys: BRAND_SEARCH_KEYS,
-    threshold: 0.6,
-    limit: 50,
-    debounceMs: 0,
-  });
+  const heroList = heroSeg === 'car' ? data.featuredCars : data.featuredMotos;
+  const rawIdx = heroSeg === 'car' ? carIdx : motoIdx;
+  const safeIdx =
+    heroList.length > 0 ? ((rawIdx % heroList.length) + heroList.length) % heroList.length : 0;
 
-  const prefetchCache = useRef<Set<string>>(new Set());
-  const handleBrandHover = useCallback((slug: string) => {
-    if (!prefetchCache.current.has(slug)) {
-      prefetchCache.current.add(slug);
-      void preload(`/api/models/${slug}`, (url: string) =>
-        fetch(url).then((r) => r.json()).then((d) => (Array.isArray(d) ? d : [])).catch(() => [])
-      );
-      router.prefetch(`/markalar?brand=${encodeURIComponent(slug)}`);
-    }
-  }, [router]);
-
-  const [debouncedQuery, setDebouncedQuery] = useState(() => {
-    const q = brandSearch.query.trim();
-    return q.length >= 2 ? q : '';
-  });
-
-  useEffect(() => {
-    const trimmed = brandSearch.query.trim();
-    const next = trimmed.length >= 2 ? trimmed : '';
-    const tid = window.setTimeout(() => setDebouncedQuery(next), next ? 150 : 0);
-    return () => window.clearTimeout(tid);
-  }, [brandSearch.query]);
-
-  const { data: searchModels, isLoading: searchModelsLoading } = useSWR(
-    debouncedQuery ? `/api/search?q=${encodeURIComponent(debouncedQuery)}` : null,
-    (url: string) => fetch(url).then((r) => r.json()),
-    { revalidateOnFocus: false, dedupingInterval: 30_000, keepPreviousData: true }
-  );
-
-  const globalModelResults = useMemo(
-    () =>
-      Array.isArray(searchModels)
-        ? searchModels.filter((item: SearchModelResult) => item.type === 'model')
-        : [],
-    [searchModels]
-  );
-
-  const globalModelLoading =
-    searchModelsLoading ||
-    (brandSearch.query.trim().length >= 2 && debouncedQuery !== brandSearch.query.trim());
-
-  const filteredBrands = useMemo(
-    () => brandSearch.results.map((r) => r.item),
-    [brandSearch.results]
-  );
-
-  const totalModels = useMemo(
-    () => brands.reduce((acc, b) => acc + (b._count?.models || 0), 0),
-    [brands]
-  );
-
-  const quickBrands = useMemo(() => {
-    const bySlug = new Map(brands.map((b) => [b.slug, b]));
-    const picked: Brand[] = [];
-    for (const s of QUICK_BRAND_SLUGS) {
-      const found = bySlug.get(s);
-      if (found) picked.push(found);
-    }
-    return picked.length >= 4 ? picked : brands.slice(0, 6);
-  }, [brands]);
-
-  useEffect(() => {
-    const onDown = (e: MouseEvent) => {
-      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target as Node)) {
-        setSearchFocused(false);
-      }
-    };
-    document.addEventListener('mousedown', onDown);
-    return () => document.removeEventListener('mousedown', onDown);
-  }, []);
-
-  const showSearchDropdown =
-    searchFocused &&
-    brandSearch.query.trim().length >= 1 &&
-    (filteredBrands.length > 0 || globalModelResults.length > 0 || globalModelLoading);
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!brandSearch.query.trim()) {
-      router.push('/markalar');
-      return;
-    }
-    router.push(`/markalar?q=${encodeURIComponent(brandSearch.query.trim())}`);
+  const setActiveDealIdx = (nextIdx: number) => {
+    if (heroSeg === 'car') setCarIdx(nextIdx);
+    else setMotoIdx(nextIdx);
   };
 
-  // Curated max-4 distinct models for the active tab (1 lead spotlight + 3 compact hairline rows)
-  const curatedDeals = useMemo(() => {
-    switch (dealTab) {
-      case 'campaigns':
-        return pickDistinctTop(deals.campaigns, 4);
-      case 'otv':
-        return pickDistinctTop(deals.otvExemptPicks, 4);
-      case 'budget':
-        return pickDistinctTop(deals.budgetPicks, 4);
-      case 'drops':
-        return pickDistinctTop(deals.priceDrops, 4);
+  useEffect(() => {
+    if (proofPaused || heroList.length <= 1) return;
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      if (heroSeg === 'car') {
+        setCarIdx((prev) => (prev + 1) % data.featuredCars.length);
+      } else {
+        setMotoIdx((prev) => (prev + 1) % data.featuredMotos.length);
+      }
+    }, 6000);
+
+    return () => window.clearInterval(timer);
+  }, [proofPaused, heroSeg, heroList.length, data.featuredCars.length, data.featuredMotos.length]);
+
+  const leadVehicle = heroList[safeIdx] ?? data.featuredCars[0] ?? data.featuredMotos[0] ?? null;
+  const upcomingVehicles = useMemo(() => {
+    if (heroList.length <= 1) return [];
+    const out: Array<{ item: ShowcaseVehicle; idx: number }> = [];
+    const count = Math.min(2, heroList.length - 1);
+    for (let step = 1; step <= count; step++) {
+      const idx = (safeIdx + step) % heroList.length;
+      out.push({ item: heroList[idx], idx });
     }
-  }, [dealTab, deals]);
+    return out;
+  }, [heroList, safeIdx]);
 
-  const leadDeal = curatedDeals[0] ?? null;
-  const sideDeals = curatedDeals.slice(1, 4);
+  const totalBrands = data.counts.carBrands + data.counts.motoBrands;
+  const totalModels = data.counts.carModels + data.counts.motoModels;
+  const totalTrims = data.counts.carTrims + data.counts.motoTrims;
 
-  const leadTag =
-    dealTab === 'campaigns'
-      ? 'EN YÜKSEK RESMİ İNDİRİM'
-      : dealTab === 'otv'
-        ? 'ÖTV MUAFİYETİ BAŞLANGIÇ'
-        : dealTab === 'drops'
-          ? 'EN SERT FİYAT DÜŞÜŞÜ'
-          : 'EN UYGUN SIFIR KİLOMETRE';
+  const alertVehicle = data.featuredCars[0] ?? leadVehicle;
+  const activeAlertOption = useMemo(
+    () => ALERT_PRESETS.find((p) => p.key === alertPreset) ?? ALERT_PRESETS[1],
+    [alertPreset]
+  );
 
-  const leadOtv = useMemo(() => {
-    if (!leadDeal || dealTab !== 'otv') return null;
-    return calculateTurkeyTaxBreakdown({
-      grossPrice: leadDeal.effectivePrice,
-      fuel: leadDeal.fuel,
-      engine: leadDeal.engine,
-      trimName: leadDeal.trimName,
-      brandSlug: leadDeal.brandSlug,
-      modelSlug: leadDeal.modelSlug,
-    });
-  }, [leadDeal, dealTab]);
+  const computedTargetPrice = useMemo(() => {
+    if (!alertVehicle) return 0;
+    if (activeAlertOption.pct === 0) return alertVehicle.effectivePrice;
+    return Math.round((alertVehicle.effectivePrice * (1 - activeAlertOption.pct / 100)) / 1000) * 1000;
+  }, [alertVehicle, activeAlertOption]);
+
+  const computedDropSavings = alertVehicle
+    ? Math.max(0, alertVehicle.effectivePrice - computedTargetPrice)
+    : 0;
+
+  const compareHref = useMemo(() => {
+    if (data.comparePair.length < 2) return '/karsilastir';
+    const joined = data.comparePair.map((c) => `${c.brandSlug}/${c.modelSlug}`).join(',');
+    return `/karsilastir?models=${encodeURIComponent(joined)}`;
+  }, [data.comparePair]);
 
   return (
-    <div className="hm-page">
-      {/* ── 1. ASYMMETRIC EDITORIAL MASTHEAD & LIVE SEARCH ── */}
-      <section className="hm-hero">
-        <div className="hm-inner hm-hero__grid">
-          <div className="hm-hero__main">
-            <h1 className="hm-title">
-              Sıfır araç fiyatları ve güncel resmi fırsatlar
+    <div className="hm-studio">
+      {/* ── BAND 1: SPLIT STUDIO HERO (POSITIONING LEFT ↔ LIVE SHOWROOM PROOF RIGHT) ── */}
+      <section className="hm-hero" aria-label="FiyatVer tanıtım">
+        <div className="hm-wrap hm-split hm-split--hero">
+          <div className="hm-col hm-hero__copy">
+            <h1 className="hm-h1">
+              Türkiye’nin sıfır otomobil ve motosiklet fiyat masası.
             </h1>
-            <p className="hm-subtitle">
-              Türkiye&apos;deki yetkili distribütörlerin anahtar teslim fiyat listelerini, resmi
-              kampanyaları ve 2026 ÖTV/MTV maliyetlerini tek ekranda izleyin.
+            <p className="hm-lead">
+              Yetkili distribütörlerin resmi anahtar teslim listeleri, nakit kampanya farkları,
+              2026 ÖTV/KDV dökümü ve günlük zam hareketleri — reklamsız, bağımsız tek platformda.
             </p>
 
-            {/* Clean Architectural Search Field */}
-            <div className="hm-search-wrap" ref={searchWrapRef}>
-              <form className="hm-search" onSubmit={handleSearchSubmit}>
-                <Search size={16} className="hm-search__ico" aria-hidden="true" />
-                <input
-                  type="text"
-                  value={brandSearch.query}
-                  onChange={(e) => brandSearch.setQuery(e.target.value)}
-                  onFocus={() => setSearchFocused(true)}
-                  placeholder="Marka veya model ara… (Togg, Corolla, Clio, BMW)"
-                  aria-label="Marka veya model ara"
-                />
-                {brandSearch.query && (
+            <div className="hm-actions">
+              {isAuthenticated ? (
+                <Link href="/favorilerim" className="hm-btn hm-btn--solid">
+                  <span>Garajımı ve Alarmlarımı Aç</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              ) : (
+                <Link href="/register" className="hm-btn hm-btn--solid">
+                  <span>Ücretsiz Hesap Oluştur</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              )}
+              <Link href="/markalar" className="hm-btn hm-btn--outline">
+                <span>Fiyat Listelerini İncele</span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
+
+            <dl className="hm-truth" aria-label="Canlı katalog kapsamı">
+              <div className="hm-truth__cell">
+                <dt>Resmi marka</dt>
+                <dd>{NUM_FMT.format(totalBrands)}</dd>
+                <span>
+                  {data.counts.carBrands} oto · {data.counts.motoBrands} moto
+                </span>
+              </div>
+              <div className="hm-truth__cell">
+                <dt>Aktif model</dt>
+                <dd>{NUM_FMT.format(totalModels)}</dd>
+                <span>Günlük senkron</span>
+              </div>
+              <div className="hm-truth__cell">
+                <dt>Donanım paketi</dt>
+                <dd>{NUM_FMT.format(totalTrims)}</dd>
+                <span>Teknik veri dahil</span>
+              </div>
+              <div className="hm-truth__cell">
+                <dt>Aktif kampanya</dt>
+                <dd className="hm-val-em">{NUM_FMT.format(data.counts.campaignCount)}</dd>
+                <span>
+                  {data.counts.otvExemptCount} ÖTV muafiyetli
+                </span>
+              </div>
+            </dl>
+          </div>
+
+          {/* Right Half: Live Catalog Specimen */}
+          <div className="hm-col">
+            <div
+              className="hm-proof"
+              onMouseEnter={() => setProofPaused(true)}
+              onMouseLeave={() => setProofPaused(false)}
+              onFocusCapture={() => setProofPaused(true)}
+              onBlurCapture={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setProofPaused(false);
+                }
+              }}
+            >
+              <div className="hm-proof__bar">
+                <div className="hm-seg" role="tablist" aria-label="Canlı katalog önizlemesi">
                   <button
                     type="button"
-                    className="hm-search__clear"
-                    onClick={() => brandSearch.setQuery('')}
-                    aria-label="Aramayı temizle"
+                    role="tab"
+                    aria-selected={heroSeg === 'car'}
+                    className={`hm-seg__btn${heroSeg === 'car' ? ' hm-seg__btn--on' : ''}`}
+                    onClick={() => setHeroSeg('car')}
                   >
-                    <X size={14} />
+                    <Car size={14} aria-hidden="true" />
+                    <span>Otomobil</span>
                   </button>
-                )}
-                <button type="submit" className="hm-search__submit">
-                  Ara
-                </button>
-              </form>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={heroSeg === 'moto'}
+                    className={`hm-seg__btn${heroSeg === 'moto' ? ' hm-seg__btn--on' : ''}`}
+                    onClick={() => setHeroSeg('moto')}
+                  >
+                    <Bike size={14} aria-hidden="true" />
+                    <span>Motosiklet</span>
+                  </button>
+                </div>
 
-              {showSearchDropdown && (
-                <div className="sr-dropdown hm-dropdown">
-                  {filteredBrands.length > 0 && (
-                    <>
-                      <div className="sr-dropdown__header">Markalar</div>
-                      {filteredBrands.slice(0, 5).map((brand) => (
-                        <button
-                          key={brand.id}
-                          type="button"
-                          className="sr-dropdown__item"
-                          onMouseEnter={() => handleBrandHover(brand.slug)}
-                          onMouseDown={(e) => {
-                            e.preventDefault();
-                            router.push(`/markalar?brand=${brand.slug}`);
-                            setSearchFocused(false);
-                          }}
-                        >
-                          <BrandLogo name={brand.name} slug={brand.slug} />
-                          <div className="sr-dropdown__item-info">
-                            <span className="sr-dropdown__item-name">
-                              <HighlightedText text={brand.name} query={brandSearch.query} />
-                            </span>
-                            <span className="sr-dropdown__item-meta">
-                              {brand._count?.models || 0} model
-                            </span>
-                          </div>
-                          <ArrowRight size={14} className="sr-dropdown__arrow" />
-                        </button>
-                      ))}
-                    </>
+                <div className="hm-proof__right">
+                  {heroList.length > 1 && (
+                    <div className="hm-stepper" role="group" aria-label="Fırsat vitrini geçişi">
+                      <button
+                        type="button"
+                        className="hm-stepper__btn"
+                        aria-label="Önceki fırsat"
+                        onClick={() =>
+                          setActiveDealIdx((safeIdx - 1 + heroList.length) % heroList.length)
+                        }
+                      >
+                        <ChevronLeft size={14} aria-hidden="true" />
+                      </button>
+                      <span className="hm-stepper__count">
+                        {safeIdx + 1}/{heroList.length}
+                      </span>
+                      <button
+                        type="button"
+                        className="hm-stepper__btn"
+                        aria-label="Sonraki fırsat"
+                        onClick={() => setActiveDealIdx((safeIdx + 1) % heroList.length)}
+                      >
+                        <ChevronRight size={14} aria-hidden="true" />
+                      </button>
+                    </div>
                   )}
 
-                  {globalModelResults.length > 0 && (
-                    <>
-                      <div className="sr-dropdown__header">Modeller</div>
-                      {globalModelResults.slice(0, 5).map((result, i) => (
+                  <Link
+                    href={heroSeg === 'car' ? '/markalar' : '/motosiklet'}
+                    className="hm-text-link"
+                  >
+                    <span>{heroSeg === 'car' ? 'Tüm otomobiller' : 'Tüm motosikletler'}</span>
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+
+              {leadVehicle && (
+                <div key={heroSeg} className="hm-specimen">
+                  <div key={`${heroSeg}-${leadVehicle.id}`} className="hm-specimen__focus">
+                    <div className="hm-specimen__head">
+                      <div className="hm-specimen__brand">
+                        <BrandLogo name={leadVehicle.brandName} slug={leadVehicle.brandSlug} priority />
+                        <div>
+                          <span className="hm-mono-muted">
+                            {leadVehicle.brandName}
+                            {leadVehicle.licenseClass ? ` · ${leadVehicle.licenseClass} Ehliyet` : ''}
+                          </span>
+                          <Link href={leadVehicle.href} className="hm-specimen__name">
+                            {leadVehicle.modelName}
+                          </Link>
+                        </div>
+                      </div>
+
+                      {leadVehicle.savingsAmount > 0 && (
+                        <span className="hm-pill-em">
+                          -{PRICE_FMT.format(leadVehicle.savingsAmount)}
+                          {leadVehicle.discountPct >= 0.5
+                            ? ` · %${leadVehicle.discountPct.toFixed(1)}`
+                            : ''}
+                        </span>
+                      )}
+                    </div>
+
+                    <Link href={leadVehicle.href} className="hm-specimen__stage">
+                      {leadVehicle.imageUrl && !brokenImages[leadVehicle.id] ? (
+                        <Image
+                          src={leadVehicle.imageUrl}
+                          alt={`${leadVehicle.brandName} ${leadVehicle.modelName}`}
+                          fill
+                          sizes="(max-width: 960px) 100vw, 520px"
+                          priority
+                          fetchPriority="high"
+                          style={{ objectFit: 'contain' }}
+                          unoptimized
+                          onError={() =>
+                            setBrokenImages((prev) => ({ ...prev, [leadVehicle.id]: true }))
+                          }
+                        />
+                      ) : leadVehicle.kind === 'moto' ? (
+                        <Bike size={44} strokeWidth={1.2} opacity={0.3} />
+                      ) : (
+                        <Car size={44} strokeWidth={1.2} opacity={0.3} />
+                      )}
+                    </Link>
+
+                    <div className="hm-specimen__price-row">
+                      <div className="hm-specimen__trim">
+                        <strong>{leadVehicle.trimName}</strong>
+                        <span>
+                          {[leadVehicle.fuel, leadVehicle.gear].filter(Boolean).join(' · ') ||
+                            leadVehicle.tax.bracketLabel}
+                        </span>
+                      </div>
+                      <div className="hm-specimen__prices">
+                        {leadVehicle.campaignPrice && (
+                          <span className="hm-strike">{PRICE_FMT.format(leadVehicle.listPrice)}</span>
+                        )}
+                        <strong className="hm-price-lg">
+                          {PRICE_FMT.format(leadVehicle.effectivePrice)}
+                        </strong>
+                      </div>
+                    </div>
+
+                    {/* Live 2026 Tax Composition Strip */}
+                    <div className="hm-tax-mini">
+                      <div className="hm-tax-mini__bar" aria-hidden="true">
+                        <span
+                          className="hm-tax-mini__base"
+                          style={{ flex: Math.max(1, leadVehicle.tax.basePrice) }}
+                        />
+                        <span
+                          className="hm-tax-mini__otv"
+                          style={{ flex: Math.max(0.2, leadVehicle.tax.otvAmount) }}
+                        />
+                        <span
+                          className="hm-tax-mini__kdv"
+                          style={{ flex: Math.max(0.2, leadVehicle.tax.kdvAmount) }}
+                        />
+                      </div>
+                      <div className="hm-tax-mini__legend">
+                        <span>
+                          Matrah <b>{PRICE_FMT.format(leadVehicle.tax.basePrice)}</b>
+                        </span>
+                        <span>
+                          ÖTV %{leadVehicle.tax.otvRatePct}{' '}
+                          <b>{PRICE_FMT.format(leadVehicle.tax.otvAmount)}</b>
+                        </span>
+                        <span>
+                          KDV %20 <b>{PRICE_FMT.format(leadVehicle.tax.kdvAmount)}</b>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {upcomingVehicles.length > 0 && (
+                    <div className="hm-specimen__list">
+                      {upcomingVehicles.map(({ item, idx }) => (
                         <button
-                          key={result.id || `gm-${result.href || 'null'}-${i}`}
+                          key={item.id}
                           type="button"
-                          className="sr-dropdown__item"
-                          onMouseDown={(e) => {
-                            e.preventDefault();
-                            if (result.brandSlug && result.modelSlug) {
-                              router.push(`/fiyatlar/${result.brandSlug}/${result.modelSlug}`);
-                            } else if (result.href) {
-                              router.push(result.href);
-                            }
-                            setSearchFocused(false);
-                          }}
+                          className="hm-mini-row"
+                          onClick={() => setActiveDealIdx(idx)}
+                          aria-label={`${item.brandName} ${item.modelName} fırsatını vitrinde göster`}
                         >
-                          <div className="sr-dropdown__model-icon">
-                            <Car size={16} />
+                          <div className="hm-mini-row__left">
+                            <BrandLogo name={item.brandName} slug={item.brandSlug} />
+                            <div className="hm-mini-row__text">
+                              <strong>
+                                {item.brandName} {item.modelName}
+                              </strong>
+                              <span>{item.trimName}</span>
+                            </div>
                           </div>
-                          <div className="sr-dropdown__item-info">
-                            <span className="sr-dropdown__item-name">
-                              <HighlightedText
-                                text={result.modelName || result.label || ''}
-                                query={brandSearch.query}
-                              />
-                            </span>
-                            <span className="sr-dropdown__item-meta">
-                              {result.brandName || result.sub || ''}
-                            </span>
+                          <div className="hm-mini-row__right">
+                            <strong>{PRICE_FMT.format(item.effectivePrice)}</strong>
+                            {item.savingsAmount > 0 ? (
+                              <span className="hm-val-em">-%{item.discountPct.toFixed(1)}</span>
+                            ) : (
+                              <span>ÖTV %{item.tax.otvRatePct}</span>
+                            )}
                           </div>
-                          <span className="sr-dropdown__badge">Fiyatı Gör</span>
                         </button>
                       ))}
-                    </>
-                  )}
-
-                  {globalModelLoading && filteredBrands.length === 0 && (
-                    <div className="sr-dropdown__loading">Aranıyor…</div>
+                    </div>
                   )}
                 </div>
               )}
             </div>
+          </div>
+        </div>
+      </section>
 
-            <div className="hm-quick">
-              <span className="hm-quick__label">Hızlı erişim:</span>
-              {quickBrands.map((b) => (
-                <Link
-                  key={b.id}
-                  href={`/markalar?brand=${b.slug}`}
-                  className="hm-quick__link"
-                  onMouseEnter={() => handleBrandHover(b.slug)}
-                >
-                  {b.name}
-                </Link>
-              ))}
-              <Link href="/markalar" className="hm-quick__all">
-                Tüm {brands.length} marka
-                <ArrowUpRight size={12} aria-hidden="true" />
+      {/* ── BAND 2: 42+ OFFICIAL OEM BRAND LOGOS ── */}
+      <div className="hm-brand-band">
+        <BrandLogoStrip brands={data.brands} />
+      </div>
+
+      {/* ── BAND 3: SPLIT STUDIO ROW A — UNIFIED CATALOG (TEXT LEFT ↔ LIVE PRICE MOVES RIGHT) ── */}
+      <section className="hm-band" aria-label="Katalog ve canlı fiyat takibi">
+        <div className="hm-wrap hm-split">
+          <div className="hm-col hm-narrative">
+            <h2 className="hm-h2">
+              Bayi bayi dolaşmadan tüm resmi listeleri tek standartta görün.
+            </h2>
+            <p className="hm-p">
+              Distribütör PDF’leri ve dağınık marka siteleri arasında kaybolmayın. Binek otomobil,
+              hafif ticari ve 20 motosiklet markasının tüm donanım paketleri her gün resmi
+              kaynaklardan taranır; liste fiyatı, nakit kampanya ve son değişim farkı yan yana
+              sunulur.
+            </p>
+
+            <dl className="hm-facts">
+              <div className="hm-facts__row">
+                <dt>Otomobil &amp; Hafif Ticari</dt>
+                <dd>
+                  {data.counts.carBrands} marka · {data.counts.carModels} model
+                </dd>
+              </div>
+              <div className="hm-facts__row">
+                <dt>Motosiklet &amp; Scooter</dt>
+                <dd>
+                  {data.counts.motoBrands} marka · B / A1 / A2 / A sınıfları
+                </dd>
+              </div>
+              <div className="hm-facts__row">
+                <dt>En yüksek nakit kampanya</dt>
+                <dd className="hm-val-em">
+                  {data.counts.maxSavingsAmount > 0
+                    ? PRICE_FMT.format(data.counts.maxSavingsAmount)
+                    : 'Canlı takipte'}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="hm-chips">
+              <Link href="/markalar" className="hm-chip-link">
+                <span>Otomobil Kataloğu</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+              <Link href="/motosiklet" className="hm-chip-link">
+                <span>Motosiklet Kataloğu</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+              <Link href="/firsatlar" className="hm-chip-link">
+                <span>Güncel Fırsatlar</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
               </Link>
             </div>
           </div>
 
-          {/* Right Column: Hairline 2×2 Market Telemetry Block */}
-          <aside className="hm-telemetry" aria-label="Canlı piyasa özeti">
-            <dl className="hm-telemetry__grid">
-              <div className="hm-telemetry__cell">
-                <dt>Resmi marka</dt>
-                <dd>{brands.length}</dd>
-                <span className="hm-telemetry__sub">{totalModels} aktif model</span>
+          <div className="hm-col">
+            <div className="hm-ledger-panel">
+              <div className="hm-ledger-panel__head">
+                <h3 className="hm-panel-title">Son Liste Hareketleri ve Kampanyalar</h3>
+                <Link href="/fiyat-degisimleri" className="hm-text-link">
+                  <span>Zaman tüneli</span>
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </Link>
               </div>
-              <div className="hm-telemetry__cell">
-                <dt>Takip edilen donanım</dt>
-                <dd>{totalTrims.toLocaleString('tr-TR')}</dd>
-                <span className="hm-telemetry__sub">Günlük liste taraması</span>
+
+              <div className="hm-moves">
+                {data.recentMoves.map((move) => {
+                  const isDown = move.deltaAmount < 0;
+                  return (
+                    <Link key={move.id} href={move.href} className="hm-move">
+                      <div className="hm-move__brand">
+                        <BrandLogo name={move.brandName} slug={move.brandSlug} />
+                        <div className="hm-move__info">
+                          <strong>
+                            {move.brandName} {move.modelName}
+                          </strong>
+                          <span>{move.trimName}</span>
+                        </div>
+                      </div>
+
+                      <div className="hm-move__nums">
+                        <span className={`hm-move__badge${isDown ? ' hm-move__badge--down' : ' hm-move__badge--up'}`}>
+                          {isDown ? (
+                            <TrendingDown size={12} aria-hidden="true" />
+                          ) : (
+                            <TrendingUp size={12} aria-hidden="true" />
+                          )}
+                          <span>
+                            {move.kind === 'campaign'
+                              ? 'Kampanya'
+                              : isDown
+                                ? 'İndirim'
+                                : 'Zam'}{' '}
+                            {isDown ? '' : '+'}
+                            {move.deltaPct.toFixed(1)}%
+                          </span>
+                        </span>
+                        <div className="hm-move__prices">
+                          <span className="hm-strike">{PRICE_FMT.format(move.prevPrice)}</span>
+                          <strong>{PRICE_FMT.format(move.currentPrice)}</strong>
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
-              <div className="hm-telemetry__cell">
-                <dt>Aktif kampanya</dt>
-                <dd>{deals.stats.campaignCount}</dd>
-                <a href="#firsatlar" className="hm-telemetry__link">
-                  Fırsatlara in ↓
-                </a>
-              </div>
-              <div className="hm-telemetry__cell">
-                <dt>En yüksek indirim</dt>
-                <dd className="hm-telemetry__em">
-                  {deals.stats.maxSavingsAmount > 0
-                    ? PRICE_FMT.format(deals.stats.maxSavingsAmount)
-                    : '—'}
-                </dd>
-                <span className="hm-telemetry__sub">
-                  {deals.stats.otvExemptModelCount} ÖTV muafiyeti modeli
-                </span>
-              </div>
-            </dl>
-          </aside>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ── 2. 42 AUTHENTIC OEM BRAND LOGOS MARQUEE ── */}
-      <div className="hm-brands-band">
-        <BrandLogoStrip brands={brands} />
-      </div>
-
-      {/* ── 3. COMPACT CURATED FIRSATLAR DESK (MAX 4 CARS — ZERO PAGE BLOAT) ── */}
-      <section id="firsatlar" className="hm-section" aria-label="Öne çıkan fırsatlar">
-        <div className="hm-inner">
-          <div className="hm-sec-head">
-            <div className="hm-sec-head__left">
-              <h2 className="hm-sec-title">Öne Çıkan Fırsatlar</h2>
-              <div className="hm-tabs" role="tablist" aria-label="Fırsat kategorileri">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={dealTab === 'campaigns'}
-                  className={`hm-tab${dealTab === 'campaigns' ? ' hm-tab--on' : ''}`}
-                  onClick={() => setDealTab('campaigns')}
-                >
-                  <span>Kampanyalar</span>
-                  <span className="hm-tab__cnt">{deals.campaigns.length}</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={dealTab === 'otv'}
-                  className={`hm-tab${dealTab === 'otv' ? ' hm-tab--on' : ''}`}
-                  onClick={() => setDealTab('otv')}
-                >
-                  <span>ÖTV Muafiyeti</span>
-                  <span className="hm-tab__cnt">{deals.otvExemptPicks.length}</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={dealTab === 'budget'}
-                  className={`hm-tab${dealTab === 'budget' ? ' hm-tab--on' : ''}`}
-                  onClick={() => setDealTab('budget')}
-                >
-                  <span>En Uygun Sıfırlar</span>
-                  <span className="hm-tab__cnt">{deals.budgetPicks.length}</span>
-                </button>
-                {deals.priceDrops.length > 0 && (
+      {/* ── BAND 4: SPLIT STUDIO ROW B — DECISION TOOLS (LIVE PROOF LEFT ↔ NARRATIVE RIGHT) ── */}
+      <section className="hm-band hm-band--alt" aria-label="Karar ve vergi araçları">
+        <div className="hm-wrap hm-split hm-split--reverse">
+          <div className="hm-col">
+            <div className="hm-proof">
+              <div className="hm-proof__bar">
+                <div className="hm-seg" role="tablist" aria-label="Karar aracı önizlemeleri">
                   <button
                     type="button"
                     role="tab"
-                    aria-selected={dealTab === 'drops'}
-                    className={`hm-tab${dealTab === 'drops' ? ' hm-tab--on' : ''}`}
-                    onClick={() => setDealTab('drops')}
+                    aria-selected={toolTab === 'tax'}
+                    className={`hm-seg__btn${toolTab === 'tax' ? ' hm-seg__btn--on' : ''}`}
+                    onClick={() => setToolTab('tax')}
                   >
-                    <span>Fiyatı Düşenler</span>
-                    <span className="hm-tab__cnt">{deals.priceDrops.length}</span>
+                    <span>2026 ÖTV &amp; Kredi</span>
                   </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={toolTab === 'compare'}
+                    className={`hm-seg__btn${toolTab === 'compare' ? ' hm-seg__btn--on' : ''}`}
+                    onClick={() => setToolTab('compare')}
+                  >
+                    <span>Karşılaştır</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={toolTab === 'fuel'}
+                    className={`hm-seg__btn${toolTab === 'fuel' ? ' hm-seg__btn--on' : ''}`}
+                    onClick={() => setToolTab('fuel')}
+                  >
+                    <span>Piyasa &amp; Yakıt</span>
+                  </button>
+                </div>
+              </div>
+
+              {toolTab === 'tax' && data.otvShowcase && (
+                <div key="tax" className="hm-tool-pane">
+                  <div className="hm-tool-pane__top">
+                    <div className="hm-specimen__brand">
+                      <BrandLogo
+                        name={data.otvShowcase.brandName}
+                        slug={data.otvShowcase.brandSlug}
+                      />
+                      <div>
+                        <span className="hm-mono-muted">{data.otvShowcase.bracketLabel}</span>
+                        <Link href={data.otvShowcase.href} className="hm-specimen__name">
+                          {data.otvShowcase.brandName} {data.otvShowcase.modelName}
+                        </Link>
+                      </div>
+                    </div>
+                    <strong className="hm-price-md">
+                      {PRICE_FMT.format(data.otvShowcase.effectivePrice)}
+                    </strong>
+                  </div>
+
+                  <dl className="hm-tax-grid">
+                    <div>
+                      <dt>Vergisiz Matrah</dt>
+                      <dd>{PRICE_FMT.format(data.otvShowcase.basePrice)}</dd>
+                    </div>
+                    <div>
+                      <dt>ÖTV (%{data.otvShowcase.otvRatePct})</dt>
+                      <dd>{PRICE_FMT.format(data.otvShowcase.otvAmount)}</dd>
+                    </div>
+                    <div>
+                      <dt>KDV (%20)</dt>
+                      <dd>{PRICE_FMT.format(data.otvShowcase.kdvAmount)}</dd>
+                    </div>
+                    <div>
+                      <dt>BDDK Azami Vade</dt>
+                      <dd>
+                        {data.otvShowcase.bddkMaxMonths > 0
+                          ? `${data.otvShowcase.bddkMaxMonths} ay`
+                          : 'Kredi dışı'}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {data.otvShowcase.otvExemptEstimatedPrice && (
+                    <div className="hm-otv-callout">
+                      <ShieldCheck size={16} aria-hidden="true" />
+                      <div>
+                        <strong>
+                          2026 ÖTV muafiyeti uygun ({data.otvShowcase.localFactoryLabel ?? 'Yerli üretim'})
+                        </strong>
+                        <span>
+                          {PRICE_FMT.format(OTV_EXEMPT_CEILING_2026)} tavan altında · Tahmini ÖTV’siz
+                          tutar: <b>{PRICE_FMT.format(data.otvShowcase.otvExemptEstimatedPrice)}</b>
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="hm-tool-pane__foot">
+                    <Link href={data.otvShowcase.href} className="hm-text-link">
+                      <span>Opsiyon ÖTV ve kredi simülatörünü aç</span>
+                      <ArrowRight size={13} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              )}
+
+              {toolTab === 'compare' && (
+                <div key="compare" className="hm-tool-pane">
+                  <div className="hm-cmp-grid">
+                    {data.comparePair.map((car) => (
+                      <Link key={car.id} href={car.href} className="hm-cmp-col">
+                        <div className="hm-cmp-col__head">
+                          <BrandLogo name={car.brandName} slug={car.brandSlug} />
+                          <div>
+                            <span className="hm-mono-muted">{car.brandName}</span>
+                            <strong>{car.modelName}</strong>
+                          </div>
+                        </div>
+                        <div className="hm-cmp-col__rows">
+                          <div>
+                            <span>Fiyat</span>
+                            <b>{PRICE_FMT.format(car.effectivePrice)}</b>
+                          </div>
+                          <div>
+                            <span>Yakıt</span>
+                            <b>{car.fuel ?? '—'}</b>
+                          </div>
+                          <div>
+                            <span>Şanzıman</span>
+                            <b>{car.gear ?? '—'}</b>
+                          </div>
+                          <div>
+                            <span>ÖTV Dilimi</span>
+                            <b>%{car.tax.otvRatePct}</b>
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+
+                  <div className="hm-tool-pane__foot">
+                    <Link href={compareHref} className="hm-text-link">
+                      <GitCompareArrows size={14} aria-hidden="true" />
+                      <span>Bu araçları 3’lü karşılaştırma ekranında aç</span>
+                      <ArrowRight size={13} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              )}
+
+              {toolTab === 'fuel' && (
+                <div key="fuel" className="hm-tool-pane">
+                  <div className="hm-fuel-list">
+                    {data.fuelStats.map((fs) => (
+                      <Link key={fs.fuel} href={fs.cheapestHref} className="hm-fuel-row">
+                        <div className="hm-fuel-row__head">
+                          <strong>{fs.label}</strong>
+                          <span>{fs.modelCount} model</span>
+                        </div>
+                        <div className="hm-fuel-row__nums">
+                          <span>
+                            Ort. <b>{PRICE_FMT.format(fs.avgPrice)}</b>
+                          </span>
+                          <span className="hm-val-em">
+                            Başlangıç {PRICE_FMT.format(fs.minPrice)}
+                          </span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="hm-tool-pane__foot">
+                    <Link href="/piyasa" className="hm-text-link">
+                      <span>2026 Piyasa Endeksi ve 5 Yıllık Maliyet</span>
+                      <ArrowRight size={13} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="hm-col hm-narrative">
+            <h2 className="hm-h2">
+              Sadece etiket fiyatını değil, gerçek satın alma maliyetini görün.
+            </h2>
+            <p className="hm-p">
+              Türkiye’de bir fabrika opsiyonu eklediğinizde araç üst ÖTV dilimine geçebilir; kredi
+              vadesi ise BDDK kademelerine göre değişir. FiyatVer her paketin vergisiz matrahını,
+              opsiyon etkisini, 5 yıllık yakıt/MTV/bakım giderini ve bütçenize uygun alternatifleri
+              saniyeler içinde hesaplar.
+            </p>
+
+            <div className="hm-chips">
+              <Link href="/arac-oner" className="hm-chip-link">
+                <span>Araç Öneri Sihirbazı</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+              <Link href="/karsilastir" className="hm-chip-link">
+                <span>Yan Yana Karşılaştır</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+              <Link href="/maliyet" className="hm-chip-link">
+                <span>5 Yıllık Maliyet (TCO)</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+              <Link href="/piyasa" className="hm-chip-link">
+                <span>Piyasa Endeksi</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── BAND 5: ÜCRETSİZ ÜYELİK AVANTAJLARI (SPLIT STUDIO + GUEST VS MEMBER LEDGER) ── */}
+      <section id="uyelik" className="hm-band" aria-label="Üyelik avantajları">
+        <div className="hm-wrap">
+          <div className="hm-split">
+            <div className="hm-col hm-narrative">
+              <h2 className="hm-h2">
+                {isAuthenticated
+                  ? 'Üyeliğiniz aktif — zamları ve indirimleri hesabınızda takip edin.'
+                  : 'Ücretsiz üye olun, zamları ve indirimleri sizin yerinize takip edelim.'}
+              </h2>
+              <p className="hm-p">
+                {isAuthenticated
+                  ? 'Tüm takip araçları hesabınızda açık. Beğendiğiniz otomobil ve motosikletleri bulut garajınıza kaydedebilir, hedef fiyat alarmlarınızı tek yerden yönetebilirsiniz.'
+                  : 'FiyatVer’de abonelik ücreti veya kısıtlı plan yok. Ücretsiz hesap oluşturduğunuzda beğendiğiniz araçlar bulut garajınıza kaydedilir ve belirlediğiniz fiyata inen modeller için anlık alarm kurulur.'}
+              </p>
+
+              <ul className="hm-perks">
+                <li>
+                  <BellRing size={17} className="hm-perks__ico" aria-hidden="true" />
+                  <div>
+                    <strong>Hedef Fiyat ve İndirim Alarmları</strong>
+                    <p>
+                      İstediğiniz otomobil veya motosiklete hedef tutar ya da &ldquo;her düşüşte
+                      bildir&rdquo; alarmı kurun; resmi liste düştüğünde anında haberdar olun.
+                    </p>
+                  </div>
+                </li>
+                <li>
+                  <Cloud size={17} className="hm-perks__ico" aria-hidden="true" />
+                  <div>
+                    <strong>Bulut Garaj ve Otomatik Senkronizasyon</strong>
+                    <p>
+                      {isAuthenticated
+                        ? 'Favori araçlarınız hesabınızda bulutta saklanır; telefon ve bilgisayardan her zaman aynı garajla devam edersiniz.'
+                        : 'Üye olmadan eklediğiniz yerel favoriler giriş yaptığınız anda hesabınıza aktarılır; telefon ve bilgisayarda aynı listeden devam edersiniz.'}
+                    </p>
+                  </div>
+                </li>
+                <li>
+                  <GitCompareArrows size={17} className="hm-perks__ico" aria-hidden="true" />
+                  <div>
+                    <strong>Garajdan Tek Tıkla Karşılaştırma ve Bildirim Merkezi</strong>
+                    <p>
+                      Takip ettiğiniz modelleri üst menüdeki zil simgesinden izleyin, seçtiklerinizi
+                      doğrudan 3’lü karşılaştırma masasına gönderin.
+                    </p>
+                  </div>
+                </li>
+              </ul>
+
+              <div className="hm-actions">
+                {isAuthenticated ? (
+                  <>
+                    <Link href="/favorilerim" className="hm-btn hm-btn--solid">
+                      <span>Garajım ve Alarmlarım</span>
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                    <Link href="/profil" className="hm-btn hm-btn--outline">
+                      <span>Profil Ayarları</span>
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Link href="/register" className="hm-btn hm-btn--solid">
+                      <span>Ücretsiz Kayıt Ol</span>
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                    <Link href="/login" className="hm-btn hm-btn--outline">
+                      <span>Giriş Yap</span>
+                    </Link>
+                  </>
                 )}
               </div>
             </div>
 
-            <Link href="/firsatlar" className="hm-all-link">
-              <span>Tüm fırsat arşivi</span>
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </Link>
+            {/* Right Half: Live Interactive Price Alert Preview */}
+            <div className="hm-col">
+              <div className="hm-alert-demo">
+                <div className="hm-alert-demo__head">
+                  <div className="hm-alert-demo__title">
+                    <BellRing size={16} aria-hidden="true" />
+                    <span>Fiyat Alarmı Önizlemesi</span>
+                  </div>
+                  <span className="hm-alert-demo__tag">
+                    {isAuthenticated ? 'Hesabınızda aktif' : 'Üyelere ücretsiz'}
+                  </span>
+                </div>
+
+                {alertVehicle && (
+                  <>
+                    <div className="hm-alert-demo__car">
+                      <BrandLogo name={alertVehicle.brandName} slug={alertVehicle.brandSlug} />
+                      <div className="hm-alert-demo__car-info">
+                        <strong>
+                          {alertVehicle.brandName} {alertVehicle.modelName}
+                        </strong>
+                        <span>{alertVehicle.trimName}</span>
+                      </div>
+                      <div className="hm-alert-demo__now">
+                        <small>Güncel liste</small>
+                        <b>{PRICE_FMT.format(alertVehicle.effectivePrice)}</b>
+                      </div>
+                    </div>
+
+                    <div className="hm-alert-demo__presets">
+                      <span className="hm-alert-demo__lbl">Hedef eşik seçin</span>
+                      <div className="hm-preset-row" role="group" aria-label="Örnek alarm eşiği">
+                        {ALERT_PRESETS.map((p) => (
+                          <button
+                            key={p.key}
+                            type="button"
+                            className={`hm-preset${alertPreset === p.key ? ' hm-preset--on' : ''}`}
+                            onClick={() => setAlertPreset(p.key)}
+                          >
+                            {p.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="hm-alert-demo__result">
+                      <div>
+                        <small>Alarm tetikleme koşulu</small>
+                        <strong>
+                          {activeAlertOption.pct === 0
+                            ? 'Herhangi bir liste veya kampanya düşüşünde'
+                            : `${PRICE_FMT.format(computedTargetPrice)} ve altına indiğinde`}
+                        </strong>
+                      </div>
+                      {computedDropSavings > 0 && (
+                        <span className="hm-pill-em">
+                          -{PRICE_FMT.format(computedDropSavings)} tasarruf hedefi
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Simulated Member Notification Entry (explicitly preview) */}
+                    <div className="hm-notif-preview">
+                      <div className="hm-notif-preview__dot" aria-hidden="true" />
+                      <div className="hm-notif-preview__body">
+                        <div className="hm-notif-preview__top">
+                          <strong>Bildirim Merkezi · Örnek uyarı</strong>
+                          <span>Anlık</span>
+                        </div>
+                        <p>
+                          {alertVehicle.brandName} {alertVehicle.modelName}{' '}
+                          {activeAlertOption.pct === 0
+                            ? 'yeni resmi kampanya ile fiyat düşürdü.'
+                            : `${PRICE_FMT.format(computedTargetPrice)} hedefinize ulaştı.`}
+                        </p>
+                      </div>
+                    </div>
+
+                    <Link
+                      href={isAuthenticated ? alertVehicle.href : '/register'}
+                      className="hm-btn hm-btn--solid hm-btn--full"
+                    >
+                      <span>
+                        {isAuthenticated
+                          ? `${alertVehicle.modelName} İçin Gerçek Alarm Kur`
+                          : 'Bu Alarmı Kurmak İçin Ücretsiz Üye Ol'}
+                      </span>
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
           </div>
 
-          {dealTab === 'otv' && (
-            <p className="hm-otv-caption">
-              <strong>2026 kuralı:</strong> Yalnızca {PRICE_FMT.format(OTV_EXEMPT_CEILING_2026)}{' '}
-              tavan fiyat altındaki ve Türkiye&apos;de en az %40 yerli katkı oranıyla üretilen
-              modeller listelenir.
-            </p>
-          )}
+          {/* 5B: Misafir vs Ücretsiz Üye Architectural Comparison Ledger (guests only) */}
+          {!isAuthenticated && (
+            <div className="hm-compare-box">
+              <div className="hm-compare-box__head">
+                <h3 className="hm-h3">Misafir Ziyaretçi vs Ücretsiz Üye</h3>
+                <span className="hm-compare-box__price">0 ₺ · Süresiz Ücretsiz</span>
+              </div>
 
-          {leadDeal && (
-            <div className="hm-desk">
-              {/* Left: #1 Lead Deal Spotlight */}
-              <article className="hm-lead-card">
-                <div className="hm-lead-card__top">
-                  <span className="hm-lead-card__tag">{leadTag}</span>
-                  {leadDeal.savingsAmount > 0 && (
-                    <span className="hm-delta">
-                      -{PRICE_FMT.format(leadDeal.savingsAmount)} · %
-                      {leadDeal.discountPct.toFixed(1)}
-                    </span>
-                  )}
-                </div>
-
-                <Link
-                  href={`/fiyatlar/${leadDeal.brandSlug}/${leadDeal.modelSlug}`}
-                  prefetch={true}
-                  className="hm-lead-card__stage"
-                  style={{ position: 'relative', overflow: 'hidden' }}
-                >
-                  {leadDeal.imageUrl && !brokenImages[leadDeal.modelId] ? (
-                    <Image
-                      src={leadDeal.imageUrl}
-                      alt={`${leadDeal.brandName} ${leadDeal.modelName}`}
-                      fill
-                      sizes="(max-width: 900px) 100vw, 520px"
-                      priority
-                      style={{ objectFit: 'contain' }}
-                      unoptimized
-                      onError={() =>
-                        setBrokenImages((prev) => ({ ...prev, [leadDeal.modelId]: true }))
-                      }
-                    />
-                  ) : (
-                    <Car size={48} strokeWidth={1} opacity={0.25} />
-                  )}
-                </Link>
-
-                <div className="hm-lead-card__foot">
-                  <div className="hm-lead-card__meta">
-                    <span className="hm-mono-brand">
-                      {leadDeal.brandName} ·{' '}
-                      {[leadDeal.fuel === 'Hybrid' ? 'Hibrit' : leadDeal.fuel, leadDeal.gear]
-                        .filter(Boolean)
-                        .join(' / ')}
-                    </span>
-                    <Link
-                      href={`/fiyatlar/${leadDeal.brandSlug}/${leadDeal.modelSlug}`}
-                      className="hm-lead-card__model"
-                    >
-                      {leadDeal.modelName}
-                    </Link>
-                    <span className="hm-lead-card__trim">
-                      {leadDeal.trimName}
-                      {leadDeal.extraTrims > 0 ? ` · +${leadDeal.extraTrims} paket` : ''}
-                    </span>
-                  </div>
-
-                  <div className="hm-lead-card__price-box">
-                    {leadDeal.campaignPrice ? (
-                      <>
-                        <span className="hm-old">{PRICE_FMT.format(leadDeal.listPrice)}</span>
-                        <strong className="hm-lead-card__price">
-                          {PRICE_FMT.format(leadDeal.campaignPrice)}
-                        </strong>
-                      </>
-                    ) : (
-                      <strong className="hm-lead-card__price">
-                        {PRICE_FMT.format(leadDeal.effectivePrice)}
-                      </strong>
-                    )}
-                    {leadOtv?.otvExemptEstimatedPrice && (
-                      <span className="hm-otv-est">
-                        ÖTV&apos;siz ~{PRICE_FMT.format(leadOtv.otvExemptEstimatedPrice)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="hm-lead-card__actions">
-                  <Link
-                    href={`/fiyatlar/${leadDeal.brandSlug}/${leadDeal.modelSlug}`}
-                    className="hm-btn-primary"
-                  >
-                    <span>Fiyat listesini incele</span>
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </Link>
-                  <Link
-                    href={`/karsilastir?models=${encodeURIComponent(
-                      `${leadDeal.brandSlug}/${leadDeal.modelSlug}`
-                    )}`}
-                    className="hm-btn-ghost"
-                  >
-                    <GitCompareArrows size={14} aria-hidden="true" />
-                    <span>Karşılaştır</span>
-                  </Link>
-                </div>
-              </article>
-
-              {/* Right: 3 Compact Hairline Rows (keeps page tight & uncluttered) */}
-              <div className="hm-side-list">
-                {sideDeals.map((item) => {
-                  const rowTax =
-                    dealTab === 'otv'
-                      ? calculateTurkeyTaxBreakdown({
-                          grossPrice: item.effectivePrice,
-                          fuel: item.fuel,
-                          engine: item.engine,
-                          trimName: item.trimName,
-                          brandSlug: item.brandSlug,
-                          modelSlug: item.modelSlug,
-                        })
-                      : null;
-
-                  return (
-                    <Link
-                      key={`${dealTab}-${item.trimId}`}
-                      href={`/fiyatlar/${item.brandSlug}/${item.modelSlug}`}
-                      prefetch={true}
-                      className="hm-side-row"
-                    >
-                      <div
-                        className="hm-side-row__thumb"
-                        style={{ position: 'relative', overflow: 'hidden' }}
-                      >
-                        {item.imageUrl && !brokenImages[item.modelId] ? (
-                          <Image
-                            src={item.imageUrl}
-                            alt={`${item.brandName} ${item.modelName}`}
-                            fill
-                            sizes="116px"
-                            style={{ objectFit: 'contain' }}
-                            unoptimized
-                            onError={() =>
-                              setBrokenImages((prev) => ({ ...prev, [item.modelId]: true }))
-                            }
-                          />
-                        ) : (
-                          <Car size={28} strokeWidth={1.1} opacity={0.25} />
-                        )}
-                      </div>
-
-                      <div className="hm-side-row__info">
-                        <span className="hm-mono-brand">{item.brandName}</span>
-                        <strong className="hm-side-row__model">{item.modelName}</strong>
-                        <span className="hm-side-row__trim">
-                          {item.trimName}
-                          {item.extraTrims > 0 ? ` · +${item.extraTrims} paket` : ''}
-                        </span>
-                      </div>
-
-                      <div className="hm-side-row__price-col">
-                        {dealTab === 'otv' && rowTax?.otvExemptEstimatedPrice ? (
-                          <>
-                            <span className="hm-delta">
-                              ÖTV&apos;siz ~{PRICE_FMT.format(rowTax.otvExemptEstimatedPrice)}
+              <div className="hm-table-scroll">
+                <table className="hm-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Platform Özelliği</th>
+                      <th scope="col">Misafir</th>
+                      <th scope="col" className="hm-table__member-col">
+                        Ücretsiz Üye
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {MEMBERSHIP_ROWS.map((row) => (
+                      <tr key={row.feature}>
+                        <td>{row.feature}</td>
+                        <td>
+                          {row.guest === true ? (
+                            <span className="hm-cell-ok" aria-label="Dahil">
+                              <Check size={15} aria-hidden="true" />
                             </span>
-                            <strong className="hm-side-row__price">
-                              {PRICE_FMT.format(item.effectivePrice)}
-                            </strong>
-                            <span className="hm-side-row__spec">
-                              {[item.fuel === 'Hybrid' ? 'Hibrit' : item.fuel, item.gear]
-                                .filter(Boolean)
-                                .join(' · ')}
+                          ) : row.guest === false ? (
+                            <span className="hm-cell-no" aria-label="Yok">
+                              <Minus size={15} aria-hidden="true" />
                             </span>
-                          </>
-                        ) : item.savingsAmount > 0 ? (
-                          <>
-                            <span className="hm-delta">
-                              -{PRICE_FMT.format(item.savingsAmount)} · %
-                              {item.discountPct.toFixed(1)}
+                          ) : (
+                            <span className="hm-cell-muted">{row.guest}</span>
+                          )}
+                        </td>
+                        <td className="hm-table__member-col">
+                          {row.member === true ? (
+                            <span className="hm-cell-ok" aria-label="Dahil">
+                              <Check size={15} aria-hidden="true" />
                             </span>
-                            <strong className="hm-side-row__price">
-                              {PRICE_FMT.format(item.campaignPrice ?? item.effectivePrice)}
-                            </strong>
-                            <span className="hm-old">{PRICE_FMT.format(item.listPrice)}</span>
-                          </>
-                        ) : (
-                          <>
-                            <strong className="hm-side-row__price">
-                              {PRICE_FMT.format(item.effectivePrice)}
-                            </strong>
-                            <span className="hm-side-row__spec">
-                              {[item.fuel === 'Hybrid' ? 'Hibrit' : item.fuel, item.gear]
-                                .filter(Boolean)
-                                .join(' · ')}
+                          ) : (
+                            <span className="hm-cell-strong">
+                              <Check size={14} aria-hidden="true" />
+                              <span>{row.member}</span>
                             </span>
-                          </>
-                        )}
-                      </div>
-
-                      <ArrowUpRight size={15} className="hm-side-row__arrow" aria-hidden="true" />
-                    </Link>
-                  );
-                })}
-
-                <Link href="/firsatlar" className="hm-side-more">
-                  <span>
-                    {dealTab === 'campaigns'
-                      ? `Tüm ${deals.campaigns.length} kampanyalı paketi ve filtreleri aç`
-                      : dealTab === 'otv'
-                        ? `Tüm ${deals.otvExemptPicks.length} ÖTV muafiyeti modelini gör`
-                        : dealTab === 'drops'
-                          ? `Tüm ${deals.priceDrops.length} fiyat düşüşünü incele`
-                          : `Tüm ${deals.budgetPicks.length} ekonomik modeli incele`}
-                  </span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}
         </div>
       </section>
 
-      {/* ── 4. PRECISION TOOLS INDEX (4-COLUMN HAIRLINE BAND) ── */}
-      <section className="hm-tools" aria-label="Karar ve hesaplama araçları">
-        <div className="hm-inner">
-          <div className="hm-tools__head">
-            <h2 className="hm-sec-title">Karar &amp; Hesaplama Araçları</h2>
-            <Link href="/arac-oner" className="hm-all-link">
-              <span>Bütçene göre araç öner</span>
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="hm-tools__grid">
-            <Link href="/markalar" className="hm-tool">
-              <div className="hm-tool__top">
-                <span className="hm-tool__num">{brands.length} Marka</span>
-                <ArrowUpRight size={15} className="hm-tool__ico" aria-hidden="true" />
-              </div>
-              <h3>Markalar Kataloğu</h3>
-              <p>
-                {brands.length} markanın {totalModels} modeline ait güncel resmi distribütör fiyat
-                listeleri ve donanım dökümü.
+      {/* ── BAND 6: ANCHORED EDITORIAL CLOSE ── */}
+      <section className="hm-close" aria-label={isAuthenticated ? 'Garaj ve takip kısayolu' : 'Hesap oluşturma çağrısı'}>
+        <div className="hm-wrap">
+          <div className="hm-close__box">
+            <div className="hm-close__copy">
+              <h2 className="hm-h2">
+                {isAuthenticated
+                  ? 'Garajınız ve fiyat alarmlarınız hazır.'
+                  : 'Bir sonraki aracınızı zamdan önce yakalayın.'}
+              </h2>
+              <p className="hm-p">
+                {isAuthenticated
+                  ? 'Kaydettiğiniz araçların güncel liste fiyatlarını inceleyin, hedef alarmlarınızı yönetin veya seçtiğiniz modelleri yan yana karşılaştırın.'
+                  : 'Ücretsiz hesabınızı saniyeler içinde açın; favori garajınız, cihazlar arası senkronizasyon ve hedef fiyat alarmlarınız anında devreye girsin.'}
               </p>
-            </Link>
-
-            <Link href="/karsilastir" className="hm-tool">
-              <div className="hm-tool__top">
-                <span className="hm-tool__num">3 Araç</span>
-                <ArrowUpRight size={15} className="hm-tool__ico" aria-hidden="true" />
-              </div>
-              <h3>Araç Karşılaştır</h3>
-              <p>
-                En fazla 3 aracı yan yana fiyat farkı, motor/vites, 2026 MTV ve 3 yıllık sahip olma
-                maliyetiyle kıyaslayın.
-              </p>
-            </Link>
-
-            <Link href="/maliyet" className="hm-tool">
-              <div className="hm-tool__top">
-                <span className="hm-tool__num">2026 Tarife</span>
-                <ArrowUpRight size={15} className="hm-tool__ico" aria-hidden="true" />
-              </div>
-              <h3>2026 MTV &amp; TCO Hesabı</h3>
-              <p>
-                Elektrikli vs. benzinli/hibrit araçların 5 yıllık yakıt, şarj, bakım ve vergi
-                amortisman hesabı.
-              </p>
-            </Link>
-
-            <Link href="/piyasa" className="hm-tool">
-              <div className="hm-tool__top">
-                <span className="hm-tool__num">Top 10</span>
-                <ArrowUpRight size={15} className="hm-tool__ico" aria-hidden="true" />
-              </div>
-              <h3>Piyasa Endeksi &amp; Raporlar</h3>
-              <p>
-                Türkiye sıfır km fiyat ortalamaları, yakıt payları, en ucuz otomatik/EV listeleri ve
-                marka sıralaması.
-              </p>
-            </Link>
+            </div>
+            <div className="hm-close__act">
+              {isAuthenticated ? (
+                <>
+                  <Link href="/favorilerim" className="hm-btn hm-btn--solid">
+                    <span>Garajıma Git</span>
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                  <Link href="/profil" className="hm-close__sublink">
+                    Profil ve alarmlarımı yönet
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link href="/register" className="hm-btn hm-btn--solid">
+                    <span>Ücretsiz Hesap Oluştur</span>
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                  <Link href="/login" className="hm-close__sublink">
+                    Zaten üye misiniz? Giriş yapın
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
       <style jsx global>{`
-        .hm-page {
-          --hm-em: #34d399;
+        /* ── Locked Homepage Tokens (Dark Obsidian Default / Porcelain Light) ── */
+        .hm-studio {
+          --hm-ground: var(--bg-main);
+          --hm-panel: var(--bg-card);
+          --hm-panel-soft: #111113;
+          --hm-panel-band: rgba(255, 255, 255, 0.018);
           --hm-rule: rgba(255, 255, 255, 0.08);
-          --hm-rule-strong: rgba(255, 255, 255, 0.18);
-          --hm-surface: #101011;
-          --hm-surface-hover: #141416;
-          --hm-ink-2: #a3a3a3;
-          --hm-ink-3: #7d7d7d;
-
-          min-height: 100vh;
+          --hm-rule-strong: rgba(255, 255, 255, 0.16);
+          --hm-ink: var(--fg-primary);
+          --hm-ink-2: var(--fg-secondary);
+          --hm-ink-3: #8c8c8c;
+          --hm-em: var(--accent-success);
+          --hm-em-soft: var(--accent-success-soft);
+          --hm-danger: var(--accent-danger);
+          --hm-danger-soft: var(--accent-danger-soft);
+          --hm-amber: var(--accent-amber);
+          --hm-info: var(--accent-info);
+          --hm-stage: radial-gradient(ellipse 72% 58% at 50% 66%, rgba(255, 255, 255, 0.06), transparent 72%);
+          color: var(--hm-ink);
+          font-variant-numeric: tabular-nums;
           overflow-x: clip;
         }
 
-        [data-theme='light'] .hm-page {
-          --hm-em: #047857;
-          --hm-rule: rgba(24, 24, 21, 0.11);
-          --hm-rule-strong: rgba(24, 24, 21, 0.22);
-          --hm-surface: #ffffff;
-          --hm-surface-hover: #f8f7f4;
+        [data-theme='light'] .hm-studio {
+          --hm-panel: #ffffff;
+          --hm-panel-soft: #f8f7f4;
+          --hm-panel-band: #eae8e1;
+          --hm-rule: rgba(24, 24, 21, 0.1);
+          --hm-rule-strong: rgba(24, 24, 21, 0.2);
+          --hm-ink: #141412;
           --hm-ink-2: #474641;
           --hm-ink-3: #6b6962;
+          --hm-em: #047857;
+          --hm-em-soft: #e6f4ee;
+          --hm-danger: #b91c1c;
+          --hm-danger-soft: #fdecec;
+          --hm-amber: #b45309;
+          --hm-info: #1d4ed8;
+          --hm-stage: radial-gradient(ellipse 74% 58% at 50% 66%, #f1efe9 0%, transparent 74%);
         }
 
-        [data-theme='light'] .hm-search {
-          box-shadow: var(--shadow-md);
-        }
-
-        [data-theme='light'] .hm-lead-card,
-        [data-theme='light'] .hm-side-list {
-          box-shadow: var(--shadow-md);
-        }
-
-        [data-theme='light'] .hm-lead-card__stage {
-          background: radial-gradient(ellipse 76% 58% at 50% 64%, #f1efe9 0%, transparent 74%);
-          border-radius: 12px;
-        }
-
-        [data-theme='light'] .hm-side-row__thumb {
-          background: radial-gradient(ellipse 84% 66% at 50% 64%, #f1efe9 0%, transparent 76%);
-          border-radius: 8px;
-        }
-
-        [data-theme='light'] .hm-btn-ghost {
-          background: #f8f7f4;
-          border-color: rgba(24, 24, 21, 0.14);
-        }
-
-        [data-theme='light'] .hm-btn-ghost:hover {
-          background: #eae8e1;
-          border-color: rgba(24, 24, 21, 0.26);
-        }
-
-        [data-theme='light'] .hm-tool:hover {
-          background: #ffffff;
-          box-shadow: var(--shadow-md);
-        }
-
-        .hm-inner {
+        .hm-wrap {
           max-width: 1200px;
           margin: 0 auto;
           padding: 0 1.5rem;
         }
 
-        .hm-mark {
-          background: rgba(16, 185, 129, 0.22);
-          color: inherit;
-          border-radius: 2px;
-          padding: 0 2px;
-        }
-
-        /* ── 1. Hero Masthead ── */
-        .hm-hero {
-          padding: 7.75rem 0 3.25rem;
-        }
-
-        .hm-hero__grid {
+        /* ── Split Studio Grid ── */
+        .hm-split {
           display: grid;
-          grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
           gap: 2.5rem 3.5rem;
-          align-items: end;
+          align-items: center;
         }
 
-        .hm-hero__main {
+        .hm-split--hero {
+          grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+          align-items: start;
+        }
+
+        .hm-col {
           min-width: 0;
         }
 
-        .hm-title {
+        /* ── Typography (Roman Display, Zero Italic Headers) ── */
+        .hm-h1 {
           font-family: var(--font-display);
-          font-size: clamp(2.2rem, 4.4vw, 3.45rem);
+          font-size: clamp(2.2rem, 4.1vw, 3.45rem);
           font-weight: 800;
           font-style: normal;
-          letter-spacing: -0.035em;
-          line-height: 1.05;
-          color: var(--fg-primary);
-          max-width: 16ch;
+          letter-spacing: -0.032em;
+          line-height: 1.06;
+          color: var(--hm-ink);
+          text-wrap: balance;
           overflow-wrap: anywhere;
+          margin: 0;
         }
 
-        .hm-subtitle {
-          margin-top: 1rem;
+        .hm-h2 {
+          font-family: var(--font-display);
+          font-size: clamp(1.6rem, 2.7vw, 2.25rem);
+          font-weight: 800;
+          font-style: normal;
+          letter-spacing: -0.028em;
+          line-height: 1.14;
+          color: var(--hm-ink);
+          text-wrap: balance;
+          overflow-wrap: anywhere;
+          margin: 0;
+        }
+
+        .hm-h3 {
+          font-family: var(--font-display);
+          font-size: 1.15rem;
+          font-weight: 800;
+          font-style: normal;
+          letter-spacing: -0.02em;
+          color: var(--hm-ink);
+          margin: 0;
+        }
+
+        .hm-lead {
+          margin: 1.15rem 0 0;
           max-width: 54ch;
-          font-size: 0.98rem;
-          line-height: 1.6;
+          font-size: 1.02rem;
+          line-height: 1.65;
           color: var(--hm-ink-2);
         }
 
-        .hm-search-wrap {
-          position: relative;
-          margin-top: 1.75rem;
-          max-width: 580px;
-        }
-
-        .hm-search {
-          display: flex;
-          align-items: center;
-          gap: 0.65rem;
-          height: 50px;
-          padding: 0 0.45rem 0 1rem;
-          border-radius: 12px;
-          border: 1px solid var(--hm-rule-strong);
-          background: var(--hm-surface);
-          transition: border-color 0.16s ease;
-        }
-
-        .hm-search:focus-within {
-          border-color: var(--fg-primary);
-        }
-
-        .hm-search__ico {
-          color: var(--hm-ink-3);
-          flex-shrink: 0;
-        }
-
-        .hm-search input {
-          flex: 1;
-          min-width: 0;
-          height: 100%;
-          border: none;
-          outline: none;
-          background: transparent;
-          color: var(--fg-primary);
-          font-family: var(--font-body);
-          font-size: 0.92rem;
-        }
-
-        .hm-search input::placeholder {
-          color: var(--hm-ink-3);
-        }
-
-        .hm-search__clear {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          width: 28px;
-          height: 28px;
-          border: none;
-          background: transparent;
+        .hm-p {
+          margin: 0.95rem 0 0;
+          max-width: 56ch;
+          font-size: 0.95rem;
+          line-height: 1.68;
           color: var(--hm-ink-2);
-          cursor: pointer;
         }
 
-        .hm-search__submit {
-          height: 36px;
-          padding: 0 1.15rem;
-          border-radius: 8px;
-          border: none;
-          background: var(--fg-primary);
-          color: var(--bg-main);
-          font-family: var(--font-body);
-          font-size: 0.84rem;
-          font-weight: 700;
-          white-space: nowrap;
-          cursor: pointer;
-          transition: opacity 0.15s ease;
+        /* ── Band 1: Hero ── */
+        .hm-hero {
+          padding: 7.75rem 0 4.25rem;
         }
 
-        .hm-search__submit:hover {
-          opacity: 0.88;
+        .hm-hero__copy {
+          padding-top: 0.65rem;
         }
 
-        .hm-dropdown {
-          background: var(--sr-dropdown-bg, #131313) !important;
-          opacity: 1 !important;
-        }
-
-        .hm-quick {
+        .hm-actions {
           display: flex;
           flex-wrap: wrap;
           align-items: center;
-          gap: 0.45rem 0.85rem;
-          margin-top: 0.95rem;
-          font-size: 0.8rem;
+          gap: 0.7rem;
+          margin-top: 1.85rem;
         }
 
-        .hm-quick__label {
-          color: var(--hm-ink-3);
-        }
-
-        .hm-quick__link {
-          color: var(--hm-ink-2);
-          text-decoration: none;
-          font-weight: 500;
-          white-space: nowrap;
-          transition: color 0.15s ease;
-        }
-
-        .hm-quick__link:hover {
-          color: var(--fg-primary);
-        }
-
-        .hm-quick__all {
+        .hm-btn {
           display: inline-flex;
           align-items: center;
-          gap: 3px;
-          color: var(--hm-em);
-          font-weight: 650;
+          justify-content: center;
+          gap: 0.5rem;
+          height: 44px;
+          padding: 0 1.25rem;
+          border-radius: 10px;
+          font-family: var(--font-body);
+          font-size: 0.87rem;
+          font-weight: 700;
           white-space: nowrap;
           text-decoration: none;
+          cursor: pointer;
+          transition: opacity 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
         }
 
-        /* Right Hairline 2×2 Telemetry */
-        .hm-telemetry {
-          min-width: 0;
+        .hm-btn--solid {
+          background: var(--hm-ink);
+          color: var(--hm-ground);
+          border: 1px solid var(--hm-ink);
         }
 
-        .hm-telemetry__grid {
+        .hm-btn--solid:hover {
+          opacity: 0.88;
+        }
+
+        .hm-btn--outline {
+          background: transparent;
+          color: var(--hm-ink);
+          border: 1px solid var(--hm-rule-strong);
+        }
+
+        .hm-btn--outline:hover {
+          background: var(--hm-panel-soft);
+          border-color: var(--hm-ink);
+        }
+
+        .hm-btn--full {
+          width: 100%;
+        }
+
+        .hm-truth {
           display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          margin: 2.5rem 0 0;
           border-top: 1px solid var(--hm-rule);
           border-bottom: 1px solid var(--hm-rule);
         }
 
-        .hm-telemetry__cell {
-          padding: 1.15rem 1.1rem;
+        .hm-truth__cell {
+          padding: 1rem 0.85rem;
           display: flex;
           flex-direction: column;
-          gap: 0.25rem;
+          gap: 0.22rem;
           min-width: 0;
         }
 
-        .hm-telemetry__cell:nth-child(odd) {
+        .hm-truth__cell:first-child {
           padding-left: 0;
         }
 
-        .hm-telemetry__cell:nth-child(even) {
-          border-left: 1px solid var(--hm-rule);
+        .hm-truth__cell:last-child {
           padding-right: 0;
         }
 
-        .hm-telemetry__cell:nth-child(n + 3) {
-          border-top: 1px solid var(--hm-rule);
+        .hm-truth__cell + .hm-truth__cell {
+          border-left: 1px solid var(--hm-rule);
         }
 
-        .hm-telemetry__cell dt {
-          font-size: 0.74rem;
+        .hm-truth__cell dt {
+          font-size: 0.72rem;
           font-weight: 500;
           color: var(--hm-ink-3);
+          white-space: nowrap;
         }
 
-        .hm-telemetry__cell dd {
+        .hm-truth__cell dd {
+          margin: 0;
           font-family: var(--font-mono);
-          font-size: 1.38rem;
-          font-weight: 750;
-          font-variant-numeric: tabular-nums;
+          font-size: 1.32rem;
+          font-weight: 800;
           letter-spacing: -0.025em;
-          color: var(--fg-primary);
+          color: var(--hm-ink);
           line-height: 1.15;
         }
 
-        .hm-telemetry__em {
+        .hm-truth__cell span {
+          font-size: 0.72rem;
+          color: var(--hm-ink-3);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .hm-val-em {
           color: var(--hm-em) !important;
         }
 
-        .hm-telemetry__sub {
-          font-size: 0.74rem;
-          color: var(--hm-ink-3);
+        /* ── Proof Containers (Zero Fake Chrome) ── */
+        .hm-proof,
+        .hm-ledger-panel,
+        .hm-alert-demo {
+          border-radius: 16px;
+          border: 1px solid var(--hm-rule-strong);
+          background: var(--hm-panel);
+          padding: 1.25rem 1.35rem;
         }
 
-        .hm-telemetry__link {
-          font-size: 0.74rem;
+        .hm-proof__bar,
+        .hm-ledger-panel__head,
+        .hm-alert-demo__head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem;
+          flex-wrap: wrap;
+          padding-bottom: 0.95rem;
+          border-bottom: 1px solid var(--hm-rule);
+        }
+
+        .hm-seg {
+          display: inline-flex;
+          align-items: center;
+          gap: 3px;
+          padding: 3px;
+          border-radius: 10px;
+          border: 1px solid var(--hm-rule);
+          background: var(--hm-panel-soft);
+        }
+
+        .hm-seg__btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          height: 32px;
+          padding: 0 0.8rem;
+          border-radius: 7px;
+          border: none;
+          background: transparent;
+          color: var(--hm-ink-2);
+          font-family: var(--font-body);
+          font-size: 0.79rem;
           font-weight: 600;
+          white-space: nowrap;
+          cursor: pointer;
+          transition: background-color 0.14s ease, color 0.14s ease;
+        }
+
+        .hm-seg__btn:not(.hm-seg__btn--on):hover {
+          color: var(--hm-ink);
+        }
+
+        .hm-seg__btn.hm-seg__btn--on,
+        .hm-seg__btn.hm-seg__btn--on:hover {
+          background: var(--hm-ink);
+          color: var(--hm-ground);
+          font-weight: 700;
+        }
+
+        .hm-proof__right {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.65rem;
+          flex-wrap: wrap;
+        }
+
+        .hm-stepper {
+          display: inline-flex;
+          align-items: center;
+          gap: 2px;
+          padding: 2px;
+          border-radius: 8px;
+          border: 1px solid var(--hm-rule);
+          background: var(--hm-panel-soft);
+        }
+
+        .hm-stepper__btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 24px;
+          height: 24px;
+          border-radius: 6px;
+          border: none;
+          background: transparent;
+          color: var(--hm-ink-2);
+          cursor: pointer;
+          transition: background-color 0.14s ease, color 0.14s ease;
+        }
+
+        .hm-stepper__btn:hover {
+          background: var(--hm-panel);
+          color: var(--hm-ink);
+        }
+
+        .hm-stepper__btn:focus-visible {
+          outline: 2px solid var(--hm-em);
+          outline-offset: 1px;
+        }
+
+        .hm-stepper__count {
+          padding: 0 5px;
+          font-family: var(--font-mono);
+          font-size: 0.7rem;
+          font-weight: 700;
+          color: var(--hm-ink-3);
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+        }
+
+        .hm-text-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.3rem;
+          font-size: 0.79rem;
+          font-weight: 650;
           color: var(--hm-em);
           text-decoration: none;
-          width: fit-content;
+          white-space: nowrap;
         }
 
-        .hm-telemetry__link:hover {
+        .hm-text-link:hover {
           text-decoration: underline;
           text-underline-offset: 3px;
         }
 
-        /* ── 2. Brand Marquee Band ── */
-        .hm-brands-band {
+        /* ── Live Vehicle Specimen ── */
+        .hm-specimen {
+          padding-top: 1.05rem;
+          display: flex;
+          flex-direction: column;
+          gap: 0.9rem;
+        }
+
+        .hm-specimen__focus {
+          display: flex;
+          flex-direction: column;
+          gap: 0.9rem;
+          animation: hmFocusSwap 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .hm-specimen__head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem;
+        }
+
+        .hm-specimen__brand {
+          display: flex;
+          align-items: center;
+          gap: 0.7rem;
+          min-width: 0;
+        }
+
+        .hm-specimen__brand .card-icon {
+          width: 34px;
+          height: 34px;
+          min-width: 34px;
+          margin: 0;
+        }
+
+        .hm-specimen__brand .brand-logo-box--wide {
+          width: 48px;
+          height: 26px;
+          min-width: 48px;
+        }
+
+        .hm-mono-muted {
+          display: block;
+          font-family: var(--font-mono);
+          font-size: 0.69rem;
+          font-weight: 600;
+          color: var(--hm-ink-3);
+          letter-spacing: 0.03em;
+        }
+
+        .hm-specimen__name {
+          display: block;
+          font-family: var(--font-display);
+          font-size: 1.15rem;
+          font-weight: 800;
+          letter-spacing: -0.02em;
+          color: var(--hm-ink);
+          text-decoration: none;
+          line-height: 1.2;
+        }
+
+        .hm-specimen__name:hover {
+          text-decoration: underline;
+          text-underline-offset: 3px;
+        }
+
+        .hm-pill-em {
+          display: inline-flex;
+          align-items: center;
+          padding: 4px 9px;
+          border-radius: 99px;
+          background: var(--hm-em-soft);
+          color: var(--hm-em);
+          font-family: var(--font-mono);
+          font-size: 0.72rem;
+          font-weight: 700;
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+
+        .hm-specimen__stage {
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          height: 185px;
+          border-radius: 12px;
+          background: var(--hm-stage);
+          overflow: hidden;
+          text-decoration: none;
+        }
+
+        .hm-specimen__stage img {
+          transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .hm-specimen__stage:hover img {
+          transform: scale(1.03);
+        }
+
+        .hm-specimen__price-row {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 1rem;
+        }
+
+        .hm-specimen__trim {
+          min-width: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
+
+        .hm-specimen__trim strong {
+          font-size: 0.84rem;
+          font-weight: 700;
+          color: var(--hm-ink);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .hm-specimen__trim span {
+          font-size: 0.75rem;
+          color: var(--hm-ink-3);
+        }
+
+        .hm-specimen__prices {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          flex-shrink: 0;
+        }
+
+        .hm-strike {
+          font-family: var(--font-mono);
+          font-size: 0.74rem;
+          color: var(--hm-ink-3);
+          text-decoration: line-through;
+        }
+
+        .hm-price-lg {
+          font-family: var(--font-display);
+          font-size: 1.38rem;
+          font-weight: 800;
+          letter-spacing: -0.025em;
+          color: var(--hm-ink);
+          line-height: 1.12;
+        }
+
+        .hm-price-md {
+          font-family: var(--font-display);
+          font-size: 1.15rem;
+          font-weight: 800;
+          letter-spacing: -0.02em;
+          color: var(--hm-ink);
+          white-space: nowrap;
+        }
+
+        .hm-tax-mini {
+          display: flex;
+          flex-direction: column;
+          gap: 0.45rem;
+          padding: 0.75rem 0.85rem;
+          border-radius: 10px;
+          background: var(--hm-panel-soft);
+          border: 1px solid var(--hm-rule);
+        }
+
+        .hm-tax-mini__bar {
+          display: flex;
+          height: 6px;
+          border-radius: 99px;
+          overflow: hidden;
+          gap: 2px;
+        }
+
+        .hm-tax-mini__base {
+          background: var(--hm-em);
+        }
+
+        .hm-tax-mini__otv {
+          background: var(--hm-amber);
+        }
+
+        .hm-tax-mini__kdv {
+          background: var(--hm-info);
+        }
+
+        .hm-tax-mini__legend {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: space-between;
+          gap: 0.35rem 0.75rem;
+          font-size: 0.71rem;
+          color: var(--hm-ink-3);
+        }
+
+        .hm-tax-mini__legend b {
+          font-family: var(--font-mono);
+          font-weight: 700;
+          color: var(--hm-ink);
+        }
+
+        .hm-specimen__list {
+          display: flex;
+          flex-direction: column;
+          border-top: 1px solid var(--hm-rule);
+          margin-top: 0.1rem;
+        }
+
+        .hm-mini-row {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem;
+          padding: 0.7rem 0.4rem;
+          border: 0;
+          border-bottom: 1px solid var(--hm-rule);
+          background: transparent;
+          text-align: left;
+          font: inherit;
+          color: inherit;
+          cursor: pointer;
+          text-decoration: none;
+          transition: background-color 0.14s ease;
+        }
+
+        .hm-mini-row:focus-visible {
+          outline: 2px solid var(--hm-em);
+          outline-offset: -2px;
+          border-radius: 8px;
+        }
+
+        .hm-mini-row:last-child {
+          border-bottom: none;
+          padding-bottom: 0.15rem;
+        }
+
+        .hm-mini-row:hover {
+          background: var(--hm-panel-soft);
+          border-radius: 8px;
+        }
+
+        .hm-mini-row__left {
+          display: flex;
+          align-items: center;
+          gap: 0.65rem;
+          min-width: 0;
+        }
+
+        .hm-mini-row__left .card-icon {
+          width: 24px;
+          height: 24px;
+          min-width: 24px;
+          margin: 0;
+        }
+
+        .hm-mini-row__left .brand-logo-box--wide {
+          width: 36px;
+          height: 20px;
+          min-width: 36px;
+        }
+
+        .hm-mini-row__text {
+          min-width: 0;
+          display: flex;
+          flex-direction: column;
+        }
+
+        .hm-mini-row__text strong {
+          font-size: 0.83rem;
+          font-weight: 700;
+          color: var(--hm-ink);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .hm-mini-row__text span {
+          font-size: 0.72rem;
+          color: var(--hm-ink-3);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .hm-mini-row__right {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          flex-shrink: 0;
+        }
+
+        .hm-mini-row__right strong {
+          font-family: var(--font-mono);
+          font-size: 0.84rem;
+          font-weight: 700;
+          color: var(--hm-ink);
+        }
+
+        .hm-mini-row__right span {
+          font-family: var(--font-mono);
+          font-size: 0.7rem;
+          color: var(--hm-ink-3);
+        }
+
+        /* ── Band 2: OEM Logo Strip ── */
+        .hm-brand-band {
           border-top: 1px solid var(--hm-rule);
           border-bottom: 1px solid var(--hm-rule);
-          padding: 0.5rem 0;
+          padding: 0.35rem 0;
         }
 
-        .hm-brands-band .lp-brand-strip {
+        .hm-brand-band .lp-brand-strip {
           max-width: 1200px;
           margin: 0 auto;
-          padding: 1.25rem 1.5rem;
+          padding: 1.1rem 1.5rem;
         }
 
-        .hm-brands-band .lp-brand-strip__label {
+        .hm-brand-band .lp-brand-strip__label {
           display: none;
         }
 
-        .hm-brands-band .logoloop--fade::before,
-        .hm-brands-band .logoloop--fade::after {
+        .hm-brand-band .logoloop--fade::before,
+        .hm-brand-band .logoloop--fade::after {
           display: none;
         }
 
-        .hm-brands-band .logoloop {
+        .hm-brand-band .logoloop {
           -webkit-mask-image: linear-gradient(
             to right,
             transparent 0%,
@@ -1086,668 +1848,1014 @@ export function HomeClient({ initialBrands, totalTrims, deals }: HomeClientProps
           );
         }
 
-        /* ── 3. Compact Curated Fırsatlar Desk ── */
-        .hm-section {
-          padding: 3.75rem 0 2.5rem;
+        /* ── Band 3 & 4: Alternating Split Studio Sections ── */
+        .hm-band {
+          padding: 5.5rem 0;
         }
 
-        .hm-sec-head {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: flex-end;
-          justify-content: space-between;
-          gap: 1rem 2rem;
+        .hm-band--alt {
+          background: var(--hm-panel-band);
+          border-top: 1px solid var(--hm-rule);
           border-bottom: 1px solid var(--hm-rule);
-          padding-bottom: 0;
-          margin-bottom: 1.5rem;
         }
 
-        .hm-sec-head__left {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: baseline;
-          gap: 0.75rem 2.25rem;
-          min-width: 0;
-        }
-
-        .hm-sec-title {
-          font-family: var(--font-display);
-          font-size: clamp(1.35rem, 2.2vw, 1.7rem);
-          font-weight: 800;
-          font-style: normal;
-          letter-spacing: -0.025em;
-          color: var(--fg-primary);
-          padding-bottom: 0.8rem;
-          white-space: nowrap;
-        }
-
-        .hm-tabs {
-          display: flex;
-          align-items: center;
-          gap: 1.35rem;
-          overflow-x: auto;
-          scrollbar-width: none;
-        }
-
-        .hm-tabs::-webkit-scrollbar {
-          display: none;
-        }
-
-        .hm-tab {
-          position: relative;
-          display: inline-flex;
-          align-items: center;
-          gap: 0.42rem;
-          padding: 0.35rem 0 0.85rem;
-          border: none;
-          background: transparent;
-          color: var(--hm-ink-2);
-          font-family: var(--font-body);
-          font-size: 0.86rem;
-          font-weight: 550;
-          white-space: nowrap;
-          cursor: pointer;
-          transition: color 0.15s ease;
-        }
-
-        .hm-tab:hover {
-          color: var(--fg-primary);
-        }
-
-        .hm-tab--on {
-          color: var(--fg-primary);
-          font-weight: 700;
-        }
-
-        .hm-tab--on::after {
-          content: '';
-          position: absolute;
-          left: 0;
-          right: 0;
-          bottom: -1px;
-          height: 2px;
-          background: var(--fg-primary);
-        }
-
-        .hm-tab__cnt {
-          font-family: var(--font-mono);
-          font-size: 0.72rem;
-          font-weight: 600;
-          font-variant-numeric: tabular-nums;
-          color: var(--hm-ink-3);
-        }
-
-        .hm-tab--on .hm-tab__cnt {
-          color: var(--fg-primary);
-        }
-
-        .hm-all-link {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.3rem;
-          padding-bottom: 0.85rem;
-          font-size: 0.82rem;
-          font-weight: 650;
-          color: var(--hm-em);
-          white-space: nowrap;
-          text-decoration: none;
-        }
-
-        .hm-all-link:hover {
-          text-decoration: underline;
-          text-underline-offset: 3px;
-        }
-
-        .hm-otv-caption {
-          margin: -0.65rem 0 1.25rem;
-          font-size: 0.8rem;
-          color: var(--hm-ink-2);
-          line-height: 1.5;
-        }
-
-        .hm-otv-caption strong {
-          color: var(--fg-primary);
-        }
-
-        /* 2-Column Balanced 4-Car Desk */
-        .hm-desk {
-          display: grid;
-          grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-          gap: 1.25rem;
-          align-items: stretch;
-        }
-
-        .hm-lead-card {
-          display: flex;
-          flex-direction: column;
-          padding: 1.5rem 1.65rem;
-          border-radius: 14px;
-          border: 1px solid var(--hm-rule);
-          background: var(--hm-surface);
-          min-width: 0;
-        }
-
-        .hm-lead-card__top {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 0.75rem;
-        }
-
-        .hm-lead-card__tag {
-          font-family: var(--font-mono);
-          font-size: 0.7rem;
-          font-weight: 700;
-          letter-spacing: 0.08em;
-          color: var(--hm-ink-3);
-        }
-
-        .hm-delta {
-          font-family: var(--font-mono);
-          font-size: 0.76rem;
-          font-weight: 700;
-          font-variant-numeric: tabular-nums;
-          color: var(--hm-em);
-          white-space: nowrap;
-        }
-
-        .hm-lead-card__stage {
-          position: relative;
-          height: 205px;
-          margin: 0.9rem 0 1rem;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-
-        .hm-lead-card__stage img {
-          transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .hm-lead-card__stage:hover img {
-          transform: scale(1.03);
-        }
-
-        .hm-lead-card__foot {
-          display: flex;
-          align-items: flex-end;
-          justify-content: space-between;
-          gap: 1rem;
-          padding-top: 1rem;
+        .hm-facts {
+          margin: 1.6rem 0 0;
           border-top: 1px solid var(--hm-rule);
         }
 
-        .hm-lead-card__meta {
+        .hm-facts__row {
           display: flex;
-          flex-direction: column;
-          min-width: 0;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 1rem;
+          padding: 0.78rem 0;
+          border-bottom: 1px solid var(--hm-rule);
         }
 
-        .hm-mono-brand {
-          font-family: var(--font-mono);
-          font-size: 0.7rem;
-          font-weight: 700;
-          letter-spacing: 0.07em;
-          text-transform: uppercase;
-          color: var(--hm-ink-3);
-        }
-
-        .hm-lead-card__model {
-          margin-top: 0.18rem;
-          font-family: var(--font-display);
-          font-size: 1.45rem;
-          font-weight: 800;
-          letter-spacing: -0.02em;
-          color: var(--fg-primary);
-          text-decoration: none;
-          line-height: 1.15;
-        }
-
-        .hm-lead-card__model:hover {
-          text-decoration: underline;
-          text-underline-offset: 3px;
-        }
-
-        .hm-lead-card__trim {
-          margin-top: 0.2rem;
-          font-size: 0.82rem;
+        .hm-facts__row dt {
+          font-size: 0.84rem;
           color: var(--hm-ink-2);
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
         }
 
-        .hm-lead-card__price-box {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-end;
-          text-align: right;
-          flex-shrink: 0;
-        }
-
-        .hm-old {
+        .hm-facts__row dd {
+          margin: 0;
           font-family: var(--font-mono);
-          font-size: 0.73rem;
-          font-variant-numeric: tabular-nums;
-          color: var(--hm-ink-3);
-          text-decoration: line-through;
-        }
-
-        .hm-lead-card__price {
-          font-family: var(--font-display);
-          font-size: 1.45rem;
-          font-weight: 800;
-          font-variant-numeric: tabular-nums;
-          letter-spacing: -0.02em;
-          color: var(--fg-primary);
-          line-height: 1.15;
-        }
-
-        .hm-otv-est {
-          margin-top: 2px;
-          font-family: var(--font-mono);
-          font-size: 0.74rem;
+          font-size: 0.86rem;
           font-weight: 700;
-          color: var(--hm-em);
+          color: var(--hm-ink);
+          text-align: right;
         }
 
-        .hm-lead-card__actions {
+        .hm-chips {
           display: flex;
           flex-wrap: wrap;
-          align-items: center;
           gap: 0.55rem;
-          margin-top: 1.15rem;
+          margin-top: 1.6rem;
         }
 
-        .hm-btn-primary {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.45rem;
-          padding: 0.62rem 1.05rem;
-          border-radius: 9px;
-          background: var(--fg-primary);
-          color: var(--bg-main);
-          font-size: 0.82rem;
-          font-weight: 700;
-          white-space: nowrap;
-          text-decoration: none;
-          transition: opacity 0.15s ease;
-        }
-
-        .hm-btn-primary:hover {
-          opacity: 0.88;
-        }
-
-        .hm-btn-ghost {
+        .hm-chip-link {
           display: inline-flex;
           align-items: center;
           gap: 0.4rem;
-          padding: 0.6rem 0.92rem;
-          border-radius: 9px;
-          border: 1px solid var(--hm-rule);
-          color: var(--fg-primary);
-          font-size: 0.82rem;
-          font-weight: 600;
+          height: 36px;
+          padding: 0 0.95rem;
+          border-radius: 99px;
+          border: 1px solid var(--hm-rule-strong);
+          background: transparent;
+          color: var(--hm-ink);
+          font-size: 0.8rem;
+          font-weight: 650;
           white-space: nowrap;
           text-decoration: none;
-          transition: border-color 0.15s ease, background 0.15s ease;
+          transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
-        .hm-btn-ghost:hover {
-          border-color: var(--hm-rule-strong);
-          background: var(--hm-surface-hover);
+        .hm-chip-link:hover {
+          background: var(--hm-panel-soft);
+          border-color: var(--hm-ink);
         }
 
-        /* Right Side: 3 Compact Hairline Rows */
-        .hm-side-list {
+        /* ── Live Price Moves Ledger ── */
+        .hm-panel-title {
+          font-family: var(--font-display);
+          font-size: 0.96rem;
+          font-weight: 750;
+          color: var(--hm-ink);
+          margin: 0;
+        }
+
+        .hm-moves {
           display: flex;
           flex-direction: column;
-          border-radius: 14px;
-          border: 1px solid var(--hm-rule);
-          background: var(--hm-surface);
-          overflow: hidden;
-          min-width: 0;
         }
 
-        .hm-side-row {
-          display: grid;
-          grid-template-columns: 108px minmax(0, 1fr) auto 16px;
-          gap: 0.95rem;
+        .hm-move {
+          display: flex;
           align-items: center;
-          padding: 1rem 1.2rem;
+          justify-content: space-between;
+          gap: 1rem;
+          padding: 0.95rem 0.45rem;
           border-bottom: 1px solid var(--hm-rule);
           text-decoration: none;
-          flex: 1;
-          transition: background 0.15s ease;
+          transition: background-color 0.14s ease;
         }
 
-        .hm-side-row:hover {
-          background: var(--hm-surface-hover);
+        .hm-move:last-child {
+          border-bottom: none;
+          padding-bottom: 0.2rem;
         }
 
-        .hm-side-row__thumb {
-          position: relative;
-          width: 108px;
-          height: 62px;
+        .hm-move:hover {
+          background: var(--hm-panel-soft);
+          border-radius: 10px;
+        }
+
+        .hm-move__brand {
           display: flex;
           align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-
-        .hm-side-row__info {
-          display: flex;
-          flex-direction: column;
+          gap: 0.7rem;
           min-width: 0;
         }
 
-        .hm-side-row__model {
-          font-family: var(--font-display);
-          font-size: 1.02rem;
+        .hm-move__brand .card-icon {
+          width: 28px;
+          height: 28px;
+          min-width: 28px;
+          margin: 0;
+        }
+
+        .hm-move__brand .brand-logo-box--wide {
+          width: 40px;
+          height: 22px;
+          min-width: 40px;
+        }
+
+        .hm-move__info {
+          min-width: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
+
+        .hm-move__info strong {
+          font-size: 0.88rem;
           font-weight: 750;
-          color: var(--fg-primary);
+          color: var(--hm-ink);
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
-          margin-top: 1px;
         }
 
-        .hm-side-row__trim {
-          font-size: 0.78rem;
-          color: var(--hm-ink-2);
+        .hm-move__info span {
+          font-size: 0.74rem;
+          color: var(--hm-ink-3);
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
-          margin-top: 2px;
         }
 
-        .hm-side-row__price-col {
+        .hm-move__nums {
           display: flex;
           flex-direction: column;
           align-items: flex-end;
-          text-align: right;
-          gap: 1px;
+          gap: 0.25rem;
           flex-shrink: 0;
         }
 
-        .hm-side-row__price {
+        .hm-move__badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 2px 7px;
+          border-radius: 6px;
           font-family: var(--font-mono);
-          font-size: 0.96rem;
-          font-weight: 750;
-          font-variant-numeric: tabular-nums;
-          color: var(--fg-primary);
+          font-size: 0.7rem;
+          font-weight: 700;
           white-space: nowrap;
         }
 
-        .hm-side-row__spec {
-          font-size: 0.72rem;
-          color: var(--hm-ink-3);
-          white-space: nowrap;
+        .hm-move__badge--down {
+          background: var(--hm-em-soft);
+          color: var(--hm-em);
         }
 
-        .hm-side-row__arrow {
-          color: var(--hm-ink-3);
-          transition: color 0.15s ease, transform 0.15s ease;
+        .hm-move__badge--up {
+          background: var(--hm-danger-soft);
+          color: var(--hm-danger);
         }
 
-        .hm-side-row:hover .hm-side-row__arrow {
-          color: var(--fg-primary);
-          transform: translate(2px, -2px);
+        .hm-move__prices {
+          display: flex;
+          align-items: baseline;
+          gap: 0.45rem;
         }
 
-        .hm-side-more {
+        .hm-move__prices strong {
+          font-family: var(--font-mono);
+          font-size: 0.9rem;
+          font-weight: 800;
+          color: var(--hm-ink);
+        }
+
+        /* ── Band 4: Interactive Decision Proof ── */
+        .hm-tool-pane {
+          padding-top: 1.1rem;
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .hm-tool-pane__top {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 0.75rem;
-          padding: 0.9rem 1.2rem;
-          font-size: 0.82rem;
-          font-weight: 650;
-          color: var(--fg-primary);
-          text-decoration: none;
-          transition: background 0.15s ease, color 0.15s ease;
         }
 
-        .hm-side-more:hover {
-          background: var(--hm-surface-hover);
-          color: var(--hm-em);
-        }
-
-        /* ── 4. 4-Column Hairline Tools Index ── */
-        .hm-tools {
-          padding: 2.25rem 0 5rem;
-        }
-
-        .hm-tools__head {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: baseline;
-          justify-content: space-between;
-          gap: 1rem;
-          margin-bottom: 0.5rem;
-        }
-
-        .hm-tools__grid {
+        .hm-tax-grid {
           display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          border-top: 1px solid var(--hm-rule);
-          border-bottom: 1px solid var(--hm-rule);
-        }
-
-        .hm-tool {
-          display: flex;
-          flex-direction: column;
-          padding: 1.5rem 1.35rem;
-          text-decoration: none;
-          min-width: 0;
-          transition: background 0.16s ease;
-        }
-
-        .hm-tool + .hm-tool {
-          border-left: 1px solid var(--hm-rule);
-        }
-
-        .hm-tool:first-child {
-          padding-left: 0;
-        }
-
-        .hm-tool:last-child {
-          padding-right: 0;
-        }
-
-        .hm-tool:hover {
-          background: var(--hm-surface);
-        }
-
-        .hm-tool:first-child:hover {
-          padding-left: 1rem;
-          margin-left: -1rem;
-        }
-
-        .hm-tool:last-child:hover {
-          padding-right: 1rem;
-          margin-right: -1rem;
-        }
-
-        .hm-tool__top {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: 0.9rem;
-        }
-
-        .hm-tool__num {
-          font-family: var(--font-mono);
-          font-size: 0.72rem;
-          font-weight: 700;
-          color: var(--hm-ink-3);
-        }
-
-        .hm-tool__ico {
-          color: var(--hm-ink-3);
-          transition: color 0.15s ease, transform 0.15s ease;
-        }
-
-        .hm-tool:hover .hm-tool__ico {
-          color: var(--hm-em);
-          transform: translate(2px, -2px);
-        }
-
-        .hm-tool h3 {
-          font-family: var(--font-display);
-          font-size: 1.02rem;
-          font-weight: 750;
-          color: var(--fg-primary);
-          margin-bottom: 0.45rem;
-        }
-
-        .hm-tool p {
-          font-size: 0.83rem;
-          line-height: 1.58;
-          color: var(--hm-ink-2);
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.65rem;
           margin: 0;
         }
 
-        /* Focus visible */
-        .hm-tab:focus-visible,
-        .hm-search__submit:focus-visible,
-        .hm-btn-primary:focus-visible,
-        .hm-btn-ghost:focus-visible,
-        .hm-side-row:focus-visible,
-        .hm-tool:focus-visible,
-        .hm-all-link:focus-visible {
-          outline: 2px solid var(--accent-success);
-          outline-offset: 2px;
+        .hm-tax-grid > div {
+          padding: 0.78rem 0.9rem;
+          border-radius: 10px;
+          background: var(--hm-panel-soft);
+          border: 1px solid var(--hm-rule);
         }
 
-        /* ── Responsive ── */
-        @media (max-width: 1024px) {
-          .hm-hero__grid {
+        .hm-tax-grid dt {
+          font-size: 0.72rem;
+          color: var(--hm-ink-3);
+        }
+
+        .hm-tax-grid dd {
+          margin: 0.25rem 0 0;
+          font-family: var(--font-mono);
+          font-size: 0.96rem;
+          font-weight: 800;
+          color: var(--hm-ink);
+        }
+
+        .hm-otv-callout {
+          display: flex;
+          align-items: flex-start;
+          gap: 0.65rem;
+          padding: 0.8rem 0.95rem;
+          border-radius: 10px;
+          background: var(--hm-em-soft);
+          color: var(--hm-em);
+          font-size: 0.79rem;
+          line-height: 1.45;
+        }
+
+        .hm-otv-callout svg {
+          flex-shrink: 0;
+          margin-top: 2px;
+        }
+
+        .hm-otv-callout strong {
+          display: block;
+          font-weight: 750;
+        }
+
+        .hm-otv-callout span {
+          color: var(--hm-ink-2);
+        }
+
+        .hm-otv-callout b {
+          font-family: var(--font-mono);
+          color: var(--hm-em);
+        }
+
+        .hm-tool-pane__foot {
+          padding-top: 0.65rem;
+          border-top: 1px solid var(--hm-rule);
+        }
+
+        .hm-cmp-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.75rem;
+        }
+
+        .hm-cmp-col {
+          padding: 0.9rem;
+          border-radius: 12px;
+          background: var(--hm-panel-soft);
+          border: 1px solid var(--hm-rule);
+          text-decoration: none;
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+          transition: border-color 0.15s ease;
+        }
+
+        .hm-cmp-col:hover {
+          border-color: var(--hm-rule-strong);
+        }
+
+        .hm-cmp-col__head {
+          display: flex;
+          align-items: center;
+          gap: 0.6rem;
+          min-width: 0;
+        }
+
+        .hm-cmp-col__head .card-icon {
+          width: 26px;
+          height: 26px;
+          min-width: 26px;
+          margin: 0;
+        }
+
+        .hm-cmp-col__head .brand-logo-box--wide {
+          width: 38px;
+          height: 20px;
+          min-width: 38px;
+        }
+
+        .hm-cmp-col__head strong {
+          display: block;
+          font-size: 0.92rem;
+          font-weight: 800;
+          color: var(--hm-ink);
+        }
+
+        .hm-cmp-col__rows {
+          display: flex;
+          flex-direction: column;
+          gap: 0.45rem;
+          border-top: 1px solid var(--hm-rule);
+          padding-top: 0.65rem;
+        }
+
+        .hm-cmp-col__rows > div {
+          display: flex;
+          justify-content: space-between;
+          gap: 0.5rem;
+          font-size: 0.78rem;
+        }
+
+        .hm-cmp-col__rows span {
+          color: var(--hm-ink-3);
+        }
+
+        .hm-cmp-col__rows b {
+          font-family: var(--font-mono);
+          font-weight: 700;
+          color: var(--hm-ink);
+        }
+
+        .hm-fuel-list {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .hm-fuel-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          padding: 0.8rem 0.4rem;
+          border-bottom: 1px solid var(--hm-rule);
+          text-decoration: none;
+        }
+
+        .hm-fuel-row:last-child {
+          border-bottom: none;
+        }
+
+        .hm-fuel-row:hover {
+          background: var(--hm-panel-soft);
+          border-radius: 8px;
+        }
+
+        .hm-fuel-row__head {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
+
+        .hm-fuel-row__head strong {
+          font-size: 0.88rem;
+          font-weight: 750;
+          color: var(--hm-ink);
+        }
+
+        .hm-fuel-row__head span {
+          font-size: 0.73rem;
+          color: var(--hm-ink-3);
+        }
+
+        .hm-fuel-row__nums {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 2px;
+          font-size: 0.75rem;
+          color: var(--hm-ink-3);
+        }
+
+        .hm-fuel-row__nums b {
+          font-family: var(--font-mono);
+          font-size: 0.86rem;
+          color: var(--hm-ink);
+        }
+
+        /* ── Band 5: Membership Perks & Live Alert Preview ── */
+        .hm-perks {
+          list-style: none;
+          margin: 1.7rem 0 0;
+          padding: 0;
+          border-top: 1px solid var(--hm-rule);
+        }
+
+        .hm-perks li {
+          display: flex;
+          align-items: flex-start;
+          gap: 0.85rem;
+          padding: 1rem 0;
+          border-bottom: 1px solid var(--hm-rule);
+        }
+
+        .hm-perks__ico {
+          color: var(--hm-em);
+          flex-shrink: 0;
+          margin-top: 2px;
+        }
+
+        .hm-perks strong {
+          display: block;
+          font-size: 0.92rem;
+          font-weight: 750;
+          color: var(--hm-ink);
+        }
+
+        .hm-perks p {
+          margin: 0.25rem 0 0;
+          font-size: 0.84rem;
+          line-height: 1.55;
+          color: var(--hm-ink-2);
+        }
+
+        .hm-alert-demo {
+          display: flex;
+          flex-direction: column;
+          gap: 1.05rem;
+        }
+
+        .hm-alert-demo__title {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          font-size: 0.9rem;
+          font-weight: 750;
+          color: var(--hm-ink);
+        }
+
+        .hm-alert-demo__title svg {
+          color: var(--hm-em);
+        }
+
+        .hm-alert-demo__tag {
+          padding: 3px 9px;
+          border-radius: 99px;
+          background: var(--hm-em-soft);
+          color: var(--hm-em);
+          font-size: 0.72rem;
+          font-weight: 700;
+          white-space: nowrap;
+        }
+
+        .hm-alert-demo__car {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          padding: 0.85rem 0.95rem;
+          border-radius: 12px;
+          background: var(--hm-panel-soft);
+          border: 1px solid var(--hm-rule);
+        }
+
+        .hm-alert-demo__car .card-icon {
+          width: 30px;
+          height: 30px;
+          min-width: 30px;
+          margin: 0;
+        }
+
+        .hm-alert-demo__car .brand-logo-box--wide {
+          width: 42px;
+          height: 22px;
+          min-width: 42px;
+        }
+
+        .hm-alert-demo__car-info {
+          min-width: 0;
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
+
+        .hm-alert-demo__car-info strong {
+          font-size: 0.9rem;
+          font-weight: 750;
+          color: var(--hm-ink);
+        }
+
+        .hm-alert-demo__car-info span {
+          font-size: 0.74rem;
+          color: var(--hm-ink-3);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .hm-alert-demo__now {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          flex-shrink: 0;
+        }
+
+        .hm-alert-demo__now small {
+          font-size: 0.69rem;
+          color: var(--hm-ink-3);
+        }
+
+        .hm-alert-demo__now b {
+          font-family: var(--font-mono);
+          font-size: 0.92rem;
+          font-weight: 800;
+          color: var(--hm-ink);
+        }
+
+        .hm-alert-demo__presets {
+          display: flex;
+          flex-direction: column;
+          gap: 0.5rem;
+        }
+
+        .hm-alert-demo__lbl {
+          font-size: 0.76rem;
+          font-weight: 600;
+          color: var(--hm-ink-2);
+        }
+
+        .hm-preset-row {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 0.45rem;
+        }
+
+        .hm-preset {
+          height: 36px;
+          border-radius: 9px;
+          border: 1px solid var(--hm-rule-strong);
+          background: transparent;
+          color: var(--hm-ink-2);
+          font-family: var(--font-mono);
+          font-size: 0.78rem;
+          font-weight: 700;
+          cursor: pointer;
+          white-space: nowrap;
+          transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+        }
+
+        .hm-preset:not(.hm-preset--on):hover {
+          border-color: var(--hm-ink);
+          color: var(--hm-ink);
+        }
+
+        .hm-preset.hm-preset--on,
+        .hm-preset.hm-preset--on:hover {
+          background: var(--hm-ink);
+          border-color: var(--hm-ink);
+          color: var(--hm-ground);
+        }
+
+        .hm-alert-demo__result {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem;
+          flex-wrap: wrap;
+          padding: 0.8rem 0.95rem;
+          border-radius: 10px;
+          border: 1px solid var(--hm-rule);
+          background: var(--hm-panel-soft);
+        }
+
+        .hm-alert-demo__result small {
+          display: block;
+          font-size: 0.71rem;
+          color: var(--hm-ink-3);
+        }
+
+        .hm-alert-demo__result strong {
+          display: block;
+          margin-top: 2px;
+          font-size: 0.85rem;
+          font-weight: 750;
+          color: var(--hm-ink);
+        }
+
+        .hm-notif-preview {
+          display: flex;
+          align-items: flex-start;
+          gap: 0.7rem;
+          padding: 0.8rem 0.95rem;
+          border-radius: 10px;
+          border: 1px solid rgba(16, 185, 129, 0.28);
+          background: var(--hm-em-soft);
+        }
+
+        .hm-notif-preview__dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 99px;
+          background: var(--hm-em);
+          flex-shrink: 0;
+          margin-top: 5px;
+        }
+
+        .hm-notif-preview__body {
+          min-width: 0;
+          flex: 1;
+        }
+
+        .hm-notif-preview__top {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 0.5rem;
+        }
+
+        .hm-notif-preview__top strong {
+          font-size: 0.78rem;
+          font-weight: 750;
+          color: var(--hm-em);
+        }
+
+        .hm-notif-preview__top span {
+          font-family: var(--font-mono);
+          font-size: 0.68rem;
+          color: var(--hm-ink-3);
+        }
+
+        .hm-notif-preview__body p {
+          margin: 0.25rem 0 0;
+          font-size: 0.79rem;
+          line-height: 1.45;
+          color: var(--hm-ink);
+        }
+
+        /* ── Band 5B: Misafir vs Ücretsiz Üye Ledger ── */
+        .hm-compare-box {
+          margin-top: 4rem;
+          border-radius: 16px;
+          border: 1px solid var(--hm-rule-strong);
+          background: var(--hm-panel);
+          overflow: hidden;
+        }
+
+        .hm-compare-box__head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          flex-wrap: wrap;
+          padding: 1.25rem 1.5rem;
+          border-bottom: 1px solid var(--hm-rule);
+        }
+
+        .hm-compare-box__price {
+          font-family: var(--font-mono);
+          font-size: 0.78rem;
+          font-weight: 700;
+          color: var(--hm-em);
+          padding: 4px 10px;
+          border-radius: 99px;
+          background: var(--hm-em-soft);
+        }
+
+        .hm-table-scroll {
+          width: 100%;
+          overflow-x: auto;
+        }
+
+        .hm-table {
+          width: 100%;
+          border-collapse: collapse;
+          text-align: left;
+          min-width: 600px;
+        }
+
+        .hm-table th {
+          padding: 0.85rem 1.5rem;
+          font-size: 0.74rem;
+          font-weight: 700;
+          color: var(--hm-ink-3);
+          border-bottom: 1px solid var(--hm-rule);
+          background: var(--hm-panel-soft);
+        }
+
+        .hm-table td {
+          padding: 0.9rem 1.5rem;
+          font-size: 0.85rem;
+          color: var(--hm-ink);
+          border-bottom: 1px solid var(--hm-rule);
+          vertical-align: middle;
+        }
+
+        .hm-table tbody tr:last-child td {
+          border-bottom: none;
+        }
+
+        .hm-table__member-col {
+          background: var(--hm-em-soft);
+        }
+
+        .hm-table thead .hm-table__member-col {
+          color: var(--hm-em);
+        }
+
+        .hm-cell-ok {
+          display: inline-flex;
+          align-items: center;
+          color: var(--hm-em);
+        }
+
+        .hm-cell-no {
+          display: inline-flex;
+          align-items: center;
+          color: var(--hm-ink-3);
+          opacity: 0.55;
+        }
+
+        .hm-cell-muted {
+          font-size: 0.8rem;
+          color: var(--hm-ink-3);
+        }
+
+        .hm-cell-strong {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          font-size: 0.82rem;
+          font-weight: 700;
+          color: var(--hm-ink);
+        }
+
+        .hm-cell-strong svg {
+          color: var(--hm-em);
+          flex-shrink: 0;
+        }
+
+        /* ── Band 6: Anchored Close ── */
+        .hm-close {
+          padding: 0 0 5.5rem;
+        }
+
+        .hm-close__box {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 2rem;
+          padding: 2.5rem 2.75rem;
+          border-radius: 16px;
+          border: 1px solid var(--hm-rule-strong);
+          background: var(--hm-panel);
+        }
+
+        .hm-close__copy {
+          min-width: 0;
+          max-width: 58ch;
+        }
+
+        .hm-close__act {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 0.65rem;
+          flex-shrink: 0;
+        }
+
+        .hm-close__sublink {
+          font-size: 0.8rem;
+          font-weight: 600;
+          color: var(--hm-ink-2);
+          text-decoration: none;
+        }
+
+        .hm-close__sublink:hover {
+          color: var(--hm-ink);
+          text-decoration: underline;
+          text-underline-offset: 3px;
+        }
+
+        /* ── Responsive (Verified 320 / 375 / 414 / 768 / 1280+) ── */
+        @media (max-width: 960px) {
+          .hm-hero {
+            padding: 6.75rem 0 3.25rem;
+          }
+
+          .hm-split,
+          .hm-split--hero {
             grid-template-columns: minmax(0, 1fr);
             gap: 2rem;
           }
 
-          .hm-title {
-            max-width: none;
+          .hm-split--reverse .hm-narrative {
+            order: -1;
           }
 
-          .hm-desk {
-            grid-template-columns: minmax(0, 1fr);
+          .hm-band {
+            padding: 3.75rem 0;
           }
 
-          .hm-tools__grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+          .hm-close__box {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 1.85rem 1.5rem;
           }
 
-          .hm-tool:nth-child(odd) {
-            padding-left: 0;
-            border-left: none;
-          }
-
-          .hm-tool:nth-child(even) {
-            padding-right: 0;
-            border-left: 1px solid var(--hm-rule);
-          }
-
-          .hm-tool:nth-child(n + 3) {
-            border-top: 1px solid var(--hm-rule);
+          .hm-close__act {
+            align-items: flex-start;
           }
         }
 
         @media (max-width: 640px) {
-          .hm-inner {
+          .hm-wrap {
             padding: 0 1rem;
           }
 
-          .hm-brands-band .lp-brand-strip {
-            padding: 1rem 1rem;
+          .hm-truth {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
           }
 
-          .hm-hero {
-            padding: 6rem 0 2.5rem;
+          .hm-truth__cell {
+            padding: 0.85rem 0.65rem;
           }
 
-          .hm-section {
-            padding: 2.75rem 0 2rem;
+          .hm-truth__cell:nth-child(odd) {
+            padding-left: 0;
+            border-left: none;
           }
 
-          .hm-sec-head__left {
-            width: 100%;
-            gap: 0.25rem;
+          .hm-truth__cell:nth-child(n + 3) {
+            border-top: 1px solid var(--hm-rule);
           }
 
-          .hm-sec-title {
-            padding-bottom: 0.35rem;
+          .hm-proof,
+          .hm-ledger-panel,
+          .hm-alert-demo {
+            padding: 1rem;
           }
 
-          .hm-all-link {
-            padding-bottom: 0.7rem;
+          .hm-specimen__stage {
+            height: 155px;
           }
 
-          .hm-lead-card {
-            padding: 1.2rem;
-          }
-
-          .hm-lead-card__stage {
-            height: 170px;
-          }
-
-          .hm-lead-card__foot {
+          .hm-specimen__price-row,
+          .hm-tool-pane__top {
             flex-direction: column;
             align-items: flex-start;
           }
 
-          .hm-lead-card__price-box {
+          .hm-specimen__prices {
             align-items: flex-start;
-            text-align: left;
           }
 
-          .hm-side-row {
-            grid-template-columns: 82px minmax(0, 1fr);
-            gap: 0.75rem;
-            padding: 0.9rem 1rem;
-          }
-
-          .hm-side-row__thumb {
-            width: 82px;
-            height: 48px;
-          }
-
-          .hm-side-row__price-col {
-            grid-column: 1 / -1;
-            flex-direction: row;
-            flex-wrap: wrap;
-            align-items: baseline;
-            justify-content: space-between;
-            text-align: left;
-            padding-top: 0.45rem;
-            border-top: 1px dashed var(--hm-rule);
-          }
-
-          .hm-side-row__arrow {
-            display: none;
-          }
-
-          .hm-tools__grid {
+          .hm-cmp-grid {
             grid-template-columns: minmax(0, 1fr);
           }
 
-          .hm-tool,
-          .hm-tool:nth-child(even) {
-            padding: 1.2rem 0;
-            border-left: none;
+          .hm-preset-row {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
           }
 
-          .hm-tool + .hm-tool {
-            border-top: 1px solid var(--hm-rule);
+          .hm-table th,
+          .hm-table td {
+            padding: 0.75rem 1rem;
           }
 
-          .hm-tool:first-child:hover,
-          .hm-tool:last-child:hover {
-            padding-left: 0;
-            margin-left: 0;
-            padding-right: 0;
-            margin-right: 0;
+          .hm-actions {
+            flex-direction: column;
+            align-items: stretch;
+          }
+        }
+
+        /* ── Smooth Split-Studio Opening Fade & Pane Continuity ── */
+        @keyframes hmRiseSoft {
+          from {
+            opacity: 0;
+            transform: translate3d(0, 12px, 0);
+          }
+          to {
+            opacity: 1;
+            transform: none;
+          }
+        }
+
+        @keyframes hmProofSoft {
+          from {
+            opacity: 0;
+            transform: translate3d(0, 14px, 0) scale(0.99);
+          }
+          to {
+            opacity: 1;
+            transform: none;
+          }
+        }
+
+        @keyframes hmStageSoft {
+          from {
+            opacity: 0;
+            transform: translate3d(0, 6px, 0) scale(0.975);
+          }
+          to {
+            opacity: 1;
+            transform: none;
+          }
+        }
+
+        @keyframes hmAmbientFade {
+          from {
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
+        }
+
+        @keyframes hmPaneIn {
+          from {
+            opacity: 0;
+            transform: translate3d(0, 5px, 0);
+          }
+          to {
+            opacity: 1;
+            transform: none;
+          }
+        }
+
+        @keyframes hmFocusSwap {
+          from {
+            opacity: 0;
+            transform: translate3d(0, 6px, 0);
+          }
+          to {
+            opacity: 1;
+            transform: none;
+          }
+        }
+
+        .hm-hero__copy .hm-h1 {
+          animation: hmRiseSoft 720ms cubic-bezier(0.22, 1, 0.36, 1) 20ms both;
+        }
+
+        .hm-hero__copy .hm-lead {
+          animation: hmRiseSoft 720ms cubic-bezier(0.22, 1, 0.36, 1) 95ms both;
+        }
+
+        .hm-hero__copy .hm-actions {
+          animation: hmRiseSoft 700ms cubic-bezier(0.22, 1, 0.36, 1) 165ms both;
+        }
+
+        .hm-hero__copy .hm-truth {
+          animation: hmRiseSoft 720ms cubic-bezier(0.22, 1, 0.36, 1) 230ms both;
+        }
+
+        .hm-split--hero .hm-proof {
+          animation: hmProofSoft 800ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+        }
+
+        .hm-split--hero .hm-specimen__stage {
+          animation: hmStageSoft 860ms cubic-bezier(0.22, 1, 0.36, 1) 185ms both;
+        }
+
+        .hm-brand-band {
+          animation: hmAmbientFade 760ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
+        }
+
+        .hm-band,
+        .hm-close {
+          animation: hmAmbientFade 820ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+        }
+
+        .hm-specimen,
+        .hm-tool-pane {
+          animation: hmPaneIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .hm-hero__copy .hm-h1,
+          .hm-hero__copy .hm-lead,
+          .hm-hero__copy .hm-actions,
+          .hm-hero__copy .hm-truth,
+          .hm-split--hero .hm-proof,
+          .hm-split--hero .hm-specimen__stage,
+          .hm-brand-band,
+          .hm-band,
+          .hm-close {
+            animation: hmAmbientFade 220ms ease-out 0ms both;
+          }
+          .hm-specimen,
+          .hm-specimen__focus,
+          .hm-tool-pane {
+            animation: none;
+          }
+          .hm-specimen__stage img {
+            transition: none;
+          }
+          .hm-specimen__stage:hover img {
+            transform: none;
           }
         }
       `}</style>

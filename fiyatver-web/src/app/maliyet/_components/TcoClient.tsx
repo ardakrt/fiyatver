@@ -810,9 +810,14 @@ export default function TcoClient({ catalog }: { catalog: TcoCatalogCar[] }) {
           font-weight: 700;
           cursor: pointer;
         }
-        .tco-ypill--on {
+        .tco-ypill:not(.tco-ypill--on):hover {
+          border-color: var(--border-highlight);
+          color: var(--fg-primary);
+        }
+        .tco-ypill.tco-ypill--on,
+        .tco-ypill.tco-ypill--on:hover {
           background: #10b981;
-          color: #fff;
+          color: #042f20;
           border-color: #10b981;
         }
         .tco-energy-toggle {
@@ -929,7 +934,6 @@ export default function TcoClient({ catalog }: { catalog: TcoCatalogCar[] }) {
           height: 14px;
           border-radius: 99px;
           min-width: 12px;
-          transition: width 0.3s ease;
         }
         .tco-bar-fill--a {
           background: linear-gradient(90deg, #10b981, #34d399);
@@ -1001,11 +1005,13 @@ export default function TcoClient({ catalog }: { catalog: TcoCatalogCar[] }) {
         }
         [data-theme='light'] .tco-detail-link:hover,
         [data-theme='light'] .tco-energy-toggle:hover,
-        [data-theme='light'] .tco-ypill:hover {
+        [data-theme='light'] .tco-ypill:not(.tco-ypill--on):hover {
           background: #eae8e1;
           border-color: rgba(24, 24, 21, 0.26);
+          color: #141412;
         }
-        [data-theme='light'] .tco-ypill--on {
+        [data-theme='light'] .tco-ypill.tco-ypill--on,
+        [data-theme='light'] .tco-ypill.tco-ypill--on:hover {
           background: #047857;
           border-color: #047857;
           color: #ffffff;

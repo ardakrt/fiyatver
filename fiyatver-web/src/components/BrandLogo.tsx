@@ -11,9 +11,10 @@ import {
 interface BrandLogoProps {
   name: string;
   slug: string;
+  priority?: boolean;
 }
 
-export function BrandLogo({ name, slug }: BrandLogoProps) {
+export function BrandLogo({ name, slug, priority = false }: BrandLogoProps) {
   const [failedSlug, setFailedSlug] = useState<string | null>(null);
   const effectiveSlug = resolveBrandLogoSlug(name, slug);
   const theme = getBrandTheme(name, slug);
@@ -42,13 +43,14 @@ export function BrandLogo({ name, slug }: BrandLogoProps) {
       data-brand={effectiveSlug}
     >
       <Image
-        src={`/logos/${effectiveSlug}.webp?v=3`}
+        src={`/logos/${effectiveSlug}.webp?v=4`}
         alt={`${name} Logo`}
         width={64}
         height={64}
         unoptimized
         className="brand-logo-img"
-        loading="lazy"
+        priority={priority}
+        loading={priority ? undefined : 'lazy'}
         decoding="async"
         onError={() => setFailedSlug(effectiveSlug)}
       />

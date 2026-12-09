@@ -4,9 +4,11 @@ import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import {
   clearSessionCookie,
+  createSessionForUser,
   getCurrentUser,
   getUserSessions,
   hashPassword,
+  revokeAllUserSessions,
   revokeOtherSessions,
   revokeSessionById,
   verifyPassword,
@@ -79,7 +81,30 @@ export async function updateAvatarUrl(url: string) {
   }
 }
 
-export async function updateEmail(email: string) {
+export async function removeAvatar() {
+  const ip = await getServerActionClientIp();
+  if (!rateLimit.check(ip, 15, 'profil:avatar')) {
+    return { error: 'Çok fazla istek yapıldı. Lütfen biraz bekleyin.' };
+  }
+
+  const user = await getCurrentUser();
+  if (!user) return { error: 'Oturum açmanız gerekiyor.' };
+
+  try {
+    await deleteOracleMedia(`avatars/${user.id}/avatar.webp`).catch(() => {});
+    await prisma.profile.update({
+      where: { id: user.id },
+      data: { avatarUrl: null },
+    });
+
+    revalidatePath('/profil');
+    return { success: 'Profil fotoğrafı kaldırıldı.' };
+  } catch {
+    return { error: 'Profil fotoğrafı kaldırılırken bir hata oluştu.' };
+  }
+}
+
+export async function updateEmail(email: string, currentPassword?: string) {
   const ip = await getServerActionClientIp();
   if (!rateLimit.check(ip, 5, 'profil:email', 10 * 60 * 1000)) {
     return { error: 'Çok fazla e-posta değişikliği denemesi yapıldı. Lütfen biraz bekleyin.' };
@@ -98,12 +123,36 @@ export async function updateEmail(email: string) {
   }
 
   try {
+    const profile = await prisma.profile.findUnique({
+      where: { id: user.id },
+      select: { passwordHash: true, googleId: true },
+    });
+    if (!profile) {
+      return { error: 'Hesap bulunamadı.' };
+    }
+
+    if (profile.googleId) {
+      return {
+        error: 'Google hesabıyla bağlı hesapların e-posta adresi Google üzerinden yönetilir ve doğrudan değiştirilemez.',
+      };
+    }
+
+    if (profile.passwordHash) {
+      if (!currentPassword || typeof currentPassword !== 'string') {
+        return { error: 'Güvenlik için mevcut şifrenizi girmeniz gerekiyor.' };
+      }
+      const valid = await verifyPassword(currentPassword, profile.passwordHash);
+      if (!valid) {
+        return { error: 'Mevcut şifreniz hatalı.' };
+      }
+    }
+
     const taken = await prisma.profile.findUnique({
       where: { email: cleaned },
       select: { id: true },
     });
     if (taken && taken.id !== user.id) {
-      return { error: 'Bu e-posta adresi başka bir hesapta kullanılıyor.' };
+      return { error: 'Bu e-posta adresi kullanılamıyor. Lütfen farklı bir adres deneyin.' };
     }
 
     await prisma.profile.update({
@@ -124,34 +173,51 @@ export async function updatePassword(password: string, currentPassword?: string)
     return { error: 'Çok fazla şifre değişikliği denemesi yapıldı. Lütfen biraz bekleyin.' };
   }
 
-  if (typeof password !== 'string' || password.length < 8) {
-    return { error: 'Şifreniz en az 8 karakter olmalıdır.' };
+  if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
+    return { error: 'Şifreniz 8 ile 128 karakter arasında olmalıdır.' };
   }
 
   const user = await getCurrentUser();
   if (!user) return { error: 'Oturum açmanız gerekiyor.' };
-
-  if (!currentPassword || typeof currentPassword !== 'string') {
-    return { error: 'Güvenlik için mevcut şifrenizi girmeniz gerekiyor.' };
-  }
 
   const profile = await prisma.profile.findUnique({
     where: { id: user.id },
     select: { passwordHash: true },
   });
 
-  if (!profile || !verifyPassword(currentPassword, profile.passwordHash)) {
-    return { error: 'Mevcut şifreniz hatalı.' };
+  if (!profile) {
+    return { error: 'Hesap bulunamadı.' };
+  }
+
+  const hadPassword = Boolean(profile.passwordHash);
+
+  if (hadPassword) {
+    if (!currentPassword || typeof currentPassword !== 'string') {
+      return { error: 'Güvenlik için mevcut şifrenizi girmeniz gerekiyor.' };
+    }
+    const valid = await verifyPassword(currentPassword, profile.passwordHash);
+    if (!valid) {
+      return { error: 'Mevcut şifreniz hatalı.' };
+    }
   }
 
   try {
+    const nextHash = await hashPassword(password);
     await prisma.profile.update({
       where: { id: user.id },
-      data: { passwordHash: hashPassword(password) },
+      data: { passwordHash: nextHash },
     });
 
-    await revokeOtherSessions(user.id);
-    return { success: 'Şifreniz başarıyla güncellendi ve diğer oturumlar sonlandırıldı.' };
+    // Always revoke all prior sessions (including when adding a first password) and rotate current session token.
+    await revokeAllUserSessions(user.id);
+    await createSessionForUser(user.id, { remember: true });
+
+    revalidatePath('/profil');
+    return {
+      success: hadPassword
+        ? 'Şifreniz güncellendi ve diğer cihazlardaki oturumlar kapatıldı.'
+        : 'Şifreniz oluşturuldu ve diğer oturumlar kapatıldı. Artık e-posta ve şifreyle de giriş yapabilirsiniz.',
+    };
   } catch {
     return { error: 'Şifre güncellenirken bir hata oluştu.' };
   }
@@ -161,6 +227,11 @@ export async function listMySessions(): Promise<{
   sessions?: SessionDeviceInfo[];
   error?: string;
 }> {
+  const ip = await getServerActionClientIp();
+  if (!rateLimit.check(ip, 30, 'profil:list-sessions')) {
+    return { error: 'Çok fazla istek yapıldı.' };
+  }
+
   const user = await getCurrentUser();
   if (!user) return { error: 'Oturum açmanız gerekiyor.' };
 
@@ -216,7 +287,7 @@ export async function revokeAllOtherSessions() {
   }
 }
 
-export async function deleteAccount() {
+export async function deleteAccount(currentPassword?: string) {
   const ip = await getServerActionClientIp();
   if (!rateLimit.check(ip, 3, 'profil:delete', 10 * 60 * 1000)) {
     return { error: 'Çok fazla istek yapıldı. Lütfen biraz bekleyin.' };
@@ -226,6 +297,24 @@ export async function deleteAccount() {
   if (!user) return { error: 'Oturum açmanız gerekiyor.' };
 
   try {
+    const profile = await prisma.profile.findUnique({
+      where: { id: user.id },
+      select: { passwordHash: true },
+    });
+    if (!profile) {
+      return { error: 'Hesap bulunamadı.' };
+    }
+
+    if (profile.passwordHash) {
+      if (!currentPassword || typeof currentPassword !== 'string') {
+        return { error: 'Hesabınızı silmek için mevcut şifrenizi girmeniz gerekiyor.' };
+      }
+      const valid = await verifyPassword(currentPassword, profile.passwordHash);
+      if (!valid) {
+        return { error: 'Mevcut şifreniz hatalı.' };
+      }
+    }
+
     await deleteOracleMedia(`avatars/${user.id}/avatar.webp`);
 
     await prisma.profile.delete({

@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { prisma } from '@/lib/prisma';
+import { getSiteUrl } from '@/lib/seo';
 import { isOtvExemptEligible2026 } from '@/lib/turkey-tax';
 
 export const revalidate = 3600;
@@ -25,6 +26,7 @@ export default async function ModelOpenGraphImage({
     where: {
       slug: modelSlug,
       isActive: true,
+      vehicleCategory: { not: 'Motosiklet' },
       brand: { slug: brandSlug, isActive: true },
     },
     select: {
@@ -45,8 +47,13 @@ export default async function ModelOpenGraphImage({
     },
   });
 
-  const brandName = model?.brand.name || brandSlug.toUpperCase();
-  const modelName = model?.name || modelSlug;
+  if (!model) {
+    return new Response('Not Found', { status: 404 });
+  }
+
+  const host = getSiteUrl().replace(/^https?:\/\//, '');
+  const brandName = model.brand.name;
+  const modelName = model.name;
   let minPrice = Infinity;
   let maxSavings = 0;
   let trimCount = 0;
@@ -159,7 +166,7 @@ export default async function ModelOpenGraphImage({
             </span>
           </div>
           <span style={{ fontSize: '20px', color: '#d4d4d8' }}>
-            fiyatver.com/fiyatlar/{brandSlug}/{modelSlug}
+            {host}/fiyatlar/{brandSlug}/{modelSlug}
           </span>
         </div>
       </div>

@@ -185,6 +185,9 @@ function readModelFields(fd: FormData) {
 
 function validateImageUrl(url: string | null): string | null {
   if (!url) return null;
+  if (url.startsWith('//') || url.includes('..') || url.includes('\\')) {
+    return 'Geçersiz görsel adresi.';
+  }
   if (url.startsWith('/')) return null;
   try {
     const u = new URL(url);

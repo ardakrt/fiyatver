@@ -94,7 +94,6 @@ model Favorite {
   profile   Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, modelId])
-  @@index([userId])
   @@index([modelId])
 }
 
@@ -130,7 +129,6 @@ model Model {
   trims           Trim[]
 
   @@unique([brandId, slug])
-  @@index([brandId])
   @@index([brandId, isActive])
   @@index([isActive, vehicleCategory, bodyType])
   @@index([slug])
@@ -158,7 +156,6 @@ model Trim {
   prices             Price[]
   model              Model     @relation(fields: [modelId], references: [id], onDelete: Cascade)
 
-  @@index([modelId])
   @@index([modelId, isActive])
   @@index([isActive, fuel, gear])
 }
@@ -173,7 +170,7 @@ model Price {
   createdAt      DateTime     @default(now())
   trim           Trim         @relation(fields: [trimId], references: [id], onDelete: Cascade)
 
-  @@index([trimId, date(sort: Desc)])
+  @@index([trimId, date(sort: Desc), createdAt(sort: Desc)])
   @@index([date(sort: Desc)])
   @@index([createdAt(sort: Desc)])
 }
@@ -208,7 +205,6 @@ model Option {
   model     Model          @relation(fields: [modelId], references: [id], onDelete: Cascade)
 
   @@unique([modelId, name])
-  @@index([modelId])
   @@index([modelId, isActive])
 }
 

@@ -134,14 +134,14 @@ function LoginForm() {
 
                         {/* Hata Mesajı */}
                         {(state?.error || resetError || errorParam) && (
-                            <div className="p-3 text-sm text-red-400 bg-red-950/20 border border-red-900/30 rounded-lg mb-6">
+                            <div className="p-3 text-sm text-[var(--accent-danger)] bg-[var(--accent-danger-soft)] border border-[var(--accent-danger)]/30 rounded-lg mb-6">
                                 {state?.error || resetError || errorParam}
                             </div>
                         )}
 
                         {/* Bilgi Mesajı (register'dan gelince veya şifre sıfırlama) */}
                         {(message || resetMessage) && (
-                            <div className="p-3 text-sm text-emerald-400 bg-emerald-950/20 border border-emerald-900/30 rounded-lg mb-6">
+                            <div className="p-3 text-sm text-[var(--accent-success)] bg-[var(--accent-success-soft)] border border-[var(--accent-success)]/30 rounded-lg mb-6">
                                 {resetMessage || message || ''}
                             </div>
                         )}
@@ -163,7 +163,7 @@ function LoginForm() {
                                     disabled={isPending}
                                     onFocus={() => setIsTypingEmail(true)}
                                     onBlur={() => setIsTypingEmail(false)}
-                                    className="h-12 bg-background border-border/60 focus:border-white/50 focus-visible:ring-white/20"
+                                    className="h-12 bg-background border-border/60 focus:border-foreground/50 focus-visible:ring-foreground/20"
                                 />
                             </div>
 
@@ -179,7 +179,7 @@ function LoginForm() {
                                         onChange={(e) => setPassword(e.target.value)}
                                         required
                                         disabled={isPending}
-                                        className="h-12 pr-10 bg-background border-border/60 focus:border-white/50 focus-visible:ring-white/20"
+                                        className="h-12 pr-10 bg-background border-border/60 focus:border-foreground/50 focus-visible:ring-foreground/20"
                                     />
                                     <button
                                         type="button"
@@ -197,7 +197,7 @@ function LoginForm() {
                                         id="remember"
                                         name="remember"
                                         value="true"
-                                        className="border-white/30 data-[state=checked]:bg-white data-[state=checked]:text-zinc-900"
+                                        className="border-border data-[state=checked]:bg-foreground data-[state=checked]:text-background"
                                     />
                                     <Label htmlFor="remember" className="text-sm font-normal cursor-pointer text-muted-foreground">
                                         Beni hatırla
@@ -215,13 +215,13 @@ function LoginForm() {
 
                             <Button
                                 type="submit"
-                                className="w-full h-12 text-base font-semibold bg-white text-zinc-900 hover:bg-white/90 transition-all"
+                                className="w-full h-12 text-base font-semibold bg-foreground text-background hover:bg-foreground/90 transition-all"
                                 size="lg"
                                 disabled={isPending}
                             >
                                 {isPending ? (
                                     <span className="flex items-center gap-2">
-                                        <Loader2 className="size-4 animate-spin text-zinc-400" />
+                                        <Loader2 className="size-4 animate-spin opacity-70" />
                                         <span>Giriş Yapılıyor</span>
                                         <Check className="size-4 text-emerald-500" />
                                     </span>

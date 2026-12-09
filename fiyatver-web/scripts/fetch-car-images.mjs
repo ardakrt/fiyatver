@@ -1,11 +1,9 @@
 /**
- * Brave Image Search API ile araç görseli indirme scripti
+ * Wikipedia REST API ile araç görseli indirme scripti
  *
  * Kullanım:
  *   node scripts/fetch-car-images.mjs
  *
- * - Brave Search API (ücretsiz tier: 2000/ay, 337 model için yeterli)
- * - Wikipedia fallback (Brave bulamazsa)
  * - Kaldığı yerden devam eder (progress.json)
  * - Görseller: car-images/ klasörüne kaydedilir
  */
@@ -20,7 +18,6 @@ import http from 'http'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
 // ─── Ayarlar ──────────────────────────────────────────────────────────────────
-const BRAVE_API_KEY = 'BSAK5CDgqQRA4PfbxGRcXI8sijv4vmk'
 const DELAY_MS      = 400                 // İstekler arası bekleme (rate limit için)
 const OUTPUT_DIR    = join(__dirname, '..', 'car-images')
 const PROGRESS_FILE = join(__dirname, 'progress.json')
@@ -45,50 +42,7 @@ function sleep(ms) {
 }
 
 /**
- * Brave Image Search API ile görsel ara
- */
-async function searchBraveImage(brandName, modelName) {
-  const query = `${brandName} ${modelName} car official photo`
-  const url = `https://api.search.brave.com/res/v1/images/search?q=${encodeURIComponent(query)}&count=3&safesearch=strict`
-
-  const res = await fetch(url, {
-    headers: {
-      'Accept': 'application/json',
-      'Accept-Encoding': 'gzip',
-      'X-Subscription-Token': BRAVE_API_KEY,
-    },
-    signal: AbortSignal.timeout(10000),
-  })
-
-  if (!res.ok) {
-    const body = await res.text()
-    throw new Error(`Brave API ${res.status}: ${body.slice(0, 100)}`)
-  }
-
-  const data = await res.json()
-  const results = data.results || []
-
-  // En iyi sonucu seç: dreamstime/shutterstock hariç tut (watermark'lı)
-  const blacklist = ['dreamstime', 'shutterstock', 'gettyimages', 'alamy', 'istockphoto']
-
-  for (const r of results) {
-    const imgUrl = r.properties?.url || r.url
-    if (!imgUrl) continue
-    const isBlacklisted = blacklist.some(b => imgUrl.toLowerCase().includes(b))
-    if (!isBlacklisted) return { url: imgUrl, source: 'brave' }
-  }
-
-  // Blacklist olmayan yoksa ilk sonucu al
-  const first = results[0]
-  if (first) {
-    return { url: first.properties?.url || first.url, source: 'brave' }
-  }
-
-  return null
-}
-
-/**
- * Wikipedia fallback
+ * Wikipedia üzerinden araç görseli ara
  */
 async function searchWikipediaImage(brandName, modelName) {
   const titles = [
@@ -107,7 +61,6 @@ async function searchWikipediaImage(brandName, modelName) {
       if (!res.ok) continue
       const data = await res.json()
       if (data.thumbnail?.source) {
-        // Daha büyük çözünürlük al
         const bigUrl = data.thumbnail.source.replace(/\/\d+px-/, '/800px-')
         return { url: bigUrl, source: 'wikipedia', title }
       }
@@ -152,7 +105,7 @@ async function downloadImage(imageUrl, filepath, redirectCount = 0) {
 }
 
 async function main() {
-  console.log('🚗 Araç Görsel İndirici (Brave Search + Wikipedia)\n')
+  console.log('🚗 Araç Görsel İndirici (Wikipedia)\n')
 
   const brands = await prisma.brand.findMany({
     include: { models: { orderBy: { name: 'asc' } } },
@@ -192,13 +145,7 @@ async function main() {
     process.stdout.write(`${label} ${item.brandName} ${item.modelName} ... `)
 
     try {
-      // 1. Önce Brave dene
-      let result = await searchBraveImage(item.brandName, item.modelName)
-
-      // 2. Brave bulamazsa Wikipedia'ya bak
-      if (!result) {
-        result = await searchWikipediaImage(item.brandName, item.modelName)
-      }
+      const result = await searchWikipediaImage(item.brandName, item.modelName)
 
       if (!result) {
         console.log('⚠️  Görsel bulunamadı')
@@ -237,8 +184,6 @@ async function main() {
   console.log(`❌ Başarısız  : ${failCount}`)
   console.log(`📁 Görseller  : ${OUTPUT_DIR}`)
   console.log('─────────────────────────────────────')
-
-  console.log(`\n📈 Brave API kullanımı: ~${successCount} istek (toplam işlenen: ${done + successCount}/${allModels.length})`)
 
   await prisma.$disconnect()
 }

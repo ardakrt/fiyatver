@@ -120,6 +120,11 @@ export async function deletePriceAlert(modelId: string) {
 }
 
 export async function markNotificationsRead(notificationId?: string) {
+  const ip = await getServerActionClientIp();
+  if (!rateLimit.check(ip, 40, 'alerts:mark-read')) {
+    return { error: 'Çok fazla istek yapıldı. Lütfen biraz bekleyin.' };
+  }
+
   const user = await getCurrentUser();
   if (!user) {
     return { error: 'Oturum açmanız gerekiyor.' };

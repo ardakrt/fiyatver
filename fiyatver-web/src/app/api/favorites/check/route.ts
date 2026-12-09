@@ -7,10 +7,12 @@ import { isUuid } from '@/lib/auth-shared';
 
 const MAX_MODEL_IDS = 100;
 
+const NO_STORE = { headers: { 'Cache-Control': 'private, no-store' } };
+
 export async function GET(request: NextRequest) {
   const ip = getClientIp(request);
   if (!rateLimit.check(ip, 120, 'api:favorites:check')) {
-    return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429, ...NO_STORE });
   }
 
   try {
@@ -20,16 +22,16 @@ export async function GET(request: NextRequest) {
     const modelIdsParam = searchParams.get('modelIds');
 
     if (!all && !modelId && !modelIdsParam) {
-      return NextResponse.json({ error: 'Model ID required' }, { status: 400 });
+      return NextResponse.json({ error: 'Model ID required' }, { status: 400, ...NO_STORE });
     }
 
     const user = await getCurrentUser();
 
     if (!user) {
       if (all || modelIdsParam) {
-        return NextResponse.json({ favorites: {} });
+        return NextResponse.json({ favorites: {} }, NO_STORE);
       }
-      return NextResponse.json({ isFavorite: false });
+      return NextResponse.json({ isFavorite: false }, NO_STORE);
     }
 
     if (all) {
@@ -40,7 +42,7 @@ export async function GET(request: NextRequest) {
       const favoriteMap = Object.fromEntries(
         favorites.map((favorite) => [favorite.modelId, true])
       );
-      return NextResponse.json({ favorites: favoriteMap });
+      return NextResponse.json({ favorites: favoriteMap }, NO_STORE);
     }
 
     if (modelIdsParam) {
@@ -54,7 +56,7 @@ export async function GET(request: NextRequest) {
       ).slice(0, MAX_MODEL_IDS);
 
       if (modelIds.length === 0) {
-        return NextResponse.json({ favorites: {} });
+        return NextResponse.json({ favorites: {} }, NO_STORE);
       }
 
       const favorites = await prisma.favorite.findMany({
@@ -69,11 +71,11 @@ export async function GET(request: NextRequest) {
         favorites.map((favorite) => [favorite.modelId, true])
       );
 
-      return NextResponse.json({ favorites: favoriteMap });
+      return NextResponse.json({ favorites: favoriteMap }, NO_STORE);
     }
 
     if (!modelId || !isUuid(modelId)) {
-      return NextResponse.json({ error: 'Invalid Model ID' }, { status: 400 });
+      return NextResponse.json({ error: 'Invalid Model ID' }, { status: 400, ...NO_STORE });
     }
 
     const favorite = await prisma.favorite.findUnique({
@@ -86,8 +88,8 @@ export async function GET(request: NextRequest) {
       select: { id: true },
     });
 
-    return NextResponse.json({ isFavorite: !!favorite });
+    return NextResponse.json({ isFavorite: !!favorite }, NO_STORE);
   } catch {
-    return NextResponse.json({ isFavorite: false, favorites: {} });
+    return NextResponse.json({ isFavorite: false, favorites: {} }, NO_STORE);
   }
 }

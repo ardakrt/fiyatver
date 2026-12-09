@@ -2,11 +2,14 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowUpRight, Bike, Tag } from 'lucide-react';
+import { ArrowUpRight, Bike, Tag } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
+import SmartBackButton from '@/components/SmartBackButton';
 import { prisma } from '@/lib/prisma';
 import { getMotorcycleBrandDetail } from '@/lib/motorcycles';
 import { MOTO_LICENSE_META } from '@/lib/vehicle-specs';
-import { buildBreadcrumbJsonLd, getSiteUrl, serializeJsonLd } from '@/lib/seo';
+import { isTransparentStudioImage, toCardThumbUrl } from '@/lib/media-thumb';
+import { buildBreadcrumbJsonLd, buildItemListJsonLd, getSiteUrl, serializeJsonLd } from '@/lib/seo';
 
 export const revalidate = 1800;
 
@@ -41,11 +44,25 @@ export async function generateMetadata({
   if (!data) return { title: 'Marka Bulunamadı | FiyatVer' };
 
   const baseUrl = getSiteUrl();
+  const url = `${baseUrl}/motosiklet/${data.slug}`;
   const minPrice = data.models[0]?.minPrice ?? 0;
+  const title = `${data.name} 2026 Motosiklet Fiyat Listesi (${data.models.length} Model) | FiyatVer`;
+  const description = `${data.name} Türkiye yetkili distribütörü 2026 güncel motosiklet fiyat listesi. ${data.models.length} aktif model${minPrice > 0 ? `, ${FMT.format(minPrice)}’den başlayan fiyatlarla` : ''}.`;
   return {
-    title: `${data.name} 2026 Motosiklet Fiyat Listesi (${data.models.length} Model) | FiyatVer`,
-    description: `${data.name} Türkiye yetkili distribütörü 2026 güncel motosiklet fiyat listesi. ${data.models.length} aktif model${minPrice > 0 ? `, ${FMT.format(minPrice)}’den başlayan fiyatlarla` : ''}.`,
-    alternates: { canonical: `${baseUrl}/motosiklet/${data.slug}` },
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+    },
   };
 }
 
@@ -62,7 +79,6 @@ export default async function MotoBrandPage({
   const minPrice = Math.min(...data.models.map((m) => m.minPrice));
   const maxPrice = Math.max(...data.models.map((m) => m.maxPrice));
   const campCount = data.models.filter((m) => m.hasCampaign).length;
-  const baseUrl = getSiteUrl();
 
   const breadcrumbLd = buildBreadcrumbJsonLd([
     { name: 'Ana Sayfa', path: '/' },
@@ -70,28 +86,57 @@ export default async function MotoBrandPage({
     { name: data.name, path: `/motosiklet/${data.slug}` },
   ]);
 
+  const itemListLd = buildItemListJsonLd({
+    name: `${data.name} 2026 Motosiklet Fiyat Listesi`,
+    description: `${data.name} yetkili distribütörü ${data.models.length} aktif motosiklet modeli`,
+    path: `/motosiklet/${data.slug}`,
+    items: data.models.map((m) => ({
+      name: `${data.name} ${m.name}`,
+      path: `/motosiklet/${data.slug}/${m.slug}`,
+      price: m.minPrice,
+      imageUrl: m.imageUrl,
+    })),
+  });
+
   return (
     <main className="mb-page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListLd) }}
+      />
       <div className="mb-wrap">
         <nav className="mb-crumb" aria-label="Sayfa yolu">
-          <Link href="/motosiklet">
-            <ArrowLeft size={14} /> Tüm Motosiklet Markaları
-          </Link>
+          <SmartBackButton
+            fallbackHref="/motosiklet"
+            fallbackLabel="Tüm Motosiklet Markaları"
+            className="mb-back-link"
+            iconSize={14}
+          />
           <span>/</span>
           <strong>{data.name}</strong>
         </nav>
 
         <header className="mb-head">
-          <div>
-            <span className="mb-kicker">RESMİ DİSTRİBÜTÖR LİSTESİ · 2026</span>
-            <h1 className="mb-title">{data.name} Motosiklet Fiyat Listesi</h1>
-            <p className="mb-lead">
-              {data.name} Türkiye güncel sıfır motosiklet ve scooter modelleri, ehliyet sınıfı uyumluluğu ve 2026 ÖTV dilimleri.
-            </p>
+          <div className="mb-head__row">
+            <div className="mb-head__id">
+              <div className="mb-head__logo">
+                <BrandLogo name={data.name} slug={data.slug} />
+              </div>
+              <div>
+                <h1 className="mb-title">{data.name} Motosiklet Fiyat Listesi</h1>
+                <p className="mb-lead">
+                  {data.name} Türkiye güncel sıfır motosiklet ve scooter modelleri, ehliyet sınıfı uyumluluğu ve 2026 ÖTV dilimleri.
+                </p>
+              </div>
+            </div>
+            <Link href={`/motosiklet?brand=${data.slug}`} className="mb-vitrin-btn">
+              <span>Model Vitrini</span>
+              <ArrowUpRight size={14} />
+            </Link>
           </div>
         </header>
 
@@ -129,7 +174,7 @@ export default async function MotoBrandPage({
                 className="mb-card"
               >
                 <div
-                  className="mb-card__stage"
+                  className={`mb-card__stage${isTransparentStudioImage(m.imageUrl) ? ' mb-card__stage--hd6' : ''}`}
                   style={{ position: 'relative', overflow: 'hidden' }}
                 >
                   {m.hasCampaign && (
@@ -139,11 +184,11 @@ export default async function MotoBrandPage({
                   )}
                   {m.imageUrl ? (
                     <Image
-                      src={m.imageUrl}
+                      src={toCardThumbUrl(m.imageUrl) ?? m.imageUrl}
                       alt={`${data.name} ${m.name}`}
                       fill
                       sizes="(max-width: 720px) 100vw, 380px"
-                      priority={i < 6}
+                      priority={i < 2}
                       style={{ objectFit: 'contain', padding: '12px' }}
                       unoptimized
                     />
@@ -239,7 +284,11 @@ export default async function MotoBrandPage({
         .mb-crumb a:hover { color: var(--fg-primary); }
         .mb-crumb strong { color: var(--fg-primary); }
         .mb-head { padding-bottom: 1.35rem; border-bottom: 1px solid var(--border-subtle); }
-        .mb-kicker { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.09em; color: var(--fg-muted); margin-bottom: 0.4rem; }
+        .mb-head__row { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; flex-wrap: wrap; }
+        .mb-head__id { display: flex; align-items: center; gap: 1rem; }
+        .mb-head__logo { padding: 0.55rem 0.85rem; border-radius: 14px; border: 1px solid var(--border-subtle); background: var(--bg-glass); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .mb-vitrin-btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.55rem 0.95rem; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-glass); color: var(--fg-primary); font-size: 0.82rem; font-weight: 700; text-decoration: none; transition: border-color 0.15s; }
+        .mb-vitrin-btn:hover { border-color: var(--border-highlight); }
         .mb-title { margin: 0; font-size: clamp(1.85rem, 3.2vw, 2.5rem); font-weight: 800; letter-spacing: -0.03em; color: var(--fg-primary); }
         .mb-lead { margin: 0.5rem 0 0; font-size: 0.93rem; color: var(--fg-secondary); max-width: 64ch; }
         .mb-ledger { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 2rem; border-bottom: 1px solid var(--border-subtle); }
@@ -248,13 +297,15 @@ export default async function MotoBrandPage({
         .mb-ledger__cell dt { font-size: 0.73rem; font-weight: 600; color: var(--fg-muted); margin-bottom: 0.25rem; }
         .mb-ledger__cell dd { margin: 0; font-size: 1.35rem; font-weight: 800; color: var(--fg-primary); }
         .mb-ledger__cell span { display: block; margin-top: 0.2rem; font-size: 0.74rem; color: var(--fg-muted); }
-        .mb-green { color: #10b981 !important; }
+        .mb-green { color: var(--accent-success) !important; }
         .mb-section { margin-bottom: 2.75rem; }
         .mb-h2 { font-size: 1.12rem; font-weight: 800; letter-spacing: -0.02em; color: var(--fg-primary); margin: 0 0 1rem; }
         .mb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
         .mb-card { display: flex; flex-direction: column; border-radius: 14px; border: 1px solid var(--border-subtle); background: var(--bg-glass); text-decoration: none; overflow: hidden; transition: border-color 0.15s, transform 0.15s; }
         .mb-card:hover { border-color: var(--border-highlight); transform: translateY(-2px); }
         .mb-card__stage { position: relative; height: 176px; margin: 0.75rem 0.75rem 0; border-radius: 10px; background: #f5f6f8; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #64748b; }
+        .mb-card__stage--hd6 { background: radial-gradient(ellipse at 50% 65%, rgba(255, 255, 255, 0.04), transparent 74%), var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--fg-muted); }
+        [data-theme='light'] .mb-card__stage--hd6 { background: var(--bg-surface); }
         .mb-camp-pill { position: absolute; top: 8px; left: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; background: #059669; color: #fff; font-size: 0.69rem; font-weight: 700; }
         .mb-card__body { padding: 0.85rem 0.9rem 0.95rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
         .mb-card__tags { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }

@@ -1,11 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
-import useSWR from 'swr';
 import {
-  ArrowLeft,
   ArrowUpRight,
   Bell,
   Bike,
@@ -15,11 +14,20 @@ import {
   Receipt,
   ShieldCheck,
 } from 'lucide-react';
+import { useAuth } from '@/components/AuthProvider';
+import { BrandLogo } from '@/components/BrandLogo';
+import SmartBackButton from '@/components/SmartBackButton';
 import FavoriteButton from '@/components/FavoriteButton';
-import PriceAlertModal from '@/components/PriceAlertModal';
-import PriceHistoryChart from '@/components/PriceHistoryChart';
+import VehicleStudioStage from '@/components/VehicleStudioStage';
+import { isTransparentStudioImage } from '@/lib/media-thumb';
 import { MOTO_LICENSE_META } from '@/lib/vehicle-specs';
 import type { getMotorcycleModelDetail } from '@/lib/motorcycles';
+
+const PriceAlertModal = dynamic(() => import('@/components/PriceAlertModal'), { ssr: false });
+const PriceHistoryChart = dynamic(() => import('@/components/PriceHistoryChart'), {
+  ssr: false,
+  loading: () => <div className="ph-chart ph-chart--loading"><span>Grafik hazırlanıyor...</span></div>,
+});
 
 type MotoDetailData = NonNullable<Awaited<ReturnType<typeof getMotorcycleModelDetail>>>;
 
@@ -29,16 +37,10 @@ const FMT = new Intl.NumberFormat('tr-TR', {
   maximumFractionDigits: 0,
 });
 
-const fetcher = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : null));
-
 export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const [imgBroken, setImgBroken] = useState(false);
   const [alertOpen, setAlertOpen] = useState(false);
-
-  const { data: authData } = useSWR<{ authenticated: boolean }>('/api/auth/me', fetcher, {
-    revalidateOnFocus: false,
-  });
+  const { isAuthenticated } = useAuth();
 
   const activeTrim = data.trims[selectedIdx] ?? data.trims[0];
   const licMeta = MOTO_LICENSE_META[activeTrim.licenseClass];
@@ -51,11 +53,14 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
     <main className="md-page">
       <div className="md-wrap">
         <nav className="md-crumb" aria-label="Sayfa yolu">
-          <Link href="/motosiklet">
-            <ArrowLeft size={14} /> Motosiklet
-          </Link>
+          <SmartBackButton
+            fallbackHref={`/motosiklet?brand=${data.brand.slug}`}
+            fallbackLabel={`${data.brand.name} Modelleri`}
+            className="md-back-link"
+            iconSize={14}
+          />
           <span>/</span>
-          <Link href={`/motosiklet/${data.brand.slug}`}>{data.brand.name}</Link>
+          <Link href={`/motosiklet/${data.brand.slug}`}>{data.brand.name} Fiyat Listesi</Link>
           <span>/</span>
           <strong>{data.name}</strong>
         </nav>
@@ -63,25 +68,27 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
         {/* Hero Split */}
         <section className="md-hero">
           <div className="md-stage-col">
-            <div
-              className="md-stage"
-              style={{ position: 'relative', overflow: 'hidden' }}
-            >
-              {data.imageUrl && !imgBroken ? (
-                <Image
-                  src={data.imageUrl}
-                  alt={`${data.brand.name} ${data.name}`}
-                  fill
-                  priority
-                  sizes="(max-width: 900px) 100vw, 580px"
-                  style={{ objectFit: 'contain', padding: '20px' }}
-                  unoptimized
-                  onError={() => setImgBroken(true)}
-                />
-              ) : (
-                <Bike size={64} strokeWidth={1.1} opacity={0.35} />
-              )}
-            </div>
+            {(() => {
+              const isHd6Hero = isTransparentStudioImage(data.imageUrl);
+              return (
+                <div
+                  className={`md-stage${isHd6Hero ? ' md-stage--hd6' : ''}`}
+                  style={{ position: 'relative', overflow: 'hidden' }}
+                >
+                  <VehicleStudioStage
+                    imageUrl={data.imageUrl}
+                    alt={`${data.brand.name} ${data.name}`}
+                    title={`${data.brand.name} ${data.name}`}
+                    subtitle={`${activeTrim.name} · ${FMT.format(activeTrim.effectivePrice)}`}
+                    variant={isHd6Hero ? 'open' : 'framed'}
+                    defaultBackdrop={isHd6Hero ? 'auto' : 'light'}
+                    fallbackKind="bike"
+                    hintPosition="bottom-right"
+                    imageSizes="(max-width: 900px) 100vw, 580px"
+                  />
+                </div>
+              );
+            })()}
 
             <div className="md-quick-specs">
               <div className="md-qspec">
@@ -114,8 +121,12 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
 
           <div className="md-info-col">
             <div className="md-badges">
-              <Link href={`/motosiklet/${data.brand.slug}`} className="md-brand-chip">
-                {data.brand.name}
+              <Link
+                href={`/motosiklet?brand=${data.brand.slug}`}
+                className="md-brand-chip"
+              >
+                <BrandLogo name={data.brand.name} slug={data.brand.slug} />
+                <span>{data.brand.name}</span>
               </Link>
               <span className="md-chip">{data.bodyLabel}</span>
               <span className={`md-chip md-chip--lic md-chip--${activeTrim.licenseClass}`}>
@@ -272,7 +283,7 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
                   className="md-alt-card"
                 >
                   <div
-                    className="md-alt-card__stage"
+                    className={`md-alt-card__stage${isTransparentStudioImage(alt.imageUrl) ? ' md-alt-card__stage--hd6' : ''}`}
                     style={{ position: 'relative', overflow: 'hidden' }}
                   >
                     {alt.imageUrl ? (
@@ -308,7 +319,7 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
         modelId={data.id}
         modelLabel={`${data.brand.name} ${data.name}`}
         currentPrice={activeTrim.effectivePrice}
-        isAuthenticated={Boolean(authData?.authenticated)}
+        isAuthenticated={isAuthenticated}
       />
 
       <style jsx global>{`
@@ -321,18 +332,21 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
         .md-hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 2rem; align-items: start; padding-bottom: 2.25rem; border-bottom: 1px solid var(--border-subtle); }
         .md-stage-col { display: flex; flex-direction: column; gap: 0.85rem; }
         .md-stage { position: relative; height: 360px; border-radius: 16px; background: #f5f6f8; border: 1px solid rgba(15, 23, 42, 0.08); display: flex; align-items: center; justify-content: center; overflow: hidden; color: #64748b; }
+        .md-stage--hd6 { background: radial-gradient(ellipse at 50% 62%, rgba(255, 255, 255, 0.05), transparent 72%), var(--bg-glass); border: 1px solid var(--border-subtle); color: var(--fg-muted); }
+        [data-theme='light'] .md-stage--hd6 { background: radial-gradient(ellipse at 50% 62%, rgba(15, 23, 42, 0.03), transparent 72%), var(--bg-glass); }
         .md-quick-specs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; }
         .md-qspec { display: flex; align-items: center; gap: 0.6rem; padding: 0.78rem 0.85rem; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-glass); color: var(--fg-muted); }
         .md-qspec small { display: block; font-size: 0.7rem; color: var(--fg-muted); }
         .md-qspec strong { display: block; font-size: 0.84rem; font-weight: 700; color: var(--fg-primary); }
         .md-info-col { display: flex; flex-direction: column; gap: 1rem; }
         .md-badges { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
-        .md-brand-chip { padding: 4px 10px; border-radius: 7px; border: 1px solid var(--border-highlight); background: var(--bg-surface); color: var(--fg-primary); font-size: 0.75rem; font-weight: 700; text-decoration: none; }
+        .md-brand-chip { display: inline-flex; align-items: center; gap: 0.5rem; padding: 4px 10px; border-radius: 7px; border: 1px solid var(--border-highlight); background: var(--bg-surface); color: var(--fg-primary); font-size: 0.75rem; font-weight: 700; text-decoration: none; }
+        .md-brand-chip .card-icon, .md-brand-chip .card-icon.brand-logo-box--wide { width: auto; max-width: 52px; height: 18px; }
         .md-chip { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 7px; border: 1px solid var(--border-subtle); background: var(--bg-glass); color: var(--fg-secondary); font-size: 0.73rem; font-weight: 700; }
-        .md-chip--B { color: #10b981; border-color: rgba(16, 185, 129, 0.35); }
-        .md-chip--A1 { color: #60a5fa; border-color: rgba(59, 130, 246, 0.35); }
-        .md-chip--A2 { color: #f59e0b; border-color: rgba(245, 158, 11, 0.35); }
-        .md-chip--A { color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
+        .md-chip--B { color: var(--accent-success); border-color: rgba(16, 185, 129, 0.35); background: var(--accent-success-soft); }
+        .md-chip--A1 { color: var(--accent-info); border-color: rgba(59, 130, 246, 0.35); background: var(--accent-info-soft); }
+        .md-chip--A2 { color: var(--accent-amber); border-color: rgba(245, 158, 11, 0.35); background: var(--accent-amber-soft); }
+        .md-chip--A { color: var(--accent-danger); border-color: rgba(239, 68, 68, 0.35); background: var(--accent-danger-soft); }
         .md-title { margin: 0; font-size: clamp(1.75rem, 3vw, 2.35rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--fg-primary); }
         .md-sub { margin: -0.4rem 0 0; font-size: 0.86rem; color: var(--fg-secondary); }
         .md-price-panel { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1.1rem 1.2rem; border-radius: 14px; border: 1px solid var(--border-subtle); background: var(--bg-glass); }
@@ -377,6 +391,8 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
         .md-alt-card { display: flex; flex-direction: column; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-glass); text-decoration: none; overflow: hidden; transition: border-color 0.15s; }
         .md-alt-card:hover { border-color: var(--border-highlight); }
         .md-alt-card__stage { position: relative; height: 140px; margin: 0.65rem 0.65rem 0; border-radius: 9px; background: #f5f6f8; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #64748b; }
+        .md-alt-card__stage--hd6 { background: radial-gradient(ellipse at 50% 65%, rgba(255, 255, 255, 0.04), transparent 74%), var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--fg-muted); }
+        [data-theme='light'] .md-alt-card__stage--hd6 { background: var(--bg-surface); }
         .md-alt-card__info { padding: 0.75rem 0.85rem 0.85rem; display: flex; flex-direction: column; gap: 0.2rem; }
         .md-alt-card__brand { font-size: 0.72rem; font-weight: 700; color: var(--fg-muted); }
         .md-alt-card__info strong { font-size: 0.94rem; font-weight: 800; color: var(--fg-primary); }

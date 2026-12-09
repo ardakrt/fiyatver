@@ -10,6 +10,13 @@ export const metadata: Metadata = {
   title: 'Bana Araç Öner - FiyatVer',
   description:
     'Bütçenize ve ihtiyaçlarınıza en uygun araçları filtreleyin ve anında bulun. Yakıt tipi, vites, marka ve fiyat aralığına göre arayın.',
+  alternates: { canonical: '/arac-oner' },
+  openGraph: {
+    url: '/arac-oner',
+    title: 'Bana Araç Öner — Bütçeye Göre Sıfır Araç Bulucu | FiyatVer',
+    description:
+      'Bütçenize, yakıt tipine ve vites tercihlerinize göre en uygun sıfır kilometre otomobilleri anında listeleyin.',
+  },
 };
 
 const getRecommendModels = unstable_cache(

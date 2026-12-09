@@ -30,9 +30,9 @@ export default function ForgotPasswordPage() {
         <div className="min-h-screen flex items-center justify-center p-8 bg-background">
             <div className="w-full max-w-[420px]">
                 {/* Logo */}
-                <div className="flex items-center justify-center gap-2 text-lg font-semibold mb-12">
-                    <div className="size-8 rounded-lg bg-zinc-900 flex items-center justify-center dark:bg-white/10">
-                        <Tag className="size-4 text-white rotate-[-45deg]" />
+                <div className="flex items-center justify-center gap-2 text-lg font-semibold mb-12 text-foreground">
+                    <div className="size-8 rounded-lg bg-foreground text-background flex items-center justify-center">
+                        <Tag className="size-4 rotate-[-45deg]" />
                     </div>
                     <span>FiyatVer.</span>
                 </div>
@@ -47,14 +47,14 @@ export default function ForgotPasswordPage() {
 
                 {/* Hata Mesajı */}
                 {state?.error && (
-                    <div className="p-3 text-sm text-red-400 bg-red-950/20 border border-red-900/30 rounded-lg mb-6">
+                    <div className="p-3 text-sm text-[var(--accent-danger)] bg-[var(--accent-danger-soft)] border border-[var(--accent-danger)]/30 rounded-lg mb-6">
                         {state.error}
                     </div>
                 )}
 
                 {/* Bilgi Mesajı */}
                 {state?.message && (
-                    <div className="p-3 text-sm text-emerald-400 bg-emerald-950/20 border border-emerald-900/30 rounded-lg mb-6">
+                    <div className="p-3 text-sm text-[var(--accent-success)] bg-[var(--accent-success-soft)] border border-[var(--accent-success)]/30 rounded-lg mb-6">
                         {state.message}
                     </div>
                 )}
@@ -71,13 +71,13 @@ export default function ForgotPasswordPage() {
                             autoComplete="email"
                             required
                             disabled={isPending}
-                            className="h-12 bg-background border-border/60 focus:border-zinc-500 focus-visible:ring-zinc-500/20"
+                            className="h-12 bg-background border-border/60 focus:border-foreground/50 focus-visible:ring-foreground/20"
                         />
                     </div>
 
                     <Button
                         type="submit"
-                        className="w-full h-12 text-base font-semibold bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-white/90 transition-all"
+                        className="w-full h-12 text-base font-semibold bg-foreground text-background hover:bg-foreground/90 transition-all"
                         size="lg"
                         disabled={isPending}
                     >

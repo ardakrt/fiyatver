@@ -33,10 +33,10 @@ export async function GET(req: NextRequest) {
   const redirectUri = `${origin}${GOOGLE_CALLBACK_PATH}`;
 
   const res = NextResponse.redirect(buildGoogleAuthUrl(config, redirectUri, oauth));
-  res.cookies.set(GOOGLE_OAUTH_COOKIE, encodeOAuthState(oauth), {
+  res.cookies.set(GOOGLE_OAUTH_COOKIE, encodeOAuthState(oauth, config.clientSecret), {
     httpOnly: true,
     sameSite: 'lax',
-    secure: origin.startsWith('https://'),
+    secure: origin.startsWith('https://') || process.env.NODE_ENV === 'production',
     path: '/api/auth/google',
     maxAge: GOOGLE_OAUTH_COOKIE_MAX_AGE,
   });

@@ -38,7 +38,9 @@ export function buildWebSiteJsonLd() {
         url: siteUrl,
         logo: {
           '@type': 'ImageObject',
-          url: `${siteUrl}/favicon.ico`,
+          url: `${siteUrl}/opengraph-image`,
+          width: 1200,
+          height: 630,
         },
       },
       {

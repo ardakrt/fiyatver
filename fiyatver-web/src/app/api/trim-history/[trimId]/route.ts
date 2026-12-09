@@ -7,15 +7,18 @@ import { isUuid } from '@/lib/auth-shared';
 
 const getTrimPriceHistory = unstable_cache(
   async (trimId: string) => {
-    const prices = await prisma.price.findMany({
-      where: { trimId },
-      orderBy: [{ date: 'asc' }, { createdAt: 'asc' }],
+    const since = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);
+    const recentPrices = await prisma.price.findMany({
+      where: { trimId, date: { gte: since } },
+      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+      take: 365,
       select: {
         amount: true,
         campaignAmount: true,
         date: true,
       },
     });
+    const prices = recentPrices.reverse();
 
     if (!prices.length) return [];
 

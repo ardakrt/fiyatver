@@ -10,6 +10,22 @@ function getMediaApiSecret(): string {
   return secret;
 }
 
+const SAFE_MEDIA_REL_PATH_RE =
+  /^(?:avatars|models|motosiklet)\/[a-z0-9_-]{1,64}\/[a-z0-9._-]{1,128}\.(?:webp|png|jpg|jpeg)$/i;
+
+function normalizeSafeMediaPath(relativePath: string): string {
+  const cleanRel = relativePath.replace(/^\/+/, '');
+  if (
+    !cleanRel ||
+    cleanRel.includes('..') ||
+    cleanRel.includes('\\') ||
+    !SAFE_MEDIA_REL_PATH_RE.test(cleanRel)
+  ) {
+    throw new Error('Invalid media relative path.');
+  }
+  return cleanRel;
+}
+
 /**
  * Uploads binary media directly to the Oracle server's native /opt/fiyatver/media store.
  * Returns the public relative path (e.g. `/media/avatars/<id>/avatar.webp`).
@@ -19,7 +35,7 @@ export async function uploadOracleMedia(
   buffer: Buffer,
   contentType = 'image/webp'
 ): Promise<string> {
-  const cleanRel = relativePath.replace(/^\/+/, '');
+  const cleanRel = normalizeSafeMediaPath(relativePath);
   const secret = getMediaApiSecret();
 
   const res = await fetch(`${ORACLE_MEDIA_BASE}/media-api/${cleanRel}`, {
@@ -43,7 +59,7 @@ export async function uploadOracleMedia(
 
 /** Deletes a media file from the Oracle server's native media store (best-effort). */
 export async function deleteOracleMedia(relativePath: string): Promise<void> {
-  const cleanRel = relativePath.replace(/^\/+/, '');
+  const cleanRel = normalizeSafeMediaPath(relativePath);
   const secret = process.env.MEDIA_API_SECRET?.trim();
   if (!secret) return;
 

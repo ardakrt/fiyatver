@@ -11,6 +11,7 @@ import { useToast } from '@/components/Toast'
 export default function ResetPasswordPage() {
     const [state, formAction, isPending] = useActionState(resetPassword, null)
     const [showPassword, setShowPassword] = useState(false)
+    const [currentPassword, setCurrentPassword] = useState('')
     const [password, setPassword] = useState('')
     const { showToast } = useToast()
     const prevState = useRef(state)
@@ -30,9 +31,9 @@ export default function ResetPasswordPage() {
         <div className="min-h-screen flex items-center justify-center p-8 bg-background">
             <div className="w-full max-w-[420px]">
                 {/* Logo */}
-                <div className="flex items-center justify-center gap-2 text-lg font-semibold mb-12">
-                    <div className="size-8 rounded-lg bg-zinc-900 flex items-center justify-center dark:bg-white/10">
-                        <Tag className="size-4 text-white rotate-[-45deg]" />
+                <div className="flex items-center justify-center gap-2 text-lg font-semibold mb-12 text-foreground">
+                    <div className="size-8 rounded-lg bg-foreground text-background flex items-center justify-center">
+                        <Tag className="size-4 rotate-[-45deg]" />
                     </div>
                     <span>FiyatVer.</span>
                 </div>
@@ -47,13 +48,29 @@ export default function ResetPasswordPage() {
 
                 {/* Hata Mesajı */}
                 {state?.error && (
-                    <div className="p-3 text-sm text-red-400 bg-red-950/20 border border-red-900/30 rounded-lg mb-6">
+                    <div className="p-3 text-sm text-[var(--accent-danger)] bg-[var(--accent-danger-soft)] border border-[var(--accent-danger)]/30 rounded-lg mb-6">
                         {state.error}
                     </div>
                 )}
 
                 {/* Form */}
                 <form action={formAction} className="space-y-5">
+                    <div className="space-y-2">
+                        <Label htmlFor="currentPassword" className="text-sm font-medium text-foreground">Mevcut Şifre</Label>
+                        <Input
+                            id="currentPassword"
+                            name="currentPassword"
+                            type="password"
+                            placeholder="Mevcut şifrenizi girin"
+                            value={currentPassword}
+                            onChange={(e) => setCurrentPassword(e.target.value)}
+                            disabled={isPending}
+                            maxLength={128}
+                            autoComplete="current-password"
+                            className="h-12 bg-background border-border/60 focus:border-zinc-500 focus-visible:ring-zinc-500/20"
+                        />
+                    </div>
+
                     <div className="space-y-2">
                         <Label htmlFor="password" className="text-sm font-medium text-foreground">Yeni Şifre</Label>
                         <div className="relative">
@@ -67,6 +84,8 @@ export default function ResetPasswordPage() {
                                 required
                                 disabled={isPending}
                                 minLength={8}
+                                maxLength={128}
+                                autoComplete="new-password"
                                 className="h-12 pr-10 bg-background border-border/60 focus:border-zinc-500 focus-visible:ring-zinc-500/20"
                             />
                             <button
@@ -81,13 +100,13 @@ export default function ResetPasswordPage() {
 
                     <Button
                         type="submit"
-                        className="w-full h-12 text-base font-semibold bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-white/90 transition-all"
+                        className="w-full h-12 text-base font-semibold bg-foreground text-background hover:bg-foreground/90 transition-all"
                         size="lg"
                         disabled={isPending}
                     >
                         {isPending ? (
                             <span className="flex items-center gap-2">
-                                <Loader2 className="size-4 animate-spin text-zinc-400" />
+                                <Loader2 className="size-4 animate-spin opacity-70" />
                                 <span>Güncelleniyor</span>
                                 <Check className="size-4 text-emerald-500" />
                             </span>

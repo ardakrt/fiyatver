@@ -5,7 +5,6 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
-  ArrowLeft,
   ArrowUpDown,
   ChevronDown,
   Fuel,
@@ -27,15 +26,21 @@ import {
   Truck,
 } from 'lucide-react';
 import useSWR from 'swr';
-import Egea3D from '@/components/Egea3D';
+import { useAuth } from '@/components/AuthProvider';
+import VehicleStudioStage from '@/components/VehicleStudioStage';
 import { BrandLogo } from '@/components/BrandLogo';
+import SmartBackButton from '@/components/SmartBackButton';
 import FavoriteButton from '@/components/FavoriteButton';
 import PriceChartButton from '@/components/PriceChartButton';
-import PriceAlertModal, { type ExistingAlertInfo } from '@/components/PriceAlertModal';
-import OptionTaxSimulator, { type ModelOptionItem } from '@/components/OptionTaxSimulator';
+import type { ExistingAlertInfo } from '@/components/PriceAlertModal';
+import type { ModelOptionItem } from '@/components/OptionTaxSimulator';
 import { isOtvExemptEligible2026 } from '@/lib/turkey-tax';
 import { BODY_TYPE_LABELS } from '@/lib/vehicle-specs';
 import type { AlternativeModelItem } from '@/lib/alternatives';
+
+const Egea3D = dynamic(() => import('@/components/Egea3D'), { ssr: false });
+const PriceAlertModal = dynamic(() => import('@/components/PriceAlertModal'), { ssr: false });
+const OptionTaxSimulator = dynamic(() => import('@/components/OptionTaxSimulator'), { ssr: false });
 
 const PriceHistoryChart = dynamic(() => import('@/components/PriceHistoryChart'), {
   ssr: false,
@@ -119,18 +124,18 @@ export default function ModelPriceClient({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [expandedCharts, setExpandedCharts] = useState<Record<string, boolean>>({});
   const [expandedCalcs, setExpandedCalcs] = useState<Record<string, boolean>>({});
-  const [imgBroken, setImgBroken] = useState(false);
   const [alertModalOpen, setAlertModalOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const { isAuthenticated } = useAuth();
 
   const { data: favStatus } = useSWR<{ isFavorite?: boolean }>(
-    `/api/favorites/check?modelId=${encodeURIComponent(modelId)}`,
+    isAuthenticated ? `/api/favorites/check?modelId=${encodeURIComponent(modelId)}` : null,
     (url: string) => fetch(url).then((r) => r.json()),
     { revalidateOnFocus: false, dedupingInterval: 30_000 }
   );
 
   const { data: alertsData } = useSWR<AlertsApiPayload>(
-    '/api/alerts',
+    isAuthenticated ? '/api/alerts' : null,
     (url: string) => fetch(url).then((r) => r.json()),
     { revalidateOnFocus: false, dedupingInterval: 30_000 }
   );
@@ -199,19 +204,28 @@ export default function ModelPriceClient({
   }, [trims, sortBy, fuelFilter, gearFilter]);
 
   const hasEgea3D = brandSlug === 'fiat' && modelSlug === 'egea-sedan';
-  const heroImage = imageUrl && !imgBroken ? (
-    <Image
-      src={imageUrl}
+  const stageSubtitle = [
+    bodyType ? (BODY_TYPE_LABELS[bodyType as keyof typeof BODY_TYPE_LABELS] ?? bodyType) : null,
+    trunkVolumeL && trunkVolumeL > 0
+      ? `${trunkVolumeL.toLocaleString('tr-TR')} L ${bodyType === 'Panelvan' ? 'Yük Hacmi' : 'Bagaj'}`
+      : null,
+    priceSummary ? `${PRICE_FMT.format(priceSummary.min)} başlangıç` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  const heroImage = (
+    <VehicleStudioStage
+      imageUrl={imageUrl}
       alt={`${brandName} ${modelName}`}
-      fill
-      sizes="(max-width: 900px) 100vw, 480px"
-      priority
-      style={{ objectFit: 'contain' }}
-      unoptimized
-      onError={() => setImgBroken(true)}
+      title={`${brandName} ${modelName}`}
+      subtitle={stageSubtitle || undefined}
+      variant="open"
+      defaultBackdrop="auto"
+      fallbackKind="car"
+      hintPosition="top-right"
+      imageSizes="(max-width: 900px) 100vw, 520px"
     />
-  ) : (
-    <Car size={72} strokeWidth={1} opacity={0.25} />
   );
 
   return (
@@ -222,9 +236,13 @@ export default function ModelPriceClient({
       </div>
 
       <div className="price-container">
-        <nav className="price-nav anim-in">
+        <nav className="price-nav anim-in" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <SmartBackButton
+            fallbackHref={`/markalar?brand=${brandSlug}`}
+            fallbackLabel={`${brandName} Modelleri`}
+            className="price-back"
+          />
           <Link href={`/fiyatlar/${brandSlug}`} className="price-back">
-            <ArrowLeft size={16} />
             <span>{brandName} Fiyat Listesi</span>
           </Link>
         </nav>
@@ -330,7 +348,7 @@ export default function ModelPriceClient({
           <div className={`mp-hero__stage${hasEgea3D ? " mp-hero__stage--3d" : ""}`}>
             {hasEgea3D ? (
               <>
-                <div className="absolute inset-x-0 top-0 bottom-9 flex items-center justify-center">
+                <div className="absolute inset-x-0 top-0 bottom-11">
                   {heroImage}
                 </div>
                 <Egea3D />
@@ -1051,7 +1069,7 @@ export default function ModelPriceClient({
         }
         .mp-hero__stage {
           position: relative;
-          min-height: 230px;
+          min-height: 245px;
           width: 100%;
           display: flex;
           align-items: center;
@@ -1098,7 +1116,12 @@ export default function ModelPriceClient({
           cursor: pointer;
           transition: all 0.15s;
         }
-        .mp-chip--on {
+        .mp-chip:not(.mp-chip--on):hover {
+          border-color: var(--border-highlight);
+          color: var(--fg-primary);
+        }
+        .mp-chip.mp-chip--on,
+        .mp-chip.mp-chip--on:hover {
           background: var(--fg-primary);
           color: var(--bg-main);
           border-color: var(--fg-primary);
@@ -1199,11 +1222,12 @@ export default function ModelPriceClient({
           border-color: rgba(24, 24, 21, 0.12);
           color: #474641;
         }
-        [data-theme='light'] .mp-chip:hover {
+        [data-theme='light'] .mp-chip:not(.mp-chip--on):hover {
           border-color: rgba(24, 24, 21, 0.26);
           color: #141412;
         }
-        [data-theme='light'] .mp-chip--on {
+        [data-theme='light'] .mp-chip.mp-chip--on,
+        [data-theme='light'] .mp-chip.mp-chip--on:hover {
           background: #141412;
           color: #ffffff;
           border-color: #141412;

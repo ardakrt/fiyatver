@@ -4,11 +4,13 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import {
+  clearSessionCookie,
   createSessionForUser,
   getCurrentUser,
   hashPassword,
+  MAX_PASSWORD_LENGTH,
+  revokeAllUserSessions,
   revokeCurrentSession,
-  revokeOtherSessions,
   verifyPassword,
 } from '@/lib/auth';
 import { sanitizeNextPath } from '@/lib/auth-shared';
@@ -33,11 +35,14 @@ export async function login(_prevState: unknown, formData: FormData): Promise<Au
   const remember = formData.get('remember') === 'true';
   const nextPath = sanitizeNextPath(formData.get('next'));
 
-  if (!rateLimit.check(ip, 15, 'auth:login:ip') || (email && !rateLimit.check(email, 10, 'auth:login:email'))) {
-    return { error: 'Çok fazla giriş denemesi yapıldı. Lütfen bir dakika bekleyip tekrar deneyin.' };
+  if (
+    !rateLimit.check(ip, 20, 'auth:login:ip', 15 * 60 * 1000) ||
+    (email && !rateLimit.check(email, 8, 'auth:login:email', 15 * 60 * 1000))
+  ) {
+    return { error: 'Çok fazla giriş denemesi yapıldı. Lütfen 15 dakika bekleyip tekrar deneyin.' };
   }
 
-  if (!EMAIL_PATTERN.test(email) || !password) {
+  if (!EMAIL_PATTERN.test(email) || !password || password.length > MAX_PASSWORD_LENGTH) {
     return { error: 'Lütfen geçerli bir e-posta adresi ve şifre girin.' };
   }
 
@@ -47,7 +52,8 @@ export async function login(_prevState: unknown, formData: FormData): Promise<Au
       select: { id: true, passwordHash: true },
     });
 
-    if (!profile || !verifyPassword(password, profile.passwordHash)) {
+    const passwordOk = await verifyPassword(password, profile?.passwordHash);
+    if (!profile || !passwordOk) {
       return { error: 'E-posta adresi veya şifre hatalı. Lütfen tekrar deneyin.' };
     }
 
@@ -77,8 +83,8 @@ export async function signup(_prevState: unknown, formData: FormData): Promise<A
   if (!EMAIL_PATTERN.test(email)) {
     return { error: 'Lütfen geçerli bir e-posta adresi girin.' };
   }
-  if (password.length < 8) {
-    return { error: 'Şifreniz en az 8 karakter olmalıdır.' };
+  if (password.length < 8 || password.length > MAX_PASSWORD_LENGTH) {
+    return { error: `Şifreniz 8 ile ${MAX_PASSWORD_LENGTH} karakter arasında olmalıdır.` };
   }
 
   const avatarLabel = fullName || email.split('@')[0] || 'U';
@@ -95,7 +101,7 @@ export async function signup(_prevState: unknown, formData: FormData): Promise<A
       };
     }
 
-    const passwordHash = hashPassword(password);
+    const passwordHash = await hashPassword(password);
     const created = await prisma.profile.create({
       data: {
         email,
@@ -165,17 +171,38 @@ export async function resetPassword(_prevState: unknown, formData: FormData): Pr
     return { error: 'Şifre güncellemek için oturum açmanız gerekiyor.' };
   }
 
+  const currentPassword = String(formData.get('currentPassword') ?? '');
   const password = String(formData.get('password') ?? '');
-  if (password.length < 8) {
-    return { error: 'Şifreniz en az 8 karakter olmalıdır.' };
+  if (password.length < 8 || password.length > MAX_PASSWORD_LENGTH) {
+    return { error: `Şifreniz 8 ile ${MAX_PASSWORD_LENGTH} karakter arasında olmalıdır.` };
   }
 
   try {
+    const profile = await prisma.profile.findUnique({
+      where: { id: user.id },
+      select: { passwordHash: true },
+    });
+    if (!profile) {
+      return { error: 'Hesap bulunamadı.' };
+    }
+
+    if (profile.passwordHash) {
+      if (!currentPassword) {
+        return { error: 'Güvenlik için mevcut şifrenizi girmeniz gerekiyor.' };
+      }
+      const ok = await verifyPassword(currentPassword, profile.passwordHash);
+      if (!ok) {
+        return { error: 'Mevcut şifreniz hatalı.' };
+      }
+    }
+
+    const nextHash = await hashPassword(password);
     await prisma.profile.update({
       where: { id: user.id },
-      data: { passwordHash: hashPassword(password) },
+      data: { passwordHash: nextHash },
     });
-    await revokeOtherSessions(user.id);
+    await revokeAllUserSessions(user.id);
+    await clearSessionCookie();
   } catch {
     return { error: 'Şifre güncellenirken bir hata oluştu. Lütfen tekrar deneyin.' };
   }

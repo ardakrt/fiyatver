@@ -264,8 +264,17 @@ async function importScrapingData() {
         try {
             const manifest = JSON.parse(fs.readFileSync(studioManifestPath, 'utf-8'));
             for (const item of manifest?.items ?? []) {
-                if (item.brand_slug && item.model_slug && item.image_url && item.uploaded) {
-                    preservedImages.set(`${item.brand_slug}/${item.model_slug}`, item.image_url);
+                const key = `${item.brand_slug}/${item.model_slug}`;
+                const url = String(item.image_url || '');
+                if (
+                    item.brand_slug &&
+                    item.model_slug &&
+                    url &&
+                    item.uploaded &&
+                    !url.includes('/supabase/') &&
+                    !preservedImages.has(key)
+                ) {
+                    preservedImages.set(key, url);
                 }
             }
         } catch {
@@ -277,15 +286,15 @@ async function importScrapingData() {
     }
 
     if (shouldReset) {
-        console.log('🧹 --reset algılandı: mevcut katalog tabloları temizleniyor...');
+        console.log('🧹 --reset algılandı: mevcut otomobil/ticari katalog tabloları temizleniyor (motosikletler korunur)...');
+        const nonMotoWhere = { vehicleCategory: { not: VehicleCategory.Motosiklet } };
         await prisma.$transaction([
-            prisma.optionPrice.deleteMany(),
-            prisma.option.deleteMany(),
-            prisma.price.deleteMany(),
-            prisma.trim.deleteMany(),
-            prisma.favorite.deleteMany(),
-            prisma.model.deleteMany(),
-            prisma.brand.deleteMany(),
+            prisma.optionPrice.deleteMany({ where: { option: { model: nonMotoWhere } } }),
+            prisma.option.deleteMany({ where: { model: nonMotoWhere } }),
+            prisma.price.deleteMany({ where: { trim: { model: nonMotoWhere } } }),
+            prisma.trim.deleteMany({ where: { model: nonMotoWhere } }),
+            prisma.favorite.deleteMany({ where: { model: nonMotoWhere } }),
+            prisma.model.deleteMany({ where: nonMotoWhere }),
         ]);
     }
 
@@ -330,8 +339,11 @@ async function importScrapingData() {
     const existingActiveTrimIdsByBrand = new Map<string, Set<string>>();
     for (const b of allBrands) brandCache.set(b.slug, b);
     for (const m of allModels) {
-        modelCache.set(`${m.brandId}-${m.slug}`, m);
-        modelToBrandId.set(m.id, m.brandId);
+        // Car/LCV import must never collide with or overwrite motorcycle models
+        if (m.vehicleCategory !== VehicleCategory.Motosiklet) {
+            modelCache.set(`${m.brandId}-${m.slug}`, m);
+            modelToBrandId.set(m.id, m.brandId);
+        }
     }
     for (const t of allTrims) {
         trimCache.set(buildTrimKey(t.modelId, t.name, t.rawName, t.engine), t);
@@ -373,7 +385,10 @@ async function importScrapingData() {
     const seenRunTrimKeys = new Set<string>();
     const seenBrandTrimIds = new Map<string, Set<string>>();
     const quarantinedBrandIds = new Set<string>();
+    const quarantinedBrandList: Array<{ file: string; reason: string }> = [];
+    const dropWarningBrands: Array<{ brand: string; prev: number; next: number }> = [];
     const runTimestamp = new Date();
+    const suppressPerBrandTelegram = process.env.FIYATVER_SUPPRESS_PER_BRAND_TELEGRAM === '1';
 
     for (const file of files) {
         const filePath = path.join(dataDir, file);
@@ -382,23 +397,29 @@ async function importScrapingData() {
             parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
         } catch (err) {
             failedFiles++;
+            quarantinedBrandList.push({ file, reason: 'JSON okuma / parse hatası' });
             console.error(`⚠️  JSON okuma hatası (${file}), atlanıyor:`, err);
-            await sendAdminAnomalyAlert({
-                brandFile: file,
-                reason: 'JSON okuma / parse hatası',
-                details: err instanceof Error ? err.message : String(err),
-            });
+            if (!suppressPerBrandTelegram) {
+                await sendAdminAnomalyAlert({
+                    brandFile: file,
+                    reason: 'JSON okuma / parse hatası',
+                    details: err instanceof Error ? err.message : String(err),
+                });
+            }
             continue;
         }
         const data: ScrapedItem[] = Array.isArray(parsed) ? parsed : [];
 
         if (data.length === 0) {
             failedFiles++;
+            quarantinedBrandList.push({ file, reason: '0 kayıt döndürdü' });
             console.warn(`🛑 [KARANTİNA] ${file} boş döndü (0 kayıt). Mevcut veritabanı kayıtları korundu.`);
-            await sendAdminAnomalyAlert({
-                brandFile: file,
-                reason: 'Scraper 0 kayıt döndürdü; mevcut veriler korundu.',
-            });
+            if (!suppressPerBrandTelegram) {
+                await sendAdminAnomalyAlert({
+                    brandFile: file,
+                    reason: 'Scraper 0 kayıt döndürdü; mevcut veriler korundu.',
+                });
+            }
             continue;
         }
 
@@ -423,13 +444,27 @@ async function importScrapingData() {
             quarantinedBrands++;
             quarantinedBrandIds.add(existingBrand.id);
             const msg = `Önceki aktif paket: ${prevActiveCount}, yeni gelen geçerli paket: ${validTrimRows} (>%65 düşüş)`;
+            quarantinedBrandList.push({ file: sampleBrandName || file, reason: msg });
             console.warn(`🛑 [ANOMALİ KARANTİNASI] ${file} atlandı — ${msg}`);
-            await sendAdminAnomalyAlert({
-                brandFile: file,
-                reason: 'Marka paket sayısında ani çöküş tespit edildi (>%65 azalma)',
-                details: msg,
-            });
+            if (!suppressPerBrandTelegram) {
+                await sendAdminAnomalyAlert({
+                    brandFile: file,
+                    reason: 'Marka paket sayısında ani çöküş tespit edildi (>%65 azalma)',
+                    details: msg,
+                });
+            }
             continue;
+        }
+
+        if (!forceImport && existingBrand && prevActiveCount >= 5 && validTrimRows < Math.ceil(prevActiveCount * 0.7)) {
+            dropWarningBrands.push({
+                brand: sampleBrandName || file,
+                prev: prevActiveCount,
+                next: validTrimRows,
+            });
+            console.warn(
+                `🛡️ [DROP KALKANI] ${sampleBrandName || file}: ${prevActiveCount} -> ${validTrimRows} paket; eski aktif paketler korunacak.`
+            );
         }
 
         console.log(`📦 Okunuyor: ${file} (${data.length} satır)`);
@@ -675,19 +710,30 @@ async function importScrapingData() {
                 const lastPrice = lastPriceCache.get(trim.id);
                 const lastCampaign = lastPrice?.campaignAmount ?? null;
 
-                // Row-level price spike/drop circuit breaker (>45% sudden crash or >85% single-run jump)
+                // Row-level price & campaign spike/drop circuit breaker (>45% sudden crash or >85% single-run jump)
                 if (!forceImport && lastPrice && lastPrice.amount > 0) {
-                    const ratio = priceVal / lastPrice.amount;
-                    if (ratio < 0.55 || ratio > 1.85) {
+                    const prevEffective =
+                        lastCampaign && lastCampaign > 0 && lastCampaign < lastPrice.amount
+                            ? lastCampaign
+                            : lastPrice.amount;
+                    const nextEffective =
+                        normalizedCampaign && normalizedCampaign > 0 && normalizedCampaign < priceVal
+                            ? normalizedCampaign
+                            : priceVal;
+                    const listRatio = priceVal / lastPrice.amount;
+                    const effRatio = nextEffective / prevEffective;
+                    if (listRatio < 0.55 || listRatio > 1.85 || effRatio < 0.55 || effRatio > 1.85) {
                         quarantinedPrices++;
                         console.warn(
-                            `🛑 [ANOMALİ FİYAT ENGELİ] ${brandDisplayName} ${rawModelName} ${rawTrimName}: ${lastPrice.amount} -> ${priceVal}`
+                            `🛑 [ANOMALİ FİYAT ENGELİ] ${brandDisplayName} ${rawModelName} ${rawTrimName}: ${prevEffective} -> ${nextEffective}`
                         );
-                        await sendAdminAnomalyAlert({
-                            brandFile: file,
-                            reason: `${brandDisplayName} ${rawModelName} (${rawTrimName}) için anormal fiyat sıçraması engellendi`,
-                            details: `Önceki: ${lastPrice.amount} TL -> Gelen: ${priceVal} TL`,
-                        });
+                        if (!suppressPerBrandTelegram) {
+                            await sendAdminAnomalyAlert({
+                                brandFile: file,
+                                reason: `${brandDisplayName} ${rawModelName} (${rawTrimName}) için anormal fiyat sıçraması engellendi`,
+                                details: `Önceki: ${prevEffective} TL -> Gelen: ${nextEffective} TL`,
+                            });
+                        }
                         continue;
                     }
                 }
@@ -778,7 +824,7 @@ async function importScrapingData() {
             if (quarantinedBrandIds.has(brandId)) continue;
             const prevIds = existingActiveTrimIdsByBrand.get(brandId);
             if (!prevIds || prevIds.size === 0) continue;
-            if (seenIds.size < Math.ceil(prevIds.size * 0.7)) continue;
+            if (!forceImport && seenIds.size < Math.ceil(prevIds.size * 0.7)) continue;
 
             const staleIds = Array.from(prevIds).filter((id) => !seenIds.has(id));
             if (staleIds.length > 0) {
@@ -791,7 +837,7 @@ async function importScrapingData() {
         }
     }
 
-    // Evaluate active user PriceAlerts and emit Notification rows + Email / Telegram alerts
+    // Evaluate active user PriceAlerts (anti-spam: one-shot target hit, track rising baselines, proper moto/car href)
     let alertsTriggered = 0;
     const telegramBroadcastedModels = new Set<string>();
     const activeAlerts = await prisma.priceAlert.findMany({
@@ -802,11 +848,13 @@ async function importScrapingData() {
             modelId: true,
             targetPrice: true,
             baselinePrice: true,
+            triggeredAt: true,
             profile: { select: { email: true } },
             model: {
                 select: {
                     name: true,
                     slug: true,
+                    vehicleCategory: true,
                     brand: { select: { name: true, slug: true } },
                     trims: {
                         where: { isActive: true },
@@ -834,7 +882,10 @@ async function importScrapingData() {
         if (prices.length === 0) continue;
 
         const currentMin = Math.min(...prices);
-        const hitTarget = alert.targetPrice !== null && currentMin <= alert.targetPrice;
+        const alreadyTriggeredAtPrice =
+            alert.triggeredAt !== null && alert.baselinePrice > 0 && currentMin >= alert.baselinePrice;
+        const hitTarget =
+            alert.targetPrice !== null && currentMin <= alert.targetPrice && !alreadyTriggeredAtPrice;
         const droppedBelowBaseline = alert.baselinePrice > 0 && currentMin < alert.baselinePrice;
 
         if (hitTarget || droppedBelowBaseline) {
@@ -844,6 +895,10 @@ async function importScrapingData() {
                 maximumFractionDigits: 0,
             });
             const carName = `${alert.model.brand.name} ${alert.model.name}`;
+            const isMoto = alert.model.vehicleCategory === VehicleCategory.Motosiklet;
+            const detailHref = isMoto
+                ? `/motosiklet/${alert.model.brand.slug}/${alert.model.slug}`
+                : `/fiyatlar/${alert.model.brand.slug}/${alert.model.slug}`;
             const title = hitTarget
                 ? `${carName} hedef fiyatına ulaştı!`
                 : `${carName} fiyatı düştü!`;
@@ -860,7 +915,7 @@ async function importScrapingData() {
                         type: hitTarget ? 'target_hit' : 'price_drop',
                         title,
                         message,
-                        href: `/fiyatlar/${alert.model.brand.slug}/${alert.model.slug}`,
+                        href: detailHref,
                     },
                 }),
                 prisma.priceAlert.update({
@@ -868,6 +923,7 @@ async function importScrapingData() {
                     data: {
                         baselinePrice: currentMin,
                         triggeredAt: runTimestamp,
+                        ...(hitTarget ? { isActive: false } : {}),
                     },
                 }),
             ]);
@@ -888,10 +944,63 @@ async function importScrapingData() {
                 await sendTelegramPriceDrop(alertPayload);
             }
             alertsTriggered++;
+        } else if (alert.baselinePrice > 0 && currentMin > alert.baselinePrice) {
+            // Track upward moves so a future drop from the higher price triggers properly
+            await prisma.priceAlert.update({
+                where: { id: alert.id },
+                data: { baselinePrice: currentMin },
+            });
         }
     }
 
+    // Daily DB hygiene: prune expired sessions and read notifications older than 90 days
+    try {
+        const ninetyDaysAgo = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+        const [prunedSessions, prunedNotifs] = await Promise.all([
+            prisma.session.deleteMany({ where: { expiresAt: { lt: runTimestamp } } }),
+            prisma.notification.deleteMany({ where: { isRead: true, createdAt: { lt: ninetyDaysAgo } } }),
+        ]);
+        if (prunedSessions.count > 0 || prunedNotifs.count > 0) {
+            console.log(`🧹 DB hijyen: ${prunedSessions.count} süresi dolmuş oturum, ${prunedNotifs.count} eski bildirim temizlendi.`);
+        }
+    } catch {
+        // non-fatal hygiene cleanup
+    }
+
     const skippedBrands = failedFiles + quarantinedBrands;
+    try {
+        const statusDir = path.join(process.cwd(), '../python_scrapers/_status');
+        fs.mkdirSync(statusDir, { recursive: true });
+        const summaryPath = path.join(statusDir, 'last_import_summary.json');
+        const tmpPath = `${summaryPath}.tmp`;
+        fs.writeFileSync(
+            tmpPath,
+            JSON.stringify(
+                {
+                    finishedAt: new Date().toISOString(),
+                    totalFiles: files.length,
+                    totalTrims,
+                    totalOptions,
+                    newPricesAdded,
+                    newOptionPricesAdded,
+                    failedFiles,
+                    quarantinedBrands,
+                    quarantinedBrandList,
+                    dropWarningBrands,
+                    quarantinedPrices,
+                    staleTrimsDeactivated,
+                    alertsTriggered,
+                },
+                null,
+                2
+            ),
+            'utf-8'
+        );
+        fs.renameSync(tmpPath, summaryPath);
+    } catch {
+        // non-fatal
+    }
+
     if (freshDir && skippedBrands > 0) {
         process.exitCode = skippedBrands === files.length ? 1 : 2;
         console.warn(`[AKTARIM] ${skippedBrands}/${files.length} marka dosyasındaki araç fiyatları güncellenemedi.`);

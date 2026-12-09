@@ -49,14 +49,46 @@ export function createOAuthState(next: string): GoogleOAuthState {
   return { state: randomToken(), verifier: randomToken(48), nonce: randomToken(), next };
 }
 
-export function encodeOAuthState(value: GoogleOAuthState): string {
-  return Buffer.from(JSON.stringify(value), 'utf-8').toString('base64url');
+function deriveOAuthStateKey(secret: string): Buffer {
+  return Buffer.from(
+    crypto.hkdfSync(
+      'sha256',
+      Buffer.from(secret, 'utf-8'),
+      Buffer.from('fiyatver-google-oauth-state-salt-v1', 'utf-8'),
+      Buffer.from('fv_google_oauth_cookie_mac', 'utf-8'),
+      32
+    )
+  );
 }
 
-export function decodeOAuthState(raw: string | undefined): GoogleOAuthState | null {
+export function encodeOAuthState(value: GoogleOAuthState, signingSecret: string): string {
+  const payload = Buffer.from(JSON.stringify(value), 'utf-8').toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', deriveOAuthStateKey(signingSecret))
+    .update(payload)
+    .digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+export function decodeOAuthState(
+  raw: string | undefined,
+  signingSecret: string
+): GoogleOAuthState | null {
   if (!raw || raw.length > 2048) return null;
+  const dotIdx = raw.lastIndexOf('.');
+  if (dotIdx <= 0) return null;
+  const payload = raw.slice(0, dotIdx);
+  const providedSig = raw.slice(dotIdx + 1);
+  if (!payload || !providedSig) return null;
+
+  const expectedSig = crypto
+    .createHmac('sha256', deriveOAuthStateKey(signingSecret))
+    .update(payload)
+    .digest('base64url');
+  if (!safeEqual(providedSig, expectedSig)) return null;
+
   try {
-    const parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf-8'));
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf-8'));
     if (
       parsed &&
       typeof parsed.state === 'string' &&
@@ -141,7 +173,9 @@ export async function exchangeCodeForIdentity(
   const nowSec = Math.floor(Date.now() / 1000);
   if (!GOOGLE_ISSUERS.has(String(claims.iss))) throw new Error('invalid issuer');
   const aud = claims.aud;
-  const audOk = Array.isArray(aud) ? aud.includes(config.clientId) : aud === config.clientId;
+  const audOk = Array.isArray(aud)
+    ? aud.includes(config.clientId) && claims.azp === config.clientId
+    : aud === config.clientId;
   if (!audOk) throw new Error('invalid audience');
   if (typeof claims.exp !== 'number' || claims.exp < nowSec - 60) throw new Error('id_token expired');
   if (typeof claims.nonce !== 'string' || !safeEqual(claims.nonce, oauth.nonce)) {

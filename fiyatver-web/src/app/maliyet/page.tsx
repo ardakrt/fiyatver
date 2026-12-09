@@ -10,6 +10,13 @@ export const metadata: Metadata = {
   title: '2026 MTV & Toplam Sahip Olma Maliyeti (TCO) Hesaplayıcı - FiyatVer',
   description:
     'Elektrikli vs. Benzinli/Hibrit araç amortisman hesaplayıcı. 2026 MTV (elektriklide %25 avantaj), evde AC ve DC şarj maliyetleri, yakıt ve 5 yıllık toplam sahip olma maliyeti kıyaslaması.',
+  alternates: { canonical: '/maliyet' },
+  openGraph: {
+    url: '/maliyet',
+    title: '2026 MTV & Toplam Sahip Olma Maliyeti (TCO) Hesaplayıcı | FiyatVer',
+    description:
+      'Elektrikli vs. benzinli/hibrit araç amortisman, 2026 MTV, yakıt ve 5 yıllık sahip olma maliyeti kıyaslayıcı.',
+  },
 };
 
 const getTcoCatalog = unstable_cache(

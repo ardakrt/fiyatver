@@ -31,23 +31,40 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   try {
-    const [carBrands, motoBrands, models] = await Promise.all([
+    const [latestPriceAgg, carBrands, motoBrands, models] = await Promise.all([
+      prisma.price.aggregate({ _max: { date: true } }),
       prisma.brand.findMany({
         where: {
           isActive: true,
-          models: { some: { isActive: true, vehicleCategory: { not: 'Motosiklet' } } },
+          models: {
+            some: {
+              isActive: true,
+              vehicleCategory: { not: 'Motosiklet' },
+              trims: { some: { isActive: true, prices: { some: { amount: { gt: 0 } } } } },
+            },
+          },
         },
         select: { slug: true, updatedAt: true },
       }),
       prisma.brand.findMany({
         where: {
           isActive: true,
-          models: { some: { isActive: true, vehicleCategory: 'Motosiklet' } },
+          models: {
+            some: {
+              isActive: true,
+              vehicleCategory: 'Motosiklet',
+              trims: { some: { isActive: true, prices: { some: { amount: { gt: 0 } } } } },
+            },
+          },
         },
         select: { slug: true, updatedAt: true },
       }),
       prisma.model.findMany({
-        where: { isActive: true, brand: { isActive: true } },
+        where: {
+          isActive: true,
+          brand: { isActive: true },
+          trims: { some: { isActive: true, prices: { some: { amount: { gt: 0 } } } } },
+        },
         select: {
           slug: true,
           vehicleCategory: true,
@@ -57,16 +74,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
     ]);
 
+    const latestSyncDate = latestPriceAgg._max.date ?? now;
+    const datedStaticRoutes = staticRoutes.map((r) => ({ ...r, lastModified: latestSyncDate }));
+    const datedCategoryRoutes = categoryRoutes.map((r) => ({ ...r, lastModified: latestSyncDate }));
+
     const carBrandRoutes: MetadataRoute.Sitemap = carBrands.map((b) => ({
       url: `${baseUrl}/fiyatlar/${b.slug}`,
-      lastModified: b.updatedAt,
+      lastModified: b.updatedAt > latestSyncDate ? b.updatedAt : latestSyncDate,
       changeFrequency: 'daily',
       priority: 0.85,
     }));
 
     const motoBrandRoutes: MetadataRoute.Sitemap = motoBrands.map((b) => ({
       url: `${baseUrl}/motosiklet/${b.slug}`,
-      lastModified: b.updatedAt,
+      lastModified: b.updatedAt > latestSyncDate ? b.updatedAt : latestSyncDate,
       changeFrequency: 'daily',
       priority: 0.85,
     }));
@@ -81,7 +102,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.75,
     }));
 
-    return [...staticRoutes, ...categoryRoutes, ...carBrandRoutes, ...motoBrandRoutes, ...modelRoutes];
+    return [...datedStaticRoutes, ...datedCategoryRoutes, ...carBrandRoutes, ...motoBrandRoutes, ...modelRoutes];
   } catch {
     return [...staticRoutes, ...categoryRoutes];
   }

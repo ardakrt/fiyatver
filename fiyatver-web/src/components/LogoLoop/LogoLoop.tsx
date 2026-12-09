@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, memo } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import './LogoLoop.css';
 
 const ANIMATION_CONFIG = { SMOOTH_TAU: 0.25, MIN_COPIES: 2, COPY_HEADROOM: 2 };
@@ -240,16 +241,27 @@ export const LogoLoop = memo(
         const itemAriaLabel = isNodeItem
           ? ((item as LogoNodeItem).ariaLabel ?? item.title)
           : ((item as LogoImageItem).alt ?? item.title);
+        const isInternalHref = Boolean(item.href && item.href.startsWith('/'));
         const itemContent = item.href ? (
-          <a
-            className="logoloop__link"
-            href={item.href}
-            aria-label={itemAriaLabel || 'logo link'}
-            target="_blank"
-            rel="noreferrer noopener"
-          >
-            {content}
-          </a>
+          isInternalHref ? (
+            <Link
+              className="logoloop__link"
+              href={item.href}
+              aria-label={itemAriaLabel || 'logo link'}
+            >
+              {content}
+            </Link>
+          ) : (
+            <a
+              className="logoloop__link"
+              href={item.href}
+              aria-label={itemAriaLabel || 'logo link'}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              {content}
+            </a>
+          )
         ) : (
           content
         );

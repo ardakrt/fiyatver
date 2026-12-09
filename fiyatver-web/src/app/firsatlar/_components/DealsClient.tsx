@@ -20,6 +20,8 @@ import {
   X,
 } from 'lucide-react';
 import useSWR from 'swr';
+import { useAuth } from '@/components/AuthProvider';
+import { toCardThumbUrl } from '@/lib/media-thumb';
 import FavoriteButton from '@/components/FavoriteButton';
 import type { DealItem, DealsOverview } from '@/lib/deals';
 import { calculateTurkeyTaxBreakdown, OTV_EXEMPT_CEILING_2026 } from '@/lib/turkey-tax';
@@ -53,8 +55,9 @@ export default function DealsClient({ overview }: { overview: DealsOverview }) {
   const [visibleCount, setVisibleCount] = useState(24);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
 
+  const { isAuthenticated } = useAuth();
   const { data: favData } = useSWR<{ favorites: Record<string, boolean> }>(
-    '/api/favorites/check?all=1',
+    isAuthenticated ? '/api/favorites/check?all=1' : null,
     (url: string) => fetch(url).then((r) => r.json()),
     { revalidateOnFocus: false, dedupingInterval: 30_000 }
   );
@@ -563,7 +566,7 @@ export default function DealsClient({ overview }: { overview: DealsOverview }) {
                       >
                         {item.imageUrl && !brokenImages[item.modelId] ? (
                           <Image
-                            src={item.imageUrl}
+                            src={toCardThumbUrl(item.imageUrl) ?? item.imageUrl}
                             alt={`${item.brandName} ${item.modelName}`}
                             fill
                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
@@ -689,7 +692,7 @@ export default function DealsClient({ overview }: { overview: DealsOverview }) {
                         <span className="fr-row__thumb">
                           {item.imageUrl && !brokenImages[item.modelId] ? (
                             <Image
-                              src={item.imageUrl}
+                              src={toCardThumbUrl(item.imageUrl) ?? item.imageUrl}
                               alt={`${item.brandName} ${item.modelName}`}
                               fill
                               sizes="112px"
@@ -857,10 +860,16 @@ export default function DealsClient({ overview }: { overview: DealsOverview }) {
         }
 
         [data-theme='light'] .fr-icon-link:hover,
-        [data-theme='light'] .fr-detail-link:hover,
         [data-theme='light'] .fr-btn-ghost:hover {
           background: #eae8e1;
           border-color: rgba(24, 24, 21, 0.28);
+          color: #141412;
+        }
+
+        [data-theme='light'] .fr-detail-link:hover {
+          background: #141412;
+          border-color: #141412;
+          color: #ffffff;
         }
 
         .fr-inner {
@@ -1136,12 +1145,12 @@ export default function DealsClient({ overview }: { overview: DealsOverview }) {
           transition: background 0.14s ease, color 0.14s ease;
         }
 
-        .fr-seg__btn:hover {
+        .fr-seg__btn:not(.fr-seg__btn--on):hover {
           color: var(--fg-primary);
         }
 
-        .fr-seg__btn--on,
-        .fr-seg__btn--on:hover {
+        .fr-seg__btn.fr-seg__btn--on,
+        .fr-seg__btn.fr-seg__btn--on:hover {
           background: var(--fg-primary);
           color: var(--bg-main);
           font-weight: 650;
@@ -1243,12 +1252,12 @@ export default function DealsClient({ overview }: { overview: DealsOverview }) {
           transition: background 0.14s ease, color 0.14s ease;
         }
 
-        .fr-view__btn:hover {
+        .fr-view__btn:not(.fr-view__btn--on):hover {
           color: var(--fg-primary);
         }
 
-        .fr-view__btn--on,
-        .fr-view__btn--on:hover {
+        .fr-view__btn.fr-view__btn--on,
+        .fr-view__btn.fr-view__btn--on:hover {
           background: var(--fg-primary);
           color: var(--bg-main);
         }

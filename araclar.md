@@ -26,7 +26,7 @@
 18. **KGM / SsangYong** (`kgm_scraper.py`): https://www.ssangyong.com.tr/fiyat-listesi
 19. **Kia** (`kia_scraper.py`): https://www.kia.com/tr/satis-merkezi/fiyat-listesi.html
 20. **Land Rover** (`land_rover_scraper.py`): https://www.landrover.com.tr/build-and-price
-21. **Lexus** (`lexus_scraper.py`): https://turkiye.lexus.com.tr/lexus_fiyat_listesi/fiyat.xml
+21. **Lexus** (`lexus_scraper.py`): https://turkiye.lexus.com.tr/lexus_fiyat_listesi/fiyat.xml (yedek: `lexus.com.tr` katalog → `otodexa.ai/markalar/lexus` → `sifiraracal.com/lexus-fiyat-listesi`)
 22. **Maxus** (`maxus_scraper.py`): https://www.maxus-turkiye.com/tr/fiyat-listesi.html
 23. **Mercedes-Benz** (`mercedes_benz_scraper.py`): https://fiyat.mercedes-benz.com.tr
 24. **MG** (`mg_scraper.py`): https://www.mg-turkey.com/tr/fiyat-listesi.html
@@ -47,7 +47,7 @@
 35. **Subaru** (`subaru_scraper.py`): https://www.subaru.com.tr/fiyat-listesi (`Subaru_BayiFiyatListesi_Guncel.pdf`)
 36. **Suzuki** (`suzuki_scraper.py`): https://www.suzuki.com.tr/tr/otomobil/fiyat-listesi.html
 37. **SWM** (`swm_scraper.py`): https://swmtr.com/fiyat-listesi/
-38. **Tesla** (`tesla_scraper.py`): https://www.arabam.com/blog/otomobil-inceleme/fiyat-listeleri/tesla-fiyat-listesi/
+38. **Tesla** (`tesla_scraper.py`): https://otodexa.ai/markalar/tesla (yedek: https://www.sifiraracal.com/tesla-fiyat-listesi)
 39. **Togg** (`togg_scraper.py`):
    - T10X: https://www.togg.com.tr/price-list
    - T10F: https://www.togg.com.tr/t10f-price-list

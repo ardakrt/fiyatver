@@ -10,8 +10,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   }
 
   const { slug } = await params;
+  const cleanSlug = (slug || '').trim().toLowerCase();
+  if (!cleanSlug || cleanSlug.length > 80 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cleanSlug)) {
+    return NextResponse.json([], { status: 400 });
+  }
 
-  const models = await getModelsForBrand(slug);
+  const models = await getModelsForBrand(cleanSlug);
 
   if (models.length === 0) {
     return NextResponse.json([], {

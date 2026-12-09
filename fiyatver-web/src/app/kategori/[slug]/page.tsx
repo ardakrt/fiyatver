@@ -3,7 +3,9 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Car } from 'lucide-react';
+import SmartBackButton from '@/components/SmartBackButton';
 import { getSeoCategoryData, SEO_CATEGORIES } from '@/lib/seo-categories';
+import { toCardThumbUrl } from '@/lib/media-thumb';
 import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
@@ -131,7 +133,12 @@ export default async function SeoCategoryPage({ params }: PageProps) {
       )}
 
       <nav className="seo-crumbs" aria-label="Sayfa konumu">
-        <Link href="/">Ana Sayfa</Link>
+        <SmartBackButton
+          fallbackHref="/"
+          fallbackLabel="Ana Sayfa"
+          className="seo-pill"
+          iconSize={13}
+        />
         <span>/</span>
         <span>{definition.shortLabel}</span>
       </nav>
@@ -216,11 +223,11 @@ export default async function SeoCategoryPage({ params }: PageProps) {
 
                 {item.imageUrl ? (
                   <Image
-                    src={item.imageUrl}
+                    src={toCardThumbUrl(item.imageUrl) ?? item.imageUrl}
                     alt={`${item.brandName} ${item.modelName}`}
                     fill
                     sizes="(max-width: 620px) 100vw, (max-width: 960px) 50vw, 360px"
-                    loading={idx < 6 ? 'eager' : 'lazy'}
+                    loading={idx < 3 ? 'eager' : 'lazy'}
                     style={{ objectFit: 'contain', padding: '14px' }}
                     unoptimized
                   />

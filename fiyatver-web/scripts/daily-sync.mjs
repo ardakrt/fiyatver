@@ -45,6 +45,37 @@ async function main() {
   const fileEnv = loadDotEnv(path.join(webDir, '.env'));
   const mergedEnv = { ...fileEnv, ...process.env };
 
+  // Prevent concurrent car sync runs from racing on DB & JSON files
+  const lockPath = path.join(os.tmpdir(), 'fiyatver-car-sync.lock');
+  let lockFd = null;
+  try {
+    lockFd = fs.openSync(lockPath, 'wx');
+    fs.writeSync(lockFd, `${process.pid}\n`);
+  } catch {
+    try {
+      const st = fs.statSync(lockPath);
+      if (Date.now() - st.mtimeMs < 45 * 60 * 1000) {
+        console.log('[daily-sync] Başka bir tarama zaten çalışıyor; çıkılıyor.');
+        return;
+      }
+      fs.unlinkSync(lockPath);
+      lockFd = fs.openSync(lockPath, 'wx');
+      fs.writeSync(lockFd, `${process.pid}\n`);
+    } catch {
+      console.log('[daily-sync] Kilit dosyası alınamadı; çıkılıyor.');
+      return;
+    }
+  }
+
+  const releaseLock = () => {
+    try {
+      if (lockFd !== null) fs.closeSync(lockFd);
+      fs.unlinkSync(lockPath);
+    } catch {
+      // ignore
+    }
+  };
+
   console.log(`\n=== [FiyatVer Daily Sync] Başlangıç: ${new Date().toISOString()} ===`);
 
   const venvPython =
@@ -80,65 +111,91 @@ async function main() {
   let scrapeExit;
   let importExit;
   try {
-    console.log('1/3 Python 42-marka tarama havuzu başlatılıyor...');
-    scrapeExit = await runCommand(
-      pythonCmd, ['-u', 'run_all.py', '--fresh-dir', freshDir], pythonDir, minimalScraperEnv
-    );
-    if (scrapeExit !== 0 && scrapeExit !== PARTIAL_FAILURE) {
-      throw new Error(`Python tarama süreci hata kodu (${scrapeExit}) ile sonlandı.`);
-    }
-
-    console.log('2/3 PostgreSQL tarihsel içe aktarım ve alarm kontrolü çalıştırılıyor...');
-    const npxCmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-    importExit = await runCommand(
-      npxCmd,
-      ['tsx', 'scripts/import-all.ts', '--reconcile-stale', '--fresh-dir', freshDir],
-      webDir,
-      mergedEnv
-    );
-    if (importExit !== 0 && importExit !== PARTIAL_FAILURE) {
-      throw new Error(`Veritabanı aktarımı hata kodu (${importExit}) ile sonlandı.`);
-    }
-  } finally {
-    fs.rmSync(freshDir, { recursive: true, force: true });
-  }
-
-  const cronSecret = (mergedEnv.CRON_SECRET || '').trim();
-  const appBase = (
-    mergedEnv.INTERNAL_APP_URL ||
-    mergedEnv.NEXT_PUBLIC_SITE_URL ||
-    'http://127.0.0.1:3001'
-  ).replace(/\/+$/, '');
-
-  if (cronSecret.length >= 16) {
-    console.log('3/3 Next.js ISR ve veri önbellekleri temizleniyor...');
     try {
-      const res = await fetch(`${appBase}/api/internal/revalidate`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${cronSecret}` },
-        signal: AbortSignal.timeout(10_000),
-      });
-      console.log(`[daily-sync] Önbellek yenileme durumu: HTTP ${res.status}`);
-    } catch (err) {
-      console.warn(
-        '[daily-sync] Web sunucusuna ulaşılamadı, önbellek TTL süresi sonunda yenilenecek:',
-        err instanceof Error ? err.message : String(err)
+      console.log('1/3 Python 42-marka tarama havuzu başlatılıyor...');
+      scrapeExit = await runCommand(
+        pythonCmd, ['-u', 'run_all.py', '--fresh-dir', freshDir], pythonDir, minimalScraperEnv
+      );
+      if (scrapeExit !== 0 && scrapeExit !== PARTIAL_FAILURE) {
+        throw new Error(`Python tarama süreci hata kodu (${scrapeExit}) ile sonlandı.`);
+      }
+
+      console.log('2/3 PostgreSQL tarihsel içe aktarım ve alarm kontrolü çalıştırılıyor...');
+      const npxCmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
+      importExit = await runCommand(
+        npxCmd,
+        ['tsx', 'scripts/import-all.ts', '--reconcile-stale', '--fresh-dir', freshDir],
+        webDir,
+        { ...mergedEnv, FIYATVER_SUPPRESS_PER_BRAND_TELEGRAM: '1' }
+      );
+      if (importExit !== 0 && importExit !== PARTIAL_FAILURE) {
+        throw new Error(`Veritabanı aktarımı hata kodu (${importExit}) ile sonlandı.`);
+      }
+    } finally {
+      fs.rmSync(freshDir, { recursive: true, force: true });
+    }
+
+    const cronSecret = (mergedEnv.CRON_SECRET || '').trim();
+    const appBase = (
+      mergedEnv.INTERNAL_APP_URL ||
+      mergedEnv.NEXT_PUBLIC_SITE_URL ||
+      'http://127.0.0.1:3001'
+    ).replace(/\/+$/, '');
+
+    if (cronSecret.length >= 16) {
+      console.log('3/3 Next.js ISR ve veri önbellekleri temizleniyor...');
+      try {
+        const res = await fetch(`${appBase}/api/internal/revalidate`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${cronSecret}` },
+          signal: AbortSignal.timeout(10_000),
+        });
+        console.log(`[daily-sync] Önbellek yenileme durumu: HTTP ${res.status}`);
+      } catch (err) {
+        console.warn(
+          '[daily-sync] Web sunucusuna ulaşılamadı, önbellek TTL süresi sonunda yenilenecek:',
+          err instanceof Error ? err.message : String(err)
+        );
+      }
+    } else {
+      console.log('3/3 CRON_SECRET tanımlı olmadığı için uzaktan önbellek temizleme atlandı.');
+    }
+
+    const elapsedSecNum = Math.round((Date.now() - startedAt) / 1000);
+    const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1);
+    const isPartial = scrapeExit === PARTIAL_FAILURE || importExit === PARTIAL_FAILURE;
+
+    const notifierPath = '/opt/fiyatver/bin/notify-telegram.py';
+    if (fs.existsSync(notifierPath)) {
+      await runCommand(
+        pythonCmd,
+        [notifierPath, '--mode', 'cars', '--status', isPartial ? 'partial' : 'ok', '--duration', String(elapsedSecNum)],
+        webDir,
+        mergedEnv
       );
     }
-  } else {
-    console.log('3/3 CRON_SECRET tanımlı olmadığı için uzaktan önbellek temizleme atlandı.');
-  }
 
-  const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1);
-  if (scrapeExit === PARTIAL_FAILURE || importExit === PARTIAL_FAILURE) {
-    console.error(`=== [FiyatVer Daily Sync] KISMİ HATA: Bazı markalar güncellenemedi (${elapsedSec}s) ===\n`);
-    process.exitCode = PARTIAL_FAILURE;
-  } else {
-    console.log(`=== [FiyatVer Daily Sync] Tamamlandı (${elapsedSec}s) ===\n`);
+    if (isPartial) {
+      console.error(`=== [FiyatVer Daily Sync] KISMİ HATA: Bazı markalar güncellenemedi (${elapsedSec}s) ===\n`);
+      process.exitCode = PARTIAL_FAILURE;
+    } else {
+      console.log(`=== [FiyatVer Daily Sync] Tamamlandı (${elapsedSec}s) ===\n`);
+    }
+  } finally {
+    releaseLock();
   }
 }
 
-main().catch((err) => {
+main().catch(async (err) => {
   console.error('[daily-sync] Beklenmeyen hata:', err);
+  const notifierPath = '/opt/fiyatver/bin/notify-telegram.py';
+  if (fs.existsSync(notifierPath)) {
+    const msg = err instanceof Error ? err.message : String(err);
+    const fileEnv = loadDotEnv(path.join(webDir, '.env'));
+    const mergedEnv = { ...fileEnv, ...process.env };
+    const venvPython = path.join(pythonDir, '.venv', 'bin', 'python');
+    const pyCmd = fs.existsSync(venvPython) ? venvPython : 'python3';
+    await runCommand(pyCmd, [notifierPath, '--mode', 'cars', '--status', 'error', '--error', msg], webDir, mergedEnv);
+  }
   process.exit(1);
 });

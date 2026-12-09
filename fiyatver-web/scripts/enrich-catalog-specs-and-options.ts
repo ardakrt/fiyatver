@@ -87,7 +87,11 @@ async function main() {
   console.log('🔧 Katalog teknik özellik, hafif ticari ve opsiyon zenginleştirmesi başlıyor...');
 
   const models = await prisma.model.findMany({
-    where: { isActive: true, brand: { isActive: true } },
+    where: {
+      isActive: true,
+      vehicleCategory: { not: 'Motosiklet' },
+      brand: { isActive: true },
+    },
     select: {
       id: true,
       name: true,

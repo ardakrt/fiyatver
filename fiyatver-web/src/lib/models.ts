@@ -58,11 +58,17 @@ function detectFuelCategory(modelName: string, trims: { fuel: string | null; pri
     return 'benzinli';
 }
 
+const VALID_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 export const getModelsForBrand = async (slug: string) => {
+    const cleanSlug = typeof slug === 'string' ? slug.trim().toLowerCase() : '';
+    if (!cleanSlug || cleanSlug.length > 80 || !VALID_SLUG_RE.test(cleanSlug)) {
+        return [];
+    }
     return unstable_cache(
         async () => {
             const brand = await prisma.brand.findUnique({
-                where: { slug },
+                where: { slug: cleanSlug },
                 select: { id: true },
             });
 
@@ -114,10 +120,10 @@ export const getModelsForBrand = async (slug: string) => {
                 };
             });
         },
-        ['brand-models-v4', slug],
+        ['brand-models-v4', cleanSlug],
         {
             revalidate: 3600,
-            tags: ['models', `brand:${slug}:models`],
+            tags: ['models', `brand:${cleanSlug}:models`],
         }
     )();
 };

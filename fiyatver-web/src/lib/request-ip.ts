@@ -35,8 +35,8 @@ export function getClientIpFromHeaders(headerGetter: { get(name: string): string
   if (process.env.VERCEL) {
     const vercelIp =
       parseSingleIp(headerGetter.get('x-vercel-forwarded-for')) ??
-      parseSingleIp(headerGetter.get('x-forwarded-for')) ??
-      parseSingleIp(headerGetter.get('x-real-ip'));
+      parseSingleIp(headerGetter.get('x-real-ip')) ??
+      parseSingleIp(headerGetter.get('x-forwarded-for'), true);
 
     if (vercelIp) return vercelIp;
   }

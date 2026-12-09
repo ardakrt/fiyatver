@@ -21,17 +21,25 @@ function parseConfiguredSiteOrigin(): string | null {
 
 function normalizeHost(rawHost: string | null): string | null {
   if (!rawHost) return null;
-  const first = rawHost.split(',')[0]?.trim().toLowerCase();
-  if (!first || first.length > 255 || !HOST_HEADER_PATTERN.test(first)) {
+  const parts = rawHost
+    .split(',')
+    .map((p) => p.trim().toLowerCase())
+    .filter(Boolean);
+  const candidate = parts[parts.length - 1];
+  if (!candidate || candidate.length > 255 || !HOST_HEADER_PATTERN.test(candidate)) {
     return null;
   }
-  return first;
+  return candidate;
 }
 
 function normalizeProto(rawProto: string | null, host: string): 'http' | 'https' {
-  const first = rawProto?.split(',')[0]?.trim().toLowerCase();
-  if (first === 'http' || first === 'https') {
-    return first;
+  const parts = (rawProto || '')
+    .split(',')
+    .map((p) => p.trim().toLowerCase())
+    .filter(Boolean);
+  const candidate = parts[parts.length - 1];
+  if (candidate === 'http' || candidate === 'https') {
+    return candidate;
   }
   if (host.startsWith('localhost') || host.startsWith('127.0.0.1')) {
     return 'http';

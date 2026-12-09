@@ -1,20 +1,23 @@
 import type { MetadataRoute } from 'next';
-
-function getBaseUrl(): string {
-  const configured = (process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || '').trim();
-  if (configured && /^https?:\/\//i.test(configured)) {
-    return configured.replace(/\/+$/, '');
-  }
-  return 'https://fiyatver.com';
-}
+import { getSiteUrl } from '@/lib/seo';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = getBaseUrl();
+  const baseUrl = getSiteUrl();
   return {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/admin', '/api/', '/profil', '/auth/'],
+      disallow: [
+        '/admin',
+        '/api/',
+        '/profil',
+        '/auth/',
+        '/favorilerim',
+        '/login',
+        '/register',
+        '/forgot-password',
+        '/reset-password',
+      ],
     },
     sitemap: `${baseUrl}/sitemap.xml`,
   };

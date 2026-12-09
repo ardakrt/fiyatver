@@ -1,5 +1,5 @@
 import { unstable_cache } from 'next/cache';
-import { prisma } from '@/lib/prisma';
+import { getCarTrimSnapshot } from '@/lib/car-catalog-snapshot';
 import { isOtvExemptEligible2026 } from '@/lib/turkey-tax';
 
 export interface DealItem {
@@ -11,6 +11,7 @@ export interface DealItem {
   modelId: string;
   modelName: string;
   modelSlug: string;
+  vehicleCategory: 'Binek' | 'Ticari' | 'Motosiklet';
   imageUrl: string | null;
   brandName: string;
   brandSlug: string;
@@ -42,43 +43,7 @@ export interface DealsOverview {
 
 export const getDealsOverview = unstable_cache(
   async (): Promise<DealsOverview> => {
-    const trims = await prisma.trim.findMany({
-      where: {
-        isActive: true,
-        model: {
-          isActive: true,
-          vehicleCategory: { not: 'Motosiklet' },
-          brand: { isActive: true },
-        },
-      },
-      select: {
-        id: true,
-        name: true,
-        engine: true,
-        fuel: true,
-        gear: true,
-        model: {
-          select: {
-            id: true,
-            name: true,
-            slug: true,
-            imageUrl: true,
-            brand: {
-              select: { name: true, slug: true },
-            },
-          },
-        },
-        prices: {
-          orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
-          take: 2,
-          select: {
-            amount: true,
-            campaignAmount: true,
-            date: true,
-          },
-        },
-      },
-    });
+    const trims = await getCarTrimSnapshot();
 
     const campaigns: DealItem[] = [];
     const priceDrops: DealItem[] = [];
@@ -116,6 +81,7 @@ export const getDealsOverview = unstable_cache(
         modelId: t.model.id,
         modelName: t.model.name,
         modelSlug: t.model.slug,
+        vehicleCategory: t.model.vehicleCategory,
         imageUrl: t.model.imageUrl,
         brandName: t.model.brand.name,
         brandSlug: t.model.brand.slug,
@@ -132,7 +98,7 @@ export const getDealsOverview = unstable_cache(
           t.model.brand.slug,
           t.model.slug
         ),
-        updatedAt: latest.date.toISOString(),
+        updatedAt: latest.date,
       };
 
       if (campaignPrice) {
@@ -177,6 +143,6 @@ export const getDealsOverview = unstable_cache(
       },
     };
   },
-  ['deals-overview-v5'],
+  ['deals-overview-v6'],
   { revalidate: 1800, tags: ['deals', 'models'] }
 );

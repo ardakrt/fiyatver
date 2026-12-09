@@ -15,7 +15,9 @@ import FavoriteButton from '@/components/FavoriteButton';
 import PriceAlertModal, { type ExistingAlertInfo } from '@/components/PriceAlertModal';
 import { DualRangeSlider } from '@/components/ui/dual-range-slider';
 import { useToast } from '@/components/Toast';
+import { useAuth } from '@/components/AuthProvider';
 import { BODY_TYPE_LABELS } from '@/lib/vehicle-specs';
+import { toCardThumbUrl } from '@/lib/media-thumb';
 import useSWR from 'swr';
 
 /* ── Types ── */
@@ -466,16 +468,17 @@ export default function RecommendClient({ initialData }: RecommendClientProps) {
         }
     };
 
+    const { isAuthenticated } = useAuth();
     // Favorites (single compact endpoint instead of sending hundreds of UUIDs in query string)
     const { data: favData } = useSWR<FavoriteMapResponse>(
-        initialData.length > 0 ? '/api/favorites/check?all=1' : null,
+        isAuthenticated && initialData.length > 0 ? '/api/favorites/check?all=1' : null,
         (url: string) => fetch(url).then(r => r.json()),
         { revalidateOnFocus: false, dedupingInterval: 30_000 }
     );
     const favMap = favData?.favorites ?? {};
 
     const { data: alertData } = useSWR<{ authenticated: boolean; alerts: ExistingAlertInfo[] }>(
-        initialData.length > 0 ? '/api/alerts' : null,
+        isAuthenticated && initialData.length > 0 ? '/api/alerts' : null,
         (url: string) => fetch(url).then(r => r.json()),
         { revalidateOnFocus: false, dedupingInterval: 30_000 }
     );
@@ -785,7 +788,7 @@ export default function RecommendClient({ initialData }: RecommendClientProps) {
                                             <span className="wz-top3__medal">{MEDAL_ICONS[i]}</span>
                                             <div className="wz-top3__img">
                                                 {m.imageUrl && !brokenImages[m.id] ? (
-                                                    <Image src={m.imageUrl} alt={m.name} fill style={{ objectFit: 'contain' }} unoptimized onError={() => setBrokenImages(prev => ({ ...prev, [m.id]: true }))} />
+                                                    <Image src={toCardThumbUrl(m.imageUrl) ?? m.imageUrl} alt={m.name} fill style={{ objectFit: 'contain' }} unoptimized onError={() => setBrokenImages(prev => ({ ...prev, [m.id]: true }))} />
                                                 ) : (
                                                     <Car size={32} strokeWidth={1} opacity={0.3} />
                                                 )}
@@ -960,7 +963,7 @@ export default function RecommendClient({ initialData }: RecommendClientProps) {
                                             </div>
                                             <div className="mk-model__img" style={{ position: 'relative' }}>
                                                 {model.imageUrl && !brokenImages[model.id] ? (
-                                                    <Image src={model.imageUrl} alt={model.name} fill sizes="(max-width: 768px) 100vw, 320px" loading={i < 4 ? 'eager' : 'lazy'} style={{ objectFit: 'contain' }} unoptimized onError={() => setBrokenImages(prev => ({ ...prev, [model.id]: true }))} />
+                                                    <Image src={toCardThumbUrl(model.imageUrl) ?? model.imageUrl} alt={model.name} fill sizes="(max-width: 768px) 100vw, 320px" loading={i < 4 ? 'eager' : 'lazy'} style={{ objectFit: 'contain' }} unoptimized onError={() => setBrokenImages(prev => ({ ...prev, [model.id]: true }))} />
                                                 ) : (
                                                     <Car size={48} strokeWidth={1} opacity={0.3} />
                                                 )}

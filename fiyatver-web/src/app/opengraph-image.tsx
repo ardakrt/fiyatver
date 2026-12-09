@@ -1,10 +1,12 @@
 import { ImageResponse } from 'next/og';
+import { getSiteUrl } from '@/lib/seo';
 
-export const alt = 'FiyatVer — 2026 Sıfır Araç Fiyat Listesi ve Kampanya Radarı';
+export const alt = 'FiyatVer — 2026 Sıfır Araç ve Motosiklet Fiyat Listesi';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 export default function OpenGraphImage() {
+  const host = getSiteUrl().replace(/^https?:\/\//, '');
   return new ImageResponse(
     (
       <div
@@ -51,10 +53,10 @@ export default function OpenGraphImage() {
                 border: '1px solid rgba(52, 211, 153, 0.35)',
               }}
             >
-              42 Resmi Marka · Günlük Takip
+              42 Otomobil · 21 Motosiklet · Günlük Takip
             </span>
           </div>
-          <span style={{ fontSize: '18px', color: '#a1a1aa' }}>fiyatver.com</span>
+          <span style={{ fontSize: '18px', color: '#a1a1aa' }}>{host}</span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '940px' }}>
@@ -70,7 +72,7 @@ export default function OpenGraphImage() {
             Sıfır araç fiyatları, resmi kampanyalar ve 2026 ÖTV hesabı
           </div>
           <div style={{ fontSize: '26px', lineHeight: 1.45, color: '#a1a1aa' }}>
-            285 model ve 900+ donanım paketinin güncel anahtar teslim liste fiyatları, indirim
+            670+ model ve 1.300+ versiyonun güncel anahtar teslim liste fiyatları, indirim
             radarı ve BDDK kredi simülasyonu tek ekranda.
           </div>
         </div>

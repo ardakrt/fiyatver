@@ -370,13 +370,14 @@ export default function OptionTaxSimulator({
           white-space: nowrap;
           transition: background 0.15s, border-color 0.15s, color 0.15s;
         }
-        .ots-trim-pill:hover {
+        .ots-trim-pill:not(.ots-trim-pill--on):hover {
           border-color: var(--border-highlight);
           color: var(--fg-primary);
         }
-        .ots-trim-pill--on {
+        .ots-trim-pill.ots-trim-pill--on,
+        .ots-trim-pill.ots-trim-pill--on:hover {
           background: var(--fg-primary);
-          color: var(--bg-void);
+          color: var(--bg-main);
           border-color: var(--fg-primary);
           font-weight: 700;
         }
@@ -445,11 +446,12 @@ export default function OptionTaxSimulator({
           align-items: center;
           justify-content: center;
           flex-shrink: 0;
-          color: #ffffff;
+          color: var(--bg-main);
         }
         .ots-opt__box--on {
-          background: #10b981;
-          border-color: #10b981;
+          background: var(--accent-success);
+          border-color: var(--accent-success);
+          color: #ffffff;
         }
         .ots-opt__body {
           display: flex;

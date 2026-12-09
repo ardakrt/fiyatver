@@ -4,27 +4,18 @@ import { useState, useEffect, useRef, useMemo, useCallback, useSyncExternalStore
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { motion, useReducedMotion } from 'framer-motion';
 import {
   Home, Sun, Moon, Menu as MenuIcon, X, Car,
   GitCompareArrows, LayoutDashboard, LogOut, User, Heart, ChevronDown, Search,
   FileText, Tag, Flame, Calculator, Activity, Bell, BellRing, CheckCheck,
-  TrendingDown, Truck, Sparkles, Bike
+  TrendingDown, Truck, Sparkles, Bike, ArrowUpRight
 } from 'lucide-react';
 import SearchComponent from '@/components/ui/animated-glowing-search-bar';
+import { useAuth } from '@/components/AuthProvider';
 import { useToast } from '@/components/Toast';
 import { triggerRouteStart } from '@/lib/route-transition';
-import { clearGuestFavorites, getGuestFavoriteIds } from '@/lib/guest-favorites';
+import { clearGuestFavorites, FAVORITES_CHANGED_EVENT, getGuestFavoriteIds } from '@/lib/guest-favorites';
 import useSWR from 'swr';
-
-interface HeaderAuthUser {
-  id: string;
-  email: string;
-  fullName: string | null;
-  role: 'admin' | 'user';
-  avatarUrl: string | null;
-  createdAt: string;
-}
 
 interface HeaderAlertItem {
   id: string;
@@ -85,17 +76,28 @@ function isNavHrefActive(href: string, currentPath: string | null): boolean {
 /* ── main header ── */
 function HeaderInner({ pathname }: { pathname: string | null }) {
   const router = useRouter();
-  const prefersReducedMotion = useReducedMotion();
   const mounted = useSyncExternalStore(subscribeToClientRender, getClientSnapshot, getServerSnapshot);
   const [optimisticNav, setOptimisticNav] = useState<{
     fromPath: string | null;
     href: string;
   } | null>(null);
+
+  useEffect(() => {
+    const onPopState = () => setOptimisticNav(null);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (!optimisticNav || pathname === optimisticNav.fromPath) return;
+    const tid = window.setTimeout(() => setOptimisticNav(null), 0);
+    return () => window.clearTimeout(tid);
+  }, [pathname, optimisticNav]);
+
   const effectivePathname =
     optimisticNav && optimisticNav.fromPath === pathname ? optimisticNav.href : pathname;
 
   /* state */
-  const [ready, setReady] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     if (typeof window === 'undefined') return 'dark';
 
@@ -116,13 +118,31 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
-  const [user, setUser] = useState<HeaderAuthUser | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [hoverMega, setHoverMega] = useState<'oto' | 'moto' | null>(null);
+  const [guestFavCount, setGuestFavCount] = useState(0);
+  const megaTimerRef = useRef<number | null>(null);
+
+  const openMega = useCallback((which: 'oto' | 'moto') => {
+    if (megaTimerRef.current) window.clearTimeout(megaTimerRef.current);
+    setHoverMega(which);
+    setToolsOpen(false);
+    setBellOpen(false);
+    setProfileOpen(false);
+  }, []);
+
+  const scheduleCloseMega = useCallback(() => {
+    if (megaTimerRef.current) window.clearTimeout(megaTimerRef.current);
+    megaTimerRef.current = window.setTimeout(() => {
+      setHoverMega(null);
+    }, 130);
+  }, []);
+
+  const { user, isAdmin, clearAuth } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [selectedIdx, setSelectedIdx] = useState(0);
   const { showToast, toastPromise } = useToast();
-  const hasInitialized = useRef(false);
+  const handledUserIdRef = useRef<string | null>(null);
 
   const profileRef = useRef<HTMLDivElement>(null);
   const bellRef = useRef<HTMLDivElement>(null);
@@ -136,6 +156,28 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
     { revalidateOnFocus: false, dedupingInterval: 20_000 }
   );
 
+  const { data: cloudFavs, mutate: mutateCloudFavs } = useSWR<Array<{ id: string }>>(
+    user ? '/api/favorites?lite=1' : null,
+    (url: string) => fetch(url).then((r) => (r.ok ? r.json() : [])),
+    { revalidateOnFocus: false, dedupingInterval: 15_000 }
+  );
+
+  useEffect(() => {
+    const syncFavs = () => {
+      setGuestFavCount(getGuestFavoriteIds().length);
+      if (user) void mutateCloudFavs();
+    };
+    syncFavs();
+    window.addEventListener(FAVORITES_CHANGED_EVENT, syncFavs);
+    window.addEventListener('storage', syncFavs);
+    return () => {
+      window.removeEventListener(FAVORITES_CHANGED_EVENT, syncFavs);
+      window.removeEventListener('storage', syncFavs);
+    };
+  }, [user, mutateCloudFavs]);
+
+  const favCount = user ? (Array.isArray(cloudFavs) ? cloudFavs.length : 0) : guestFavCount;
+
   const unreadCount = alertsPayload?.unreadCount ?? 0;
   const userNotifs = alertsPayload?.notifications ?? [];
   const userAlerts = alertsPayload?.alerts ?? [];
@@ -145,7 +187,7 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
       await fetch('/api/alerts', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(notificationId ? { notificationId } : { markAll: true }),
+        body: JSON.stringify(notificationId ? { id: notificationId } : { markAll: true }),
       });
       await mutateAlerts();
     } catch {
@@ -174,6 +216,7 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
         setProfileOpen(false);
         setBellOpen(false);
         setToolsOpen(false);
+        setHoverMega(null);
         setSearchOpen(false);
         setSearchQuery('');
       }, 0);
@@ -198,88 +241,65 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
     return () => document.removeEventListener('mousedown', fn);
   }, []);
 
-  /* ── 5. auth ── */
+  /* ── 5. auth post-login side effects (guest favorites sync & welcome toast) ── */
   useEffect(() => {
+    if (!user) {
+      handledUserIdRef.current = null;
+      return;
+    }
+    if (handledUserIdRef.current === user.id) return;
+    handledUserIdRef.current = user.id;
+
     let alive = true;
 
-    const initializeUser = async () => {
-      try {
-        const res = await fetch('/api/auth/me', { cache: 'no-store' });
-        const data = (res.ok ? await res.json() : { authenticated: false, isAdmin: false, user: null }) as {
-          authenticated?: boolean;
-          isAdmin?: boolean;
-          user?: HeaderAuthUser | null;
-        };
-        if (!alive) return;
-
-        if (data.authenticated && data.user) {
-          setUser(data.user);
-          setIsAdmin(Boolean(data.isAdmin));
-
-          const pendingGuestIds = getGuestFavoriteIds();
-          if (pendingGuestIds.length > 0) {
-            fetch('/api/favorites/sync', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ modelIds: pendingGuestIds }),
-            })
-              .then((r) => (r.ok ? r.json() : null))
-              .then((syncRes) => {
-                if (syncRes?.ok) {
-                  clearGuestFavorites();
-                  if (syncRes.mergedCount > 0) {
-                    showToast(`${syncRes.mergedCount} yerel favori aracınız hesabınıza aktarıldı.`, { type: 'success' });
-                  }
-                }
-              })
-              .catch(() => {});
-          }
-
-          const flag = sessionStorage.getItem('fv_just_logged_in');
-          let isJustLoggedIn = !!flag;
-
-          if (typeof window !== 'undefined') {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('logged_in') === '1') {
-              isJustLoggedIn = true;
-              const newUrl = window.location.pathname + window.location.search.replace(/([?&])logged_in=1&?/, '$1').replace(/[?&]$/, '');
-              window.history.replaceState({}, '', newUrl);
+    const pendingGuestIds = getGuestFavoriteIds();
+    if (pendingGuestIds.length > 0) {
+      fetch('/api/favorites/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ modelIds: pendingGuestIds }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((syncRes) => {
+          if (!alive) return;
+          if (syncRes?.ok) {
+            clearGuestFavorites();
+            void mutateCloudFavs();
+            if (syncRes.mergedCount > 0) {
+              showToast(`${syncRes.mergedCount} yerel favori aracınız hesabınıza aktarıldı.`, { type: 'success' });
             }
           }
+        })
+        .catch(() => {});
+    }
 
-          if (isJustLoggedIn) {
-            if (flag) sessionStorage.removeItem('fv_just_logged_in');
-            const name = data.user.fullName
-              || data.user.email?.split('@')[0]
-              || 'Kullanıcı';
-            const avatarUrl = data.user.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random`;
-            setTimeout(() => showToast(`Merhaba, ${name}!`, { type: 'success', avatarUrl }), 350);
-          }
-        } else {
-          setUser(null);
-          setIsAdmin(false);
-        }
-      } catch {
-        if (!alive) return;
-        setUser(null);
-        setIsAdmin(false);
-      } finally {
-        if (alive) {
-          setReady(true);
-          hasInitialized.current = true;
-        }
-      }
-    };
+    const flag = sessionStorage.getItem('fv_just_logged_in');
+    let isJustLoggedIn = !!flag;
 
-    initializeUser();
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('logged_in') === '1') {
+      isJustLoggedIn = true;
+      const newUrl = window.location.pathname + window.location.search.replace(/([?&])logged_in=1&?/, '$1').replace(/[?&]$/, '');
+      window.history.replaceState(window.history.state, '', newUrl);
+    }
 
-    const onAuthChanged = () => { void initializeUser(); };
-    window.addEventListener('fv-auth-changed', onAuthChanged);
+    let toastTimer: number | null = null;
+    if (isJustLoggedIn) {
+      if (flag) sessionStorage.removeItem('fv_just_logged_in');
+      const name = user.fullName
+        || user.email?.split('@')[0]
+        || 'Kullanıcı';
+      const avatarUrl = user.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random`;
+      toastTimer = window.setTimeout(() => {
+        if (alive) showToast(`Merhaba, ${name}!`, { type: 'success', avatarUrl });
+      }, 350);
+    }
+
     return () => {
       alive = false;
-      window.removeEventListener('fv-auth-changed', onAuthChanged);
+      if (toastTimer !== null) window.clearTimeout(toastTimer);
     };
-  }, [showToast]);
+  }, [user, showToast, mutateCloudFavs]);
 
   /* ── helpers ── */
   const toggle = useCallback(() => {
@@ -301,11 +321,10 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
       }
     ).catch(console.error);
 
-    setUser(null);
-    setIsAdmin(false);
+    clearAuth();
     window.dispatchEvent(new Event('fv-auth-changed'));
     setTimeout(() => { router.push('/'); router.refresh(); }, 500);
-  }, [router, toastPromise]);
+  }, [clearAuth, router, toastPromise]);
 
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
 
@@ -400,7 +419,7 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
       { type: 'action', label: 'Piyasa Endeksi & Top 10', sub: 'Analiz', icon: <Activity size={18} />, action: () => handleSearchSelect('/piyasa') },
       { type: 'action', label: '2026 MTV & TCO Maliyet Hesaplayıcı', sub: 'Hesaplayıcı', icon: <Calculator size={18} />, action: () => handleSearchSelect('/maliyet') },
       { type: 'action', label: 'Markalar', sub: 'Sayfa', icon: <Car size={18} />, action: () => handleSearchSelect('/markalar') },
-      { type: 'action', label: '2026 Sıfır Motosiklet Fiyatları', sub: '20 Marka', icon: <Bike size={18} />, action: () => handleSearchSelect('/motosiklet') },
+      { type: 'action', label: '2026 Sıfır Motosiklet Fiyatları', sub: '21 Marka', icon: <Bike size={18} />, action: () => handleSearchSelect('/motosiklet') },
       { type: 'action', label: 'Karşılaştır', sub: 'Sayfa', icon: <GitCompareArrows size={18} />, action: () => handleSearchSelect('/karsilastir') },
       { type: 'action', label: 'Araç Öner', sub: 'Asistan', icon: <Search size={18} />, action: () => handleSearchSelect('/arac-oner') },
       { type: 'action', label: 'Favorilerim', sub: 'Sayfa', icon: <Heart size={18} />, action: () => handleSearchSelect('/favorilerim') },
@@ -436,8 +455,6 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
     else if (e.key === 'ArrowUp') { e.preventDefault(); setSelectedIdx(i => (i - 1 + allItems.length) % Math.max(allItems.length, 1)); }
     else if (e.key === 'Enter' && allItems.length > 0) { e.preventDefault(); allItems[selectedIdx]?.action(); }
   }, [allItems, selectedIdx]);
-
-  const authReady = mounted && ready;
 
   const nav = [
     { href: '/markalar', label: 'Otomobil', icon: <Car size={16} /> },
@@ -502,47 +519,178 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
     <>
       <header className={`gh${scrolled ? ' gh--scrolled' : ''}`}>
         <div className="gh__bar">
-          <Link href="/" className="gh__logo">
+          <Link href="/" className="gh__logo" aria-label="FiyatVer Ana Sayfa">
+            <span className="gh__logo-dot" aria-hidden="true" />
             <span className="gh__logo-text">FiyatVer</span>
           </Link>
 
-          <nav className="gh__nav">
+          <span className="gh__brand-sep" aria-hidden="true" />
+
+          <nav className="gh__nav" onMouseLeave={scheduleCloseMega}>
             {nav.map((n) => {
               const active = isNavHrefActive(n.href, effectivePathname);
+              const megaKey = n.href === '/markalar' ? 'oto' : n.href === '/motosiklet' ? 'moto' : null;
+              const isMegaOpen = megaKey !== null && hoverMega === megaKey;
+              const isLiveChanges = n.href === '/fiyat-degisimleri';
+
               return (
-                <Link
+                <div
                   key={n.href}
-                  href={n.href}
-                  prefetch={true}
-                  onMouseEnter={() => router.prefetch(n.href)}
-                  onClick={() => {
-                    if (pathname !== n.href) {
-                      setOptimisticNav({ fromPath: pathname, href: n.href });
-                    }
+                  className="gh__nav-item"
+                  onMouseEnter={() => {
+                    if (megaKey) openMega(megaKey);
+                    else setHoverMega(null);
                   }}
-                  className={`gh__link${active ? ' gh__link--on' : ''}`}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="gh-active-pill"
-                      className="gh__nav-pill"
-                      transition={
-                        prefersReducedMotion
-                          ? { duration: 0 }
-                          : { type: 'spring', stiffness: 460, damping: 36, mass: 0.7 }
+                  <Link
+                    href={n.href}
+                    prefetch={false}
+                    onClick={() => {
+                      setHoverMega(null);
+                      if (pathname !== n.href) {
+                        setOptimisticNav({ fromPath: pathname, href: n.href });
                       }
-                    />
-                  )}
-                  <span className="gh__link-label">{n.label}</span>
-                </Link>
+                    }}
+                    className={`gh__link${active ? ' gh__link--on' : ''}${isMegaOpen ? ' gh__link--hover' : ''}`}
+                  >
+                    {active && <span className="gh__nav-pill" aria-hidden="true" />}
+                    <span className="gh__link-label">
+                      {n.label}
+                      {megaKey && (
+                        <ChevronDown
+                          size={12}
+                          className={`gh__mega-chev${isMegaOpen ? ' gh__mega-chev--up' : ''}`}
+                        />
+                      )}
+                      {isLiveChanges && <span className="gh__live-dot" title="Günlük resmi liste takibi aktif" />}
+                    </span>
+                  </Link>
+                </div>
               );
             })}
+
+            {/* Mega-Popover for Otomobil & Motosiklet */}
+            {hoverMega && (
+              <div
+                className="gh__mega"
+                onMouseEnter={() => openMega(hoverMega)}
+                onMouseLeave={scheduleCloseMega}
+              >
+                {hoverMega === 'oto' ? (
+                  <div className="gh__mega-grid">
+                    <div className="gh__mega-col gh__mega-col--cats">
+                      <span className="gh__mega-kicker">KATEGORİLER</span>
+                      <Link href="/kategori/suv-arac-fiyatlari" className="gh__mega-cat" onClick={() => setHoverMega(null)}>
+                        <strong>SUV &amp; Crossover</strong>
+                        <small>B-SUV, C-SUV ve 4x4 sıfır listesi</small>
+                      </Link>
+                      <Link href="/kategori/elektrikli-arac-fiyatlari" className="gh__mega-cat" onClick={() => setHoverMega(null)}>
+                        <strong>%100 Elektrikli (BEV)</strong>
+                        <small>Menzil, kW ve %10/%40 ÖTV dilimi</small>
+                      </Link>
+                      <Link href="/kategori/otv-muafiyetli-araclar" className="gh__mega-cat" onClick={() => setHoverMega(null)}>
+                        <strong>2026 ÖTV Muafiyetli</strong>
+                        <small>%40 yerli katkı &amp; üst limit uygun</small>
+                      </Link>
+                      <Link href="/kategori/hafif-ticari-arac-fiyatlari" className="gh__mega-cat" onClick={() => setHoverMega(null)}>
+                        <strong>Hafif Ticari &amp; Van</strong>
+                        <small>Combi, panelvan ve pick-up modelleri</small>
+                      </Link>
+                    </div>
+                    <div className="gh__mega-col">
+                      <div className="gh__mega-head">
+                        <span className="gh__mega-kicker">POPÜLER MARKALAR</span>
+                        <Link href="/markalar" className="gh__mega-all" onClick={() => setHoverMega(null)}>
+                          Tüm 42 Marka <ArrowUpRight size={12} />
+                        </Link>
+                      </div>
+                      <div className="gh__mega-brands">
+                        {[
+                          ['Renault', 'renault'],
+                          ['Fiat', 'fiat'],
+                          ['Togg', 'togg'],
+                          ['Toyota', 'toyota'],
+                          ['Volkswagen', 'volkswagen'],
+                          ['Hyundai', 'hyundai'],
+                          ['Peugeot', 'peugeot'],
+                          ['BYD', 'byd'],
+                          ['BMW', 'bmw'],
+                        ].map(([label, slug]) => (
+                          <Link
+                            key={slug}
+                            href={`/fiyatlar/${slug}`}
+                            className="gh__mega-brand"
+                            onClick={() => setHoverMega(null)}
+                          >
+                            {label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="gh__mega-grid">
+                    <div className="gh__mega-col gh__mega-col--cats">
+                      <span className="gh__mega-kicker">EHLİYET SINIFINA GÖRE</span>
+                      <Link href="/motosiklet?license=B" className="gh__mega-cat" onClick={() => setHoverMega(null)}>
+                        <strong>B Ehliyet · ≤50cc</strong>
+                        <small>Otomobil ehliyetiyle şehir içi</small>
+                      </Link>
+                      <Link href="/motosiklet?license=A1" className="gh__mega-cat" onClick={() => setHoverMega(null)}>
+                        <strong>A1 Ehliyet · ≤125cc</strong>
+                        <small>PCX, NMAX, Primavera ve 125cc sınıfı</small>
+                      </Link>
+                      <Link href="/motosiklet?license=A2" className="gh__mega-cat" onClick={() => setHoverMega(null)}>
+                        <strong>A2 Ehliyet · ≤35 kW</strong>
+                        <small>47 BG’ye kadar orta segment (%8/%37 ÖTV)</small>
+                      </Link>
+                      <Link href="/motosiklet?license=A" className="gh__mega-cat" onClick={() => setHoverMega(null)}>
+                        <strong>A Sınıfı · Sınırsız</strong>
+                        <small>Supersport, Naked ve Adventure</small>
+                      </Link>
+                    </div>
+                    <div className="gh__mega-col">
+                      <div className="gh__mega-head">
+                        <span className="gh__mega-kicker">POPÜLER MARKALAR</span>
+                        <Link href="/motosiklet" className="gh__mega-all" onClick={() => setHoverMega(null)}>
+                          Tüm 21 Marka <ArrowUpRight size={12} />
+                        </Link>
+                      </div>
+                      <div className="gh__mega-brands">
+                        {[
+                          ['Honda', 'honda'],
+                          ['Yamaha', 'yamaha'],
+                          ['KTM', 'ktm'],
+                          ['Vespa', 'vespa'],
+                          ['Bajaj', 'bajaj'],
+                          ['CFMOTO', 'cfmoto'],
+                          ['Suzuki', 'suzuki'],
+                          ['Aprilia', 'aprilia'],
+                          ['RKS', 'rks'],
+                        ].map(([label, slug]) => (
+                          <Link
+                            key={slug}
+                            href={`/motosiklet/${slug}`}
+                            className="gh__mega-brand"
+                            onClick={() => setHoverMega(null)}
+                          >
+                            {label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="gh__tools" ref={toolsRef}>
               <button
                 type="button"
                 className={`gh__link gh__tools-btn${toolsActive || toolsOpen ? ' gh__link--on' : ''}`}
+                onMouseEnter={() => setHoverMega(null)}
                 onClick={() => {
+                  setHoverMega(null);
                   setToolsOpen((o) => !o);
                   setBellOpen(false);
                   setProfileOpen(false);
@@ -550,17 +698,7 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
                 aria-expanded={toolsOpen}
                 aria-haspopup="menu"
               >
-                {toolsActive && (
-                  <motion.span
-                    layoutId="gh-active-pill"
-                    className="gh__nav-pill"
-                    transition={
-                      prefersReducedMotion
-                        ? { duration: 0 }
-                        : { type: 'spring', stiffness: 460, damping: 36, mass: 0.7 }
-                    }
-                  />
-                )}
+                {toolsActive && <span className="gh__nav-pill" aria-hidden="true" />}
                 <span className="gh__link-label gh__tools-label">
                   Araçlar
                   <ChevronDown size={13} className={`gh__tools-chev${toolsOpen ? ' gh__tools-chev--up' : ''}`} />
@@ -597,12 +735,13 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
 
             <Link
               href="/favorilerim"
-              className={`gh__fav-btn${favActive ? ' gh__fav-btn--on' : ''}`}
+              className={`gh__fav-btn${favActive ? ' gh__fav-btn--on' : ''}${mounted && favCount > 0 ? ' gh__fav-btn--has' : ''}`}
               aria-label="Favorilerim ve Garajım"
-              title="Favorilerim / Garajım"
-              prefetch={true}
+              title={mounted && favCount > 0 ? `Garajım (${favCount} araç)` : 'Favorilerim / Garajım'}
+              prefetch={false}
             >
-              <Heart size={16} fill={favActive ? 'currentColor' : 'none'} />
+              <Heart size={15} fill={favActive || (mounted && favCount > 0) ? 'currentColor' : 'none'} />
+              {mounted && favCount > 0 && <span className="gh__fav-count">{favCount}</span>}
             </Link>
 
             <button className="gh__theme" onClick={toggle} aria-label="Tema değiştir" type="button">
@@ -616,13 +755,8 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
             <span className="gh__divider" aria-hidden="true" />
 
             {/* ── Auth & Notifications (integrated inside navbar) ── */}
-            <div className="gh__auth" style={{ visibility: mounted ? 'visible' : 'hidden' }}>
-              {!authReady ? (
-                <div className="gh-corner__guest" style={{ pointerEvents: 'none' }}>
-                  <div className="gh-corner__login gh-skeleton" style={{ color: 'transparent' }}>Giriş Yap</div>
-                  <div className="gh-corner__register gh-skeleton" style={{ color: 'transparent' }}>Kayıt Ol</div>
-                </div>
-              ) : user ? (
+            <div className="gh__auth">
+              {user ? (
                 <div className="gh-corner__row">
                   {/* Notification & Price Alert Bell */}
                   <div className="gh-corner__wrap" ref={bellRef}>
@@ -879,7 +1013,7 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
               </Link>
             ))}
             <div className="gh-mob__divider" />
-            {authReady && user ? (
+            {user ? (
               <>
                 <Link href="/profil" className="gh-mob__item">
                   <span className="gh-mob__icon"><User size={16} /></span> Profil Ayarları
@@ -893,12 +1027,12 @@ function HeaderInner({ pathname }: { pathname: string | null }) {
                   <span className="gh-mob__icon"><LogOut size={16} /></span> Çıkış Yap
                 </button>
               </>
-            ) : authReady ? (
+            ) : (
               <>
                 <Link href="/login" className="gh-mob__item">Giriş Yap</Link>
                 <Link href="/register" className="gh-mob__item gh-mob__item--primary">Kayıt Ol</Link>
               </>
-            ) : null}
+            )}
             <button className="gh-mob__theme" onClick={e => { e.stopPropagation(); toggle(); }} type="button">
               {mounted ? (
                 <>

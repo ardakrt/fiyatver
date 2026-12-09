@@ -431,7 +431,12 @@ export default function TaxLoanCalculator({
           cursor: pointer;
           transition: all 0.15s;
         }
-        .tlc-tab--on {
+        .tlc-tab:not(.tlc-tab--on):hover {
+          border-color: var(--border-highlight);
+          color: var(--fg-primary);
+        }
+        .tlc-tab.tlc-tab--on,
+        .tlc-tab.tlc-tab--on:hover {
           background: var(--fg-primary);
           color: var(--bg-main);
           border-color: var(--fg-primary);
@@ -602,9 +607,14 @@ export default function TaxLoanCalculator({
           font-weight: 700;
           cursor: pointer;
         }
-        .tlc-term--on {
+        .tlc-term:not(.tlc-term--on):not(:disabled):hover {
+          border-color: var(--border-highlight);
+          color: var(--fg-primary);
+        }
+        .tlc-term.tlc-term--on,
+        .tlc-term.tlc-term--on:hover {
           background: #10b981;
-          color: #fff;
+          color: #042f20;
           border-color: #10b981;
         }
         .tlc-term:disabled {
@@ -635,7 +645,12 @@ export default function TaxLoanCalculator({
           border-color: rgba(24, 24, 21, 0.12);
           color: #474641;
         }
-        [data-theme='light'] .tlc-tab--on {
+        [data-theme='light'] .tlc-tab:not(.tlc-tab--on):hover {
+          border-color: rgba(24, 24, 21, 0.26);
+          color: #141412;
+        }
+        [data-theme='light'] .tlc-tab.tlc-tab--on,
+        [data-theme='light'] .tlc-tab.tlc-tab--on:hover {
           background: #141412;
           color: #ffffff;
           border-color: #141412;
@@ -684,7 +699,8 @@ export default function TaxLoanCalculator({
         [data-theme='light'] .tlc-field input[type='range'] {
           accent-color: #047857;
         }
-        [data-theme='light'] .tlc-term--on {
+        [data-theme='light'] .tlc-term.tlc-term--on,
+        [data-theme='light'] .tlc-term.tlc-term--on:hover {
           background: #047857;
           border-color: #047857;
           color: #ffffff;

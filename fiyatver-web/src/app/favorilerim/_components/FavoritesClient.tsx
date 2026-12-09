@@ -175,13 +175,16 @@ export default function FavoritesClient({
 
   useEffect(() => {
     if (isAuthenticated) return;
-    void loadGuestGarage();
+    const timer = window.setTimeout(() => {
+      void loadGuestGarage();
+    }, 0);
     const onChanged = () => {
       void loadGuestGarage();
     };
     window.addEventListener(FAVORITES_CHANGED_EVENT, onChanged);
     window.addEventListener('storage', onChanged);
     return () => {
+      window.clearTimeout(timer);
       window.removeEventListener(FAVORITES_CHANGED_EVENT, onChanged);
       window.removeEventListener('storage', onChanged);
     };
@@ -868,12 +871,13 @@ export default function FavoritesClient({
           transition: border-color 0.15s, color 0.15s, background-color 0.15s;
         }
 
-        .gv-sort:hover {
+        .gv-sort:not(.is-active):hover {
           color: var(--gv-ink);
           border-color: var(--gv-rule-strong);
         }
 
-        .gv-sort.is-active {
+        .gv-sort.is-active,
+        .gv-sort.is-active:hover {
           background: var(--gv-btn-bg);
           color: var(--gv-btn-fg);
           border-color: transparent;
@@ -959,12 +963,13 @@ export default function FavoritesClient({
           transition: border-color 0.15s, color 0.15s, background-color 0.15s;
         }
 
-        .gv-pick:hover {
+        .gv-pick:not(.is-on):hover {
           color: var(--gv-ink);
           border-color: var(--gv-rule-strong);
         }
 
-        .gv-pick.is-on {
+        .gv-pick.is-on,
+        .gv-pick.is-on:hover {
           color: var(--gv-ok);
           border-color: var(--gv-ok);
           background: rgba(16, 185, 129, 0.08);

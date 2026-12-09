@@ -8,7 +8,36 @@ import { rateLimit } from '@/lib/rate-limit';
 import { getClientIp } from '@/lib/request-ip';
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+const MAX_MULTIPART_BYTES = Math.floor(2.5 * 1024 * 1024);
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_SHARP_FORMATS = new Set(['jpeg', 'png', 'webp']);
+
+function hasValidImageMagicBytes(buf: Buffer): boolean {
+  if (buf.length < 12) return false;
+  // JPEG: FF D8 FF
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return true;
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47 &&
+    buf[4] === 0x0d &&
+    buf[5] === 0x0a &&
+    buf[6] === 0x1a &&
+    buf[7] === 0x0a
+  ) {
+    return true;
+  }
+  // WebP: RIFF....WEBP
+  if (
+    buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buf.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return true;
+  }
+  return false;
+}
 
 export async function POST(req: NextRequest) {
   const csrf = ensureSameOrigin(req);
@@ -17,6 +46,11 @@ export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
   if (!rateLimit.check(ip, 15, 'api:profile:avatar')) {
     return NextResponse.json({ error: 'Çok fazla istek yapıldı. Lütfen biraz bekleyin.' }, { status: 429 });
+  }
+
+  const contentLength = Number(req.headers.get('content-length') ?? '0');
+  if (Number.isFinite(contentLength) && contentLength > MAX_MULTIPART_BYTES) {
+    return NextResponse.json({ error: 'Profil resmi en fazla 2 MB olabilir.' }, { status: 413 });
   }
 
   const user = await getCurrentUser();
@@ -43,6 +77,21 @@ export async function POST(req: NextRequest) {
     }
 
     const inputBuf = Buffer.from(await file.arrayBuffer());
+    if (!hasValidImageMagicBytes(inputBuf)) {
+      return NextResponse.json(
+        { error: 'Geçersiz veya bozuk görsel dosyası. Yalnızca JPG, PNG veya WEBP yükleyin.' },
+        { status: 400 }
+      );
+    }
+
+    const meta = await sharp(inputBuf, { limitInputPixels: 16_000_000 }).metadata();
+    if (!meta.format || !ALLOWED_SHARP_FORMATS.has(meta.format)) {
+      return NextResponse.json(
+        { error: 'Yalnızca JPG, PNG veya WEBP dosyaları yükleyebilirsiniz.' },
+        { status: 400 }
+      );
+    }
+
     const webpBuf = await sharp(inputBuf, { limitInputPixels: 16_000_000 })
       .rotate()
       .resize(256, 256, { fit: 'cover' })

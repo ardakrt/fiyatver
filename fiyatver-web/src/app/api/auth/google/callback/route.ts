@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { createSessionForUser } from '@/lib/auth';
+import { createSessionForUser, revokeAllUserSessions } from '@/lib/auth';
 import { sanitizeNextPath } from '@/lib/auth-shared';
 import {
   EmailNotVerifiedError,
@@ -23,6 +23,31 @@ function defaultAvatar(label: string): string {
   return `https://ui-avatars.com/api/?name=${encodeURIComponent(label)}&background=random`;
 }
 
+async function linkExistingProfileByEmail(
+  byEmail: { id: string; googleId: string | null; fullName: string | null; passwordHash: string | null },
+  identity: GoogleIdentity
+): Promise<string> {
+  if (byEmail.googleId && byEmail.googleId !== identity.sub) {
+    // E-mail already bound to a different Google account – refuse silent re-linking.
+    throw new Error('email linked to another google account');
+  }
+  // Prevent pre-account takeover: if an unverified password account occupied this verified Gmail,
+  // invalidate any pre-existing password & sessions when binding Google identity.
+  const hadUnlinkedPassword = !byEmail.googleId && Boolean(byEmail.passwordHash);
+  await prisma.profile.update({
+    where: { id: byEmail.id },
+    data: {
+      googleId: identity.sub,
+      ...(hadUnlinkedPassword ? { passwordHash: null } : {}),
+      ...(byEmail.fullName ? {} : identity.name ? { fullName: identity.name } : {}),
+    },
+  });
+  if (hadUnlinkedPassword) {
+    await revokeAllUserSessions(byEmail.id);
+  }
+  return byEmail.id;
+}
+
 /** Find the profile for a Google identity, linking by verified e-mail or creating it. */
 async function upsertGoogleProfile(identity: GoogleIdentity): Promise<string> {
   const byGoogle = await prisma.profile.findUnique({
@@ -33,21 +58,10 @@ async function upsertGoogleProfile(identity: GoogleIdentity): Promise<string> {
 
   const byEmail = await prisma.profile.findUnique({
     where: { email: identity.email },
-    select: { id: true, googleId: true, fullName: true },
+    select: { id: true, googleId: true, fullName: true, passwordHash: true },
   });
   if (byEmail) {
-    if (byEmail.googleId && byEmail.googleId !== identity.sub) {
-      // E-mail already bound to a different Google account – refuse silent re-linking.
-      throw new Error('email linked to another google account');
-    }
-    await prisma.profile.update({
-      where: { id: byEmail.id },
-      data: {
-        googleId: identity.sub,
-        ...(byEmail.fullName ? {} : identity.name ? { fullName: identity.name } : {}),
-      },
-    });
-    return byEmail.id;
+    return linkExistingProfileByEmail(byEmail, identity);
   }
 
   try {
@@ -64,13 +78,21 @@ async function upsertGoogleProfile(identity: GoogleIdentity): Promise<string> {
     });
     return created.id;
   } catch (err) {
-    // Concurrent first login for the same account – re-read the winner.
+    // Concurrent first login / signup for the same account – enforce full googleId & pre-ATO checks.
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-      const existing = await prisma.profile.findFirst({
-        where: { OR: [{ googleId: identity.sub }, { email: identity.email }] },
+      const bySub = await prisma.profile.findUnique({
+        where: { googleId: identity.sub },
         select: { id: true },
       });
-      if (existing) return existing.id;
+      if (bySub) return bySub.id;
+
+      const existingByEmail = await prisma.profile.findUnique({
+        where: { email: identity.email },
+        select: { id: true, googleId: true, fullName: true, passwordHash: true },
+      });
+      if (existingByEmail) {
+        return linkExistingProfileByEmail(existingByEmail, identity);
+      }
     }
     throw err;
   }
@@ -78,9 +100,16 @@ async function upsertGoogleProfile(identity: GoogleIdentity): Promise<string> {
 
 export async function GET(req: NextRequest) {
   const origin = resolveTrustedOriginFromHeaders(req.headers, req.url);
+  const clearOAuthCookieOpts = {
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    secure: origin.startsWith('https://'),
+    path: '/api/auth/google',
+    maxAge: 0,
+  };
   const fail = (code: string) => {
     const res = NextResponse.redirect(new URL(`/login?error=${code}`, origin));
-    res.cookies.set(GOOGLE_OAUTH_COOKIE, '', { path: '/api/auth/google', maxAge: 0 });
+    res.cookies.set(GOOGLE_OAUTH_COOKIE, '', clearOAuthCookieOpts);
     res.headers.set('Cache-Control', 'no-store');
     return res;
   };
@@ -99,7 +128,7 @@ export async function GET(req: NextRequest) {
     return fail(params.get('error') === 'access_denied' ? 'google_auth_cancelled' : 'google_auth_failed');
   }
 
-  const oauth = decodeOAuthState(req.cookies.get(GOOGLE_OAUTH_COOKIE)?.value);
+  const oauth = decodeOAuthState(req.cookies.get(GOOGLE_OAUTH_COOKIE)?.value, config.clientSecret);
   const code = params.get('code');
   const state = params.get('state');
   if (!oauth || !code || !state || code.length > 2048 || !safeEqual(state, oauth.state)) {
@@ -128,7 +157,7 @@ export async function GET(req: NextRequest) {
   const target = new URL(nextPath, origin);
   target.searchParams.set('logged_in', '1');
   const res = NextResponse.redirect(target);
-  res.cookies.set(GOOGLE_OAUTH_COOKIE, '', { path: '/api/auth/google', maxAge: 0 });
+  res.cookies.set(GOOGLE_OAUTH_COOKIE, '', clearOAuthCookieOpts);
   res.headers.set('Cache-Control', 'no-store');
   return res;
 }

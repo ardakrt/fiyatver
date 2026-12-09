@@ -1097,7 +1097,6 @@ export default function MarketIndexClient({ data }: { data: MarketIndexData }) {
           height: 100%;
           border-radius: 4px;
           background: var(--px-bar-idle);
-          transition: width 0.3s ease;
         }
 
         .px-band-row.is-peak .px-band-row__fill {
@@ -1628,12 +1627,13 @@ export default function MarketIndexClient({ data }: { data: MarketIndexData }) {
           transition: border-color 0.15s, color 0.15s, background-color 0.15s;
         }
 
-        .px-sort:hover {
+        .px-sort:not(.is-active):hover {
           color: var(--px-ink);
           border-color: var(--px-rule-strong);
         }
 
-        .px-sort.is-active {
+        .px-sort.is-active,
+        .px-sort.is-active:hover {
           background: var(--px-btn-bg);
           color: var(--px-btn-fg);
           border-color: transparent;
