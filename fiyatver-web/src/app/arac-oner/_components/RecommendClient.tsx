@@ -1010,14 +1010,17 @@ export default function RecommendClient({ initialData }: RecommendClientProps) {
                                 return (
                                     <div key={model.id} className={`mk-model${isTop >= 0 ? ' wz-top-pick' : ''}`} style={{ animationDelay: `${Math.min(i * 30, 400)}ms` }}>
                                         <div className="mk-model__row" onClick={() => router.push(`/fiyatlar/${model.brand.slug}/${model.slug}`)} role="button" tabIndex={0}>
-                                            {/* Top badge */}
-                                            {isTop >= 0 && <span className="wz-recommend-badge">{MEDAL_ICONS[isTop]} Önerilen</span>}
-                                            {/* Price trend */}
-                                            {model.avgPriceChange !== null && model.avgPriceChange !== 0 && (
-                                                <span className={`wz-trend-badge${model.avgPriceChange < 0 ? ' wz-trend-badge--down' : ' wz-trend-badge--up'}`}>
-                                                    {model.avgPriceChange < 0 ? <TrendingDown size={11} /> : <TrendingUp size={11} />}
-                                                    {Math.abs(model.avgPriceChange).toFixed(1)}%
-                                                </span>
+                                            {/* Top-left badge stack */}
+                                            {(isTop >= 0 || (model.avgPriceChange !== null && model.avgPriceChange !== 0)) && (
+                                                <div className="wz-top-badges">
+                                                    {isTop >= 0 && <span className="wz-recommend-badge">{MEDAL_ICONS[isTop]} Önerilen</span>}
+                                                    {model.avgPriceChange !== null && model.avgPriceChange !== 0 && (
+                                                        <span className={`wz-trend-badge${model.avgPriceChange < 0 ? ' wz-trend-badge--down' : ' wz-trend-badge--up'}`}>
+                                                            {model.avgPriceChange < 0 ? <TrendingDown size={11} /> : <TrendingUp size={11} />}
+                                                            {Math.abs(model.avgPriceChange).toFixed(1)}%
+                                                        </span>
+                                                    )}
+                                                </div>
                                             )}
                                             <div className="mk-model__fav" onClick={e => e.stopPropagation()}>
                                                 <FavoriteButton modelId={model.id} isInitialFavorite={!!favMap[model.id]} />
@@ -1043,15 +1046,15 @@ export default function RecommendClient({ initialData }: RecommendClientProps) {
                                                 )}
                                             </div>
                                             <div className="mk-model__bottom">
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                                                    <span className="mk-model__name" style={{ fontSize: '0.85rem', color: 'var(--fg-muted)' }}>{model.brand.name}</span>
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                                    <span className="mk-model__name" style={{ fontSize: '0.82rem', color: 'var(--fg-muted)' }}>{model.brand.name}</span>
                                                     <span className="mk-model__name">{model.name}</span>
                                                     <span className="wz-trim-badge">
-                                                        {model.matchingTrims.length} uygun paket
+                                                        {model.matchingTrims.length} paket
                                                         {model.segment ? ` · ${model.segment}` : model.bodyType ? ` · ${BODY_TYPE_LABELS[model.bodyType as keyof typeof BODY_TYPE_LABELS] ?? model.bodyType}` : ''}
                                                         {model.matchingTrims[0]?.powerHp ? ` · ${model.matchingTrims[0].powerHp} BG` : ''}
                                                         {model.matchingTrims[0]?.wltpRangeKm ? ` · ${model.matchingTrims[0].wltpRangeKm} km` : model.trunkVolumeL ? ` · ${model.trunkVolumeL} L` : ''}
-                                                        {model.euroNcapStars ? ` · ${model.euroNcapStars}★ NCAP` : ''}
+                                                        {model.euroNcapStars ? ` · ${model.euroNcapStars}★` : ''}
                                                         {(() => {
                                                             const lt = model.matchingTrims[0];
                                                             if (!lt?.fuelConsumption) return '';
@@ -1060,7 +1063,7 @@ export default function RecommendClient({ initialData }: RecommendClientProps) {
                                                         })()}
                                                     </span>
                                                 </div>
-                                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
+                                                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 'auto', paddingTop: '6px' }}>
                                                     <span className="mk-model__price">{formatMoney(model.minPrice)}&apos;den</span>
                                                     <span className="mk-model__cta">İncele <ArrowRight size={13} /></span>
                                                 </div>
