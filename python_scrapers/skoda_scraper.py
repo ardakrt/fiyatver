@@ -3,6 +3,7 @@ import re
 import sys
 from scrapling.fetchers import Fetcher
 from bs4 import BeautifulSoup
+from scraper_core import atomic_write_json
 from utils import parse_trim_data
 
 URL = "https://www.skoda.com.tr/fiyat-listesi"
@@ -191,9 +192,7 @@ def scrape_skoda():
         print(f"\n  {removed} duplikat kayit kaldirildi")
 
     if unique_results:
-        print(f"\n[Skoda] Toplam {len(unique_results)} benzersiz fiyat kaydi bulundu.")
-        with open('data/skoda_data.json', 'w', encoding='utf-8') as f:
-            json.dump(unique_results, f, ensure_ascii=False, indent=2)
+        atomic_write_json("skoda_data.json", unique_results, "Skoda")
     else:
         print("[Skoda] Hicbir fiyat kaydi bulunamadi!")
 

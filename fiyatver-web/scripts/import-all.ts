@@ -120,7 +120,7 @@ function sanitizeEngineString(engine: string | null, fuel: FuelType | null): str
     if (!engine) return null;
     let cleaned = engine.replace(/\s+/g, ' ').trim();
     cleaned = cleaned.replace(/\bbgbg\b/gi, 'bg');
-    cleaned = cleaned.replace(/(\d\.\d{3})\s*cm\b/g, '$1 cm³');
+    cleaned = cleaned.replace(/(\d\.\d{3})\s*cm(?:[³3]+)?(?=\s|$)/gi, '$1 cm³');
     if (fuel === FuelType.Elektrik) {
         cleaned = cleaned.replace(/^(\d+(?:[.,]\d+)?)\s*cc\b/i, '$1 kW');
         if (cleaned === '2') cleaned = 'Elektrik Motor';
@@ -346,7 +346,11 @@ async function importScrapingData() {
         }
     }
     for (const t of allTrims) {
-        trimCache.set(buildTrimKey(t.modelId, t.name, t.rawName, t.engine), t);
+        const cleanEng = t.engine ? t.engine.replace(/cm[³3]{2,}/gi, 'cm³') : null;
+        trimCache.set(buildTrimKey(t.modelId, t.name, t.rawName, cleanEng), t);
+        if (cleanEng !== t.engine) {
+            trimCache.set(buildTrimKey(t.modelId, t.name, t.rawName, t.engine), t);
+        }
         if (t.isActive) {
             const bId = modelToBrandId.get(t.modelId);
             if (bId) {

@@ -18,6 +18,11 @@ except ImportError:
     def normalize_rows(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         return rows
 
+try:
+    from scraper_core import atomic_write_json
+except ImportError:
+    atomic_write_json = None
+
 
 BRAND = "Isuzu"
 DMAX_URL = "https://www.isuzu.com.tr/satis/fiyat-listesi/d-max"
@@ -166,18 +171,24 @@ def scrape_isuzu() -> List[Dict[str, Any]]:
             page = browser.new_page()
             for url, parser in ((DMAX_URL, _parse_dmax_lines), (BIGE_URL, _parse_bige_lines)):
                 try:
-                    page.goto(url, wait_until="networkidle", timeout=40000)
-                    page.wait_for_timeout(1200)
-                    results.extend(parser(page.inner_text("body")))
+                    page.goto(url, wait_until="domcontentloaded", timeout=40000)
+                    page.wait_for_timeout(1500)
+                    # Parse full DOM HTML instead of inner_text() so hidden tabs (15,7 kWh / 21 kWh) are included
+                    results.extend(parser(_html_to_lines(page.content())))
                 except Exception as err:
                     print(f"  [WARN] {url}: {err}")
             browser.close()
 
-    out_path = Path(__file__).resolve().parent / "data" / "isuzu_data.json"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
+    if atomic_write_json is not None:
+        atomic_write_json("isuzu_data.json", results, BRAND)
+        return normalize_rows(results)
     normalized = normalize_rows(results)
     if normalized:
-        out_path.write_text(json.dumps(normalized, ensure_ascii=False, indent=2), encoding="utf-8")
+        out_path = Path(__file__).resolve().parent / "data" / "isuzu_data.json"
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = out_path.with_suffix(".json.tmp")
+        tmp_path.write_text(json.dumps(normalized, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp_path.replace(out_path)
         print(f"\n[{BRAND}] Toplam {len(normalized)} fiyat kaydı yazıldı.")
     else:
         print(f"[{BRAND}] Hiçbir fiyat kaydı bulunamadı!")
