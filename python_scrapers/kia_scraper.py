@@ -1,169 +1,169 @@
+"""Kia Türkiye scraper — Saf HTTP inline AEM JS priceList parser (Playwright kaldırıldı)."""
+
+from __future__ import annotations
+
+import html as htmllib
 import json
 import re
 import sys
-import time
 from datetime import datetime
-from scrapling.fetchers import StealthyFetcher
-from utils import parse_trim_data
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from scrapling.fetchers import Fetcher
+from utils import tr_lower
+
+try:
+    from catalog_fields import normalize_rows
+except ImportError:
+    def normalize_rows(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        return rows
+
 
 URL = "https://www.kia.com/tr/satis-merkezi/fiyat-listesi.html"
 BRAND = "Kia"
 
-KNOWN_KIA_MODELS = [
-    ("NIRO EV", "Niro EV"),
-    ("NIRO", "Niro"),
-    ("PICANTO", "Picanto"),
-    ("STONIC", "Stonic"),
-    ("SELTOS", "Seltos"),
-    ("SPORTAGE", "Sportage"),
-    ("SORENTO", "Sorento"),
-    ("XCEED", "XCeed"),
-    ("CEED", "Ceed"),
-    ("CERATO", "Cerato"),
-    ("EV2", "EV2"),
-    ("EV3", "EV3"),
-    ("EV6", "EV6"),
-    ("EV9", "EV9"),
-]
 
-
-def clean_kia_model(raw_text: str) -> str:
-    txt = re.sub(r"\s+", " ", (raw_text or "")).strip()
-    upper = txt.upper()
-    for key, canonical in KNOWN_KIA_MODELS:
-        if re.search(r"\b" + re.escape(key) + r"\b", upper):
-            return canonical
-    # Fallback: strip displacement suffixes like "1.0L" and trailing dashes
-    cleaned = re.sub(r"\b\d+[.,]\d+\s*L\b", "", txt, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\b(?:Sıfır Araç|Türkiye|Kia|Yeni)\b", "", cleaned, flags=re.IGNORECASE)
-    cleaned = cleaned.replace("*", "").strip(" -–—")
-    return cleaned or "Kia"
-
-
-def parse_price_cell(text: str):
-    if not text:
+def _parse_tl(raw: str) -> Optional[float]:
+    if not raw:
         return None
-    if "TL" not in text.upper() and "₺" not in text:
+    clean = re.sub(r"[,.]00\s*$", "", raw.strip())
+    digits = re.sub(r"[^\d]", "", clean)
+    if len(digits) < 6:
         return None
-    clean_text = re.sub(r"[,.]00\D*$", "", text)
-    digits = re.sub(r"[^\d]", "", clean_text)
-    if len(digits) >= 6:
-        val = float(digits)
-        if val >= 500000:
-            return val
-    return None
+    val = float(digits)
+    return val if 400_000 <= val <= 150_000_000 else None
 
 
-def scrape_kia():
+def _map_fuel(raw: str, model_name: str) -> str:
+    t = tr_lower(f"{raw} {model_name}")
+    if any(k in t for k in ("hibrit", "hybrid", "phev", "mhev", "hev")):
+        return "Hybrid"
+    if any(k in t for k in ("elektrik", "electric", "ev2", "ev3", "ev4", "ev5", "ev6", "ev9", "niro ev")):
+        return "Elektrik"
+    if "dizel" in t or "diesel" in t:
+        return "Dizel"
+    return "Benzin"
+
+
+def _map_gear(raw: str, fuel: str) -> str:
+    if fuel == "Elektrik":
+        return "Otomatik"
+    g = tr_lower(raw)
+    if any(k in g for k in ("otomatik", "dct", "amt", "cvt", "auto", "a/t", "e-cvt")):
+        return "Otomatik"
+    if "manuel" in g or "manual" in g:
+        return "Manuel"
+    return "Otomatik"
+
+
+def _format_tl(val: float) -> str:
+    return f"{int(round(val)):,}".replace(",", ".") + " TL"
+
+
+def _parse_kia_embedded_js(html_text: str, default_year: str) -> List[Dict[str, Any]]:
+    results: List[Dict[str, Any]] = []
+    seen = set()
+
+    for blk in re.findall(r"var\s+item\s*=\s*\{(.*?)\}\s*;", html_text, re.S):
+        if "turnkeyPrice" not in blk:
+            continue
+        clean = re.sub(r"/\*.*?\*/", "", blk, flags=re.S)
+        clean = re.sub(r"//[^\n]*", "", clean)
+
+        fields: Dict[str, str] = {}
+        for km in re.finditer(r"'([^']+)'\s*:\s*\"([^\"]*)\"", clean):
+            fields[km.group(1)] = htmllib.unescape(km.group(2)).strip()
+
+        if fields.get("isDisplay", "Y").upper() != "Y":
+            continue
+
+        model_name = (fields.get("modelDisplayName") or fields.get("modelName") or "").strip()
+        if not model_name:
+            continue
+
+        list_price = _parse_tl(fields.get("turnkeyPrice", ""))
+        camp_price = _parse_tl(fields.get("campaignPrice", ""))
+        if not list_price and camp_price:
+            list_price = camp_price
+            camp_price = None
+        if not list_price:
+            continue
+        if camp_price and camp_price >= list_price:
+            camp_price = None
+
+        trim_name = (fields.get("trimDisplayName") or fields.get("trimlName") or fields.get("trimCode") or "Standart").strip()
+        engine_name = (fields.get("engineName") or "").strip()
+        power = (fields.get("moterPower") or "").strip()
+        power_unit = (fields.get("moterPowerUnit") or "PS").strip()
+        fuel = _map_fuel(fields.get("fuelDisplayName") or fields.get("fuelName") or "", model_name)
+        gear = _map_gear(fields.get("transmissionDisplayName") or fields.get("transmissionName") or "", fuel)
+        model_year = (fields.get("tabYear") or default_year).strip()
+
+        eng_parts = [p for p in (engine_name, f"{power} {power_unit}".strip() if power else "") if p and p != "-"]
+        engine = " ".join(eng_parts).strip()
+        if not engine:
+            engine = "Elektrik Motor" if fuel == "Elektrik" else "Standart Motor"
+
+        raw_name = (
+            fields.get("modelDisplayNameStr")
+            or f"{model_name} {trim_name} {engine}"
+        ).strip()
+        if trim_name.lower() not in raw_name.lower():
+            raw_name = f"{raw_name} {trim_name}".strip()
+        raw_name = re.sub(r"\s+", " ", raw_name)
+
+        seat_m = re.search(r"\b(\d+\s*Koltuk)\b", raw_name, re.I)
+        if seat_m and seat_m.group(1).lower() not in trim_name.lower():
+            trim_name = f"{trim_name} ({seat_m.group(1)})".strip()
+
+        dedup_key = (model_name, trim_name, engine, gear, model_year, list_price)
+        if dedup_key in seen:
+            continue
+        seen.add(dedup_key)
+
+        item: Dict[str, Any] = {
+            "brand": BRAND,
+            "model": model_name,
+            "vehicle_category": "Binek",
+            "type": "trim",
+            "model_year": model_year,
+            "raw_name": raw_name[:120],
+            "trim_name": trim_name[:80],
+            "engine": engine[:60],
+            "gear": gear,
+            "fuel": fuel,
+            "price": list_price,
+            "currency": "TRY",
+            "raw_price": _format_tl(list_price),
+        }
+        if camp_price:
+            item["campaign_price"] = camp_price
+            item["raw_campaign_price"] = _format_tl(camp_price)
+        results.append(item)
+
+    return results
+
+
+def scrape_kia() -> List[Dict[str, Any]]:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    print("=== Kia Scraper Başlıyor ===")
-    StealthyFetcher.adaptive = True
+    print("=== Kia Scraper Başlıyor (Saf HTTP Inline JS priceList) ===")
     default_year = str(datetime.now().year)
 
-    max_retries = 3
-    for attempt in range(max_retries):
-        try:
-            page = StealthyFetcher.fetch(URL, headless=True, timeout=60000)
-            tables = page.css("table")
-            results = []
-            seen = set()
+    http_page = Fetcher.get(URL, stealthy_headers=True, follow_redirects=True, timeout=25)
+    results = _parse_kia_embedded_js(http_page.html_content or "", default_year)
+    print(f"  Saf HTTP ile {len(results)} kayıt çekildi (0 Playwright).")
 
-            for table in tables:
-                table_text = " ".join(table.css("th::text, td::text").getall()).upper()
-                model_year = default_year
-                for y in ("2026", "2025", "2024"):
-                    if y in table_text:
-                        model_year = y
-                        break
-
-                rows = table.css("tr")
-                for row in rows:
-                    cells = row.xpath(".//td | .//th")
-                    if len(cells) < 2:
-                        continue
-
-                    cell_texts = []
-                    for c in cells:
-                        t = " ".join(c.xpath(".//text()").getall()).strip()
-                        t = re.sub(r"\s+", " ", t)
-                        cell_texts.append(t)
-
-                    raw_first = cell_texts[0]
-                    if not raw_first or len(raw_first) < 3:
-                        continue
-
-                    junk_phrases = [
-                        "specification", "kampanya tutarı", "fiyatları belirtilmiş",
-                        "detaylı bilgi", "hakkında", "resmi", "ilgili", "satış", "fiyatlar",
-                        "model adı", "anahtar teslim",
-                    ]
-                    if any(j in raw_first.lower() for j in junk_phrases):
-                        continue
-
-                    # Collect valid car prices (>= 500.000 TL) in row order.
-                    # On Kia's table: first car price is Anahtar Teslim (list),
-                    # middle cell may be discount amount (< 500.000 TL, skipped),
-                    # last car price is Kampanyalı Anahtar Teslim!
-                    car_prices = []
-                    non_price_parts = []
-                    for ct in cell_texts:
-                        p = parse_price_cell(ct)
-                        if p is not None:
-                            car_prices.append(p)
-                        elif ct and ct.lower() != "detay" and not re.match(r"^[\d.,*]+\s*(?:TL|₺)$", ct, re.I):
-                            non_price_parts.append(ct)
-
-                    if not car_prices:
-                        continue
-
-                    list_price = max(car_prices)
-                    campaign_price = min(car_prices) if len(car_prices) >= 2 and min(car_prices) < list_price else None
-
-                    full_raw_name = re.sub(r"\s+", " ", " ".join(non_price_parts)).strip() or raw_first
-                    clean_model = clean_kia_model(raw_first)
-                    parsed = parse_trim_data(full_raw_name, clean_model)
-
-                    engine = parsed["engine"]
-                    if engine.lower() in ("benzin", "hibrit", "elektrikli", "standart motor", ""):
-                        engine = "Elektrik Motor" if parsed["fuel"] == "Elektrik" else "Standart Motor"
-
-                    dedup_key = (clean_model, parsed["trim_name"], full_raw_name, model_year, list_price)
-                    if dedup_key in seen:
-                        continue
-                    seen.add(dedup_key)
-
-                    item = {
-                        "brand": BRAND,
-                        "model": clean_model,
-                        "type": "trim",
-                        "model_year": model_year,
-                        "raw_name": full_raw_name[:120],
-                        "trim_name": parsed["trim_name"],
-                        "engine": engine[:50],
-                        "gear": parsed["gear"],
-                        "fuel": parsed["fuel"],
-                        "price": list_price,
-                        "currency": "TRY",
-                        "raw_price": f"{int(list_price):,}".replace(",", ".") + " TL",
-                    }
-                    if campaign_price:
-                        item["campaign_price"] = campaign_price
-                        item["raw_campaign_price"] = f"{int(campaign_price):,}".replace(",", ".") + " TL"
-
-                    results.append(item)
-
-            if results:
-                print(f"[{BRAND}] Toplam {len(results)} benzersiz fiyat kaydı bulundu.")
-                with open("data/kia_data.json", "w", encoding="utf-8") as f:
-                    json.dump(results, f, ensure_ascii=False, indent=2)
-                break
-
-        except Exception as e:
-            print(f"[{BRAND}] Deneme {attempt + 1} başarısız: {e}")
-            time.sleep(5)
+    out_path = Path(__file__).resolve().parent / "data" / "kia_data.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    normalized = normalize_rows(results)
+    if normalized:
+        out_path.write_text(json.dumps(normalized, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"[{BRAND}] Toplam {len(normalized)} benzersiz fiyat kaydı yazıldı.")
     else:
-        print(f"[{BRAND}] 3 deneme de başarısız oldu!")
+        print(f"[{BRAND}] Hiçbir fiyat kaydı bulunamadı!")
+    return normalized
 
 
 if __name__ == "__main__":

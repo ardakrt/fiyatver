@@ -1,15 +1,16 @@
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime
 import json
 import re
 import sys
-import requests
+import time
+
 from scrapling.fetchers import Fetcher
+
+from scraper_core import atomic_write_json, fetch_with_retry
 
 BRAND = "Hyundai"
 PAGE_URL = "https://www.hyundai.com/tr/tr/satis/fiyat-listesi.html"
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-    "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
-}
 
 GRAPHQL_QUERY = """
 query HppPriceListTR(
@@ -82,39 +83,11 @@ def detect_fuel(yakit_text, model_name=""):
     return "Benzin"
 
 
-def scrape_hyundai():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
-    print(f"=== {BRAND} Scraper Basliyor (GraphQL PAPI) ===")
-    results = []
-
-    try:
-        resp = requests.get(PAGE_URL, headers=HEADERS, timeout=25)
-        resp.raise_for_status()
-        html = resp.text
-
-        # Extract all ModelPriceTable hydration payloads
-        markers = re.findall(
-            r'<script[^>]*data-app-name="ModelPriceTable"[^>]*>(.*?)</script>',
-            html,
-            re.DOTALL,
-        )
-        print(f"  {len(markers)} model hydration blogu bulundu")
-
-        seen_models = set()
-        for raw_json in markers:
-            try:
-                cfg = json.loads(raw_json.strip())
-            except json.JSONDecodeError:
-                continue
-
-            papi_url = (cfg.get("papiUrl") or "https://org-eu-www.hyundai.com/eu").rstrip("/")
-            model_id = cfg.get("modelId")
-            fallback_model_name = clean_model_name(cfg.get("modelName") or "")
-            if not model_id or model_id in seen_models:
-                continue
-            seen_models.add(model_id)
-
+def fetch_hyundai_model(papi_url: str, model_id: str, fallback_model_name: str, default_year: str):
+    items = []
+    gql_resp = None
+    for attempt in range(3):
+        try:
             gql_resp = Fetcher.post(
                 f"{papi_url}/papi",
                 headers={
@@ -128,74 +101,116 @@ def scrape_hyundai():
                 },
                 timeout=20,
             )
-            if gql_resp.status != 200:
-                print(f"  [UYARI] {fallback_model_name} ({model_id}) -> HTTP {gql_resp.status}")
-                continue
+            if gql_resp.status == 200:
+                break
+        except Exception:
+            if attempt < 2:
+                time.sleep(1.0 * (attempt + 1))
 
-            rows = (json.loads(gql_resp.body).get("data") or {}).get("hppPriceListTR") or []
-            print(f"  [{fallback_model_name}] ({model_id}): {len(rows)} satir")
+    if not gql_resp or gql_resp.status != 200:
+        print(f"  [UYARI] {fallback_model_name} ({model_id}) -> HTTP {getattr(gql_resp, 'status', 'ERR')}")
+        return items
 
-            for row in rows:
-                model_name = clean_model_name(row.get("modelDescription") or fallback_model_name)
-                powertrain = (row.get("powertrainNm") or "").strip()
-                trim_nm = (row.get("trimNm") or "").replace("*", "").strip()
-                fuel_raw = (row.get("fuelTypeNm") or "").strip()
-                gear_raw = (row.get("transmissionType") or "").strip()
-                model_year = str(row.get("productYear") or "2026").strip()
+    rows = (json.loads(gql_resp.body).get("data") or {}).get("hppPriceListTR") or []
+    print(f"  [{fallback_model_name}] ({model_id}): {len(rows)} satir")
 
-                list_price = parse_price(row.get("maxPrice"))
-                campaign_price = parse_price(row.get("maxcampaignPrice"))
-                if not list_price and campaign_price:
-                    list_price = campaign_price
-                    campaign_price = None
-                if not list_price:
-                    continue
-                if campaign_price and campaign_price >= list_price:
-                    campaign_price = None
+    for row in rows:
+        model_name = clean_model_name(row.get("modelDescription") or fallback_model_name)
+        powertrain = (row.get("powertrainNm") or "").strip()
+        trim_nm = (row.get("trimNm") or "").replace("*", "").strip()
+        fuel_raw = (row.get("fuelTypeNm") or "").strip()
+        gear_raw = (row.get("transmissionType") or "").strip()
+        model_year = str(row.get("productYear") or default_year).strip()
 
-                fuel = detect_fuel(fuel_raw, model_name)
-                gear = detect_gear(gear_raw)
-                trim_name = trim_nm or powertrain or "Standart"
-                engine = powertrain or "Standart Motor"
-                raw_name = f"{model_name} {powertrain} {trim_nm}".strip()
+        list_price = parse_price(row.get("maxPrice"))
+        campaign_price = parse_price(row.get("maxcampaignPrice"))
+        if not list_price and campaign_price:
+            list_price = campaign_price
+            campaign_price = None
+        if not list_price:
+            continue
+        if campaign_price and campaign_price >= list_price:
+            campaign_price = None
 
-                item = {
-                    "brand": BRAND,
-                    "model": model_name,
-                    "type": "trim",
-                    "model_year": model_year,
-                    "raw_name": raw_name[:120],
-                    "trim_name": trim_name,
-                    "engine": engine,
-                    "gear": gear,
-                    "fuel": fuel,
-                    "price": list_price,
-                    "currency": "TRY",
-                    "raw_price": format_price(list_price),
-                }
-                if campaign_price:
-                    item["campaign_price"] = campaign_price
-                    item["raw_campaign_price"] = format_price(campaign_price)
+        fuel = detect_fuel(fuel_raw, model_name)
+        gear = detect_gear(gear_raw)
+        trim_name = trim_nm or powertrain or "Standart"
+        engine = powertrain or "Standart Motor"
+        raw_name = f"{model_name} {powertrain} {trim_nm}".strip()
 
-                results.append(item)
+        item = {
+            "brand": BRAND,
+            "model": model_name,
+            "type": "trim",
+            "model_year": model_year,
+            "raw_name": raw_name[:120],
+            "trim_name": trim_name,
+            "engine": engine,
+            "gear": gear,
+            "fuel": fuel,
+            "price": list_price,
+            "currency": "TRY",
+            "raw_price": format_price(list_price),
+        }
+        if campaign_price:
+            item["campaign_price"] = campaign_price
+            item["raw_campaign_price"] = format_price(campaign_price)
+        items.append(item)
 
-        if results:
-            seen = set()
-            unique = []
-            for r in results:
-                key = (r["model"], r["raw_name"], r["model_year"], r["price"])
-                if key not in seen:
-                    seen.add(key)
-                    unique.append(r)
+    return items
 
-            with open("data/hyundai_data.json", "w", encoding="utf-8") as f:
-                json.dump(unique, f, ensure_ascii=False, indent=2)
-            print(f"\n[{BRAND}] Toplam {len(unique)} benzersiz fiyat kaydi bulundu.")
-        else:
-            print(f"[{BRAND}] Hicbir fiyat kaydi bulunamadi!")
 
-    except Exception as e:
-        print(f"  [HATA] {e}")
+def scrape_hyundai():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    print(f"=== {BRAND} Scraper Basliyor (Paralel GraphQL PAPI) ===")
+    default_year = str(datetime.now().year)
+    results = []
+
+    resp = fetch_with_retry(PAGE_URL, timeout=25)
+    resp.raise_for_status()
+    html = resp.text
+
+    markers = re.findall(
+        r'<script[^>]*data-app-name="ModelPriceTable"[^>]*>(.*?)</script>',
+        html,
+        re.DOTALL,
+    )
+    print(f"  {len(markers)} model hydration blogu bulundu")
+
+    seen_models = set()
+    jobs = []
+    for raw_json in markers:
+        try:
+            cfg = json.loads(raw_json.strip())
+        except json.JSONDecodeError:
+            continue
+        papi_url = (cfg.get("papiUrl") or "https://org-eu-www.hyundai.com/eu").rstrip("/")
+        model_id = cfg.get("modelId")
+        fallback_model_name = clean_model_name(cfg.get("modelName") or "")
+        if not model_id or model_id in seen_models:
+            continue
+        seen_models.add(model_id)
+        jobs.append((papi_url, model_id, fallback_model_name))
+
+    if jobs:
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            futs = [
+                pool.submit(fetch_hyundai_model, p_url, mid, fname, default_year)
+                for p_url, mid, fname in jobs
+            ]
+            for fut in as_completed(futs):
+                results.extend(fut.result())
+
+    seen = set()
+    unique = []
+    for r in results:
+        key = (r["model"], r["raw_name"], r["model_year"], r["price"])
+        if key not in seen:
+            seen.add(key)
+            unique.append(r)
+
+    atomic_write_json("hyundai_data.json", unique, BRAND)
 
 
 if __name__ == "__main__":

@@ -9,9 +9,14 @@ Studio görsellerinde son rötuş + Oracle DB senkronizasyonu:
 
 import io
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
+
+UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+MEDIA_URL_RE = re.compile(r"^/media/models/[a-z0-9-]+/[a-z0-9-]+\.webp(?:\?v=[a-z0-9_-]{1,32})?$")
 
 import numpy as np
 import requests
@@ -126,11 +131,15 @@ def main():
     cleaned_badges = 0
     reframed = 0
 
+    out_root = OUT_DIR.resolve()
     for item in items:
-        b_slug = item["brand_slug"]
-        m_slug = item["model_slug"]
-        local_path = OUT_DIR / b_slug / f"{m_slug}.webp"
-        if not local_path.exists():
+        b_slug = str(item.get("brand_slug") or "")
+        m_slug = str(item.get("model_slug") or "")
+        if not SLUG_RE.fullmatch(b_slug) or not SLUG_RE.fullmatch(m_slug):
+            print(f"  [ATLANDI - GEÇERSİZ SLUG] {b_slug!r}/{m_slug!r}", flush=True)
+            continue
+        local_path = (OUT_DIR / b_slug / f"{m_slug}.webp").resolve()
+        if not local_path.is_relative_to(out_root) or not local_path.exists():
             continue
 
         img = Image.open(local_path).convert("RGBA")
@@ -171,23 +180,43 @@ def main():
     MANIFEST_FILE.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Rötuş tamamlandı: {cleaned_badges} rozet temizlendi, {reframed} görsel yeniden kadrajlanıp yüklendi.", flush=True)
 
-    # Oracle PostgreSQL Model.imageUrl güncellemesi
-    sql_lines = ["BEGIN;"]
-    synced = 0
+    # Oracle PostgreSQL Model.imageUrl güncellemesi (güvenli JSONB + sıkı doğrulama)
+    validated_rows = []
     for item in items:
         if not item.get("uploaded"):
             continue
-        mid = item["model_id"].replace("'", "''")
-        url = item["image_url"].replace("'", "''")
-        sql_lines.append(f'UPDATE public."Model" SET "imageUrl" = \'{url}\', "updatedAt" = NOW() WHERE id = \'{mid}\';')
-        synced += 1
-    sql_lines.append("COMMIT;")
-    sql_lines.append('SELECT COUNT(*) AS total_models, COUNT("imageUrl") AS with_image FROM public."Model";')
-    sql_text = "\n".join(sql_lines) + "\n"
+        mid = str(item.get("model_id") or "")
+        url = str(item.get("image_url") or "")
+        if not UUID_RE.fullmatch(mid) or not MEDIA_URL_RE.fullmatch(url):
+            print(f"  [ATLANDI - GEÇERSİZ DB KAYDI] id={mid!r} url={url!r}", flush=True)
+            continue
+        validated_rows.append({"id": mid, "url": url})
+
+    synced = len(validated_rows)
+    if synced == 0:
+        print("Güncellenecek doğrulanmış kayıt bulunamadı.", flush=True)
+        return
+
+    payload_json = json.dumps(validated_rows, ensure_ascii=True).replace("'", "''")
+    sql_text = (
+        "BEGIN;\n"
+        "UPDATE public.\"Model\" m\n"
+        "SET \"imageUrl\" = v.url, \"updatedAt\" = NOW()\n"
+        f"FROM jsonb_to_recordset('{payload_json}'::jsonb) AS v(id text, url text)\n"
+        "WHERE m.id = v.id;\n"
+        "COMMIT;\n"
+        "SELECT COUNT(*) AS total_models, COUNT(\"imageUrl\") AS with_image FROM public.\"Model\";\n"
+    )
 
     print(f"\n>> Oracle PostgreSQL'de {synced} modelin imageUrl alanı güncelleniyor...", flush=True)
     proc = subprocess.run(
-        ["ssh", "-o", "BatchMode=yes", "oracle-sunucu", "sudo podman exec -i fiyatver-postgres psql -U fiyatver -d fiyatver"],
+        [
+            "ssh",
+            "-o",
+            "BatchMode=yes",
+            "oracle-sunucu",
+            "sudo podman exec -i fiyatver-postgres psql -v ON_ERROR_STOP=1 -U fiyatver -d fiyatver",
+        ],
         input=sql_text,
         text=True,
         encoding="utf-8",

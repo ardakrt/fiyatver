@@ -1,9 +1,8 @@
-import json
+from datetime import datetime
 import re
 import sys
-from scrapling.fetchers import Fetcher
 
-URL = "https://www.honda.com.tr/otomobil/otomobil-fiyat-listesi-2025"
+from scraper_core import atomic_write_json, fetcher_get_with_retry
 
 # Model ID -> temiz model adi eslesmesi
 MODEL_MAP = {
@@ -11,7 +10,31 @@ MODEL_MAP = {
     "honda-hr-v-hibrit": "HR-V",
     "honda-prelude-hibrit": "Prelude",
     "honda-cr-v-hibrit": "CR-V",
+    "honda-civic-sedan": "Civic",
+    "honda-civic-type-r": "Civic Type R",
+    "honda-zr-v-hibrit": "ZR-V",
+    "honda-city": "City",
+    "honda-eny1": "e:Ny1",
 }
+
+
+def resolve_model_name(model_id: str, section) -> str | None:
+    if model_id in MODEL_MAP:
+        return MODEL_MAP[model_id]
+    # Skip non-car or motorcycle sections
+    if not model_id.startswith("honda-"):
+        return None
+    low = model_id.lower()
+    if any(k in low for k in ("motosiklet", "scooter", "crf", "pcx", "forza", "cb", "cbr", "dio", "activa", "africa", "goldwing")):
+        return None
+    title_el = section.css("h2, h3, .tpl__model-name, .md-title")
+    if title_el:
+        txt = (title_el[0].text or "").strip()
+        txt = re.sub(r"^Honda\s+", "", txt, flags=re.IGNORECASE).strip()
+        txt = re.sub(r"\s+e:HEV$|\s+Hibrit$", "", txt, flags=re.IGNORECASE).strip()
+        if txt:
+            return txt
+    return None
 
 
 def scrape_honda():
@@ -19,87 +42,82 @@ def scrape_honda():
         sys.stdout.reconfigure(encoding="utf-8")
 
     print("=== Honda Scraper Basliyor ===")
-    results = []
+    current_year = datetime.now().year
+    candidate_urls = [
+        (str(current_year), f"https://www.honda.com.tr/otomobil/otomobil-fiyat-listesi-{current_year}"),
+        (str(current_year), "https://www.honda.com.tr/otomobil/otomobil-fiyat-listesi"),
+        (str(current_year - 1), f"https://www.honda.com.tr/otomobil/otomobil-fiyat-listesi-{current_year - 1}"),
+    ]
 
-    page = Fetcher.get(URL, stealthy_headers=True, follow_redirects=True, timeout=25)
-    print(f"  Status: {page.status}, Body: {len(page.body)} bytes")
+    page = None
+    active_year = str(current_year)
+    for yr, url in candidate_urls:
+        try:
+            candidate = fetcher_get_with_retry(url, timeout=25)
+            if candidate.status == 200 and candidate.css("li.table-price-list"):
+                page = candidate
+                active_year = yr
+                print(f"  Aktif URL: {url} (Status: {candidate.status}, Body: {len(candidate.body)} bytes)")
+                break
+        except Exception as exc:
+            print(f"  [WARN] {url} denemesi basarisiz: {exc}")
 
-    if page.status != 200:
-        print("[Honda] Sayfa yuklenemedi!")
+    if page is None:
+        atomic_write_json("honda_data.json", [], "Honda")
         return
 
-    # Her otomobil modeli icin li.table-price-list section'lari
+    body_text = page.body.decode("utf-8", errors="replace")
+    ym = re.search(r"otomobil-fiyat-listesi-(202\d)", body_text)
+    if ym:
+        active_year = ym.group(1)
+
+    results = []
     model_sections = page.css("li.table-price-list")
-    print(f"  {len(model_sections)} model section bulundu")
+    print(f"  {len(model_sections)} model section bulundu (yil={active_year})")
 
     for section in model_sections:
-        # Model ID'sini al (honda-jazz-hibrit, honda-hr-v-hibrit, ...)
         model_id = section.attrib.get("id", "")
-
-        # Sadece otomobil modelleri (motosiklet atla)
-        if model_id not in MODEL_MAP:
+        model_name = resolve_model_name(model_id, section)
+        if not model_name:
             continue
 
-        model_name = MODEL_MAP[model_id]
-
-        # Motor bilgisi (tpl__engine-name)
         engine_els = section.css("p.tpl__engine-name")
-        engine_info = "Standart Motor"
-        if engine_els:
-            raw_engine = engine_els[0].text or ""
-            engine_info = raw_engine.strip()
+        engine_info = (engine_els[0].text or "").strip() if engine_els else "Standart Motor"
 
-        # Parse engine -> motor hacmi, yakit, vites
-        engine_str = engine_info  # ornek: "1.5L Hibrit Otomatik"
         fuel = "Benzin"
         gear = "Otomatik"
         motor = ""
 
-        if "Hibrit" in engine_str:
+        if "Hibrit" in engine_info or "e:HEV" in engine_info:
             fuel = "Hybrid"
-        elif "Elektrik" in engine_str or "EV" in engine_str:
+        elif "Elektrik" in engine_info or "EV" in engine_info:
             fuel = "Elektrik"
-        elif "Dizel" in engine_str:
+        elif "Dizel" in engine_info:
             fuel = "Dizel"
 
-        if "manuel" in engine_str.lower() or "manual" in engine_str.lower():
+        if "manuel" in engine_info.lower() or "manual" in engine_info.lower():
             gear = "Manuel"
 
-        # Motor hacmi: 1.5L, 2.0L vb.
-        motor_match = re.search(r"(\d+\.\d+L)", engine_str)
+        motor_match = re.search(r"(\d+\.\d+L)", engine_info)
         if motor_match:
             motor = motor_match.group(1)
 
-        # Her trim (li.tpl__item) icin pack adi ve fiyat
-        trim_items = section.css("li.tpl__item")
-
-        for item in trim_items:
-            # Pack (trim) adi
+        for item in section.css("li.tpl__item"):
             pack_el = item.css("p.tpl__pack-name")
-            pack_name = ""
-            if pack_el:
-                pack_name = (pack_el[0].text or "").strip()
-
+            pack_name = (pack_el[0].text or "").strip() if pack_el else ""
             if not pack_name:
                 pack_name = "Standart"
 
-            # Fiyat (dtl__text icindeki span)
             price_el = item.css("div.dtl__text span")
             if not price_el:
                 continue
 
             price_text = (price_el[0].text or "").strip()
-            if not price_text:
+            if not price_text or ("TL" not in price_text and "₺" not in price_text):
                 continue
 
-            # TL icermeyen fiyatlari atla
-            if "TL" not in price_text and "₺" not in price_text:
-                continue
-
-            # Fiyat temizleme
             clean_price = re.sub(r"[,.]00\D*$", "", price_text)
             digits = re.sub(r"[^\d]", "", clean_price)
-
             if len(digits) < 6:
                 continue
 
@@ -117,7 +135,7 @@ def scrape_honda():
                 "brand": "Honda",
                 "model": model_name,
                 "type": "trim",
-                "model_year": "2025",
+                "model_year": active_year,
                 "raw_name": raw_name[:100],
                 "trim_name": pack_name,
                 "engine": engine_display,
@@ -125,16 +143,11 @@ def scrape_honda():
                 "fuel": fuel,
                 "price": price_val,
                 "currency": "TRY",
-                "raw_price": price_text.strip(),
+                "raw_price": price_text,
             })
-            print(f"  {model_name} - {pack_name} ({engine_display}): {price_text.strip()} [{fuel}/{gear}]")
+            print(f"  [{active_year}] {model_name} - {pack_name} ({engine_display}): {price_text} [{fuel}/{gear}]")
 
-    if results:
-        print(f"\n[Honda] Toplam {len(results)} fiyat kaydi bulundu.")
-        with open("data/honda_data.json", "w", encoding="utf-8") as f:
-            json.dump(results, f, ensure_ascii=False, indent=2)
-    else:
-        print("[Honda] Hicbir fiyat kaydi bulunamadi!")
+    atomic_write_json("honda_data.json", results, "Honda")
 
 
 if __name__ == "__main__":

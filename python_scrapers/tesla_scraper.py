@@ -1,163 +1,232 @@
-from scrapling.fetchers import StealthyFetcher
 import json
+import os
 import re
-import time
-from utils import parse_trim_data
+import sys
+from pathlib import Path
+
+import requests
+from bs4 import BeautifulSoup
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+
+BRAND = "Tesla"
+OTODEXA_URL = "https://otodexa.ai/markalar/tesla"
+SIFIRARACAL_URL = "https://www.sifiraracal.com/tesla-fiyat-listesi"
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
+}
+
+
+def _parse_try_price(text: str) -> tuple[float | None, str]:
+    if not text:
+        return None, ""
+    m = re.search(r"(\d{1,2}\.\d{3}\.\d{3})", text)
+    if not m:
+        return None, ""
+    val = float(m.group(1).replace(".", ""))
+    if 500_000 <= val <= 30_000_000:
+        return val, f"{m.group(1)} TL"
+    return None, ""
+
+
+def _clean_tesla_trim(model_name: str, version_raw: str, wltp_text: str = "") -> tuple[str, str]:
+    clean = re.sub(rf"^{re.escape(model_name)}\b\s*", "", version_raw.strip(), flags=re.IGNORECASE).strip()
+    clean = re.sub(r"\bLong Range\s+Long Range\b", "Long Range", clean, flags=re.IGNORECASE)
+    clean = re.sub(r"\s+", " ", clean).strip()
+
+    is_awd = any(k in clean.lower() for k in ("dört çeker", "4 çeker", "çift motor", "awd"))
+    trim_name = re.sub(r"\s*Çift Motor(?:lu)?\s*", " ", clean, flags=re.IGNORECASE)
+    trim_name = re.sub(r"\s+", " ", trim_name).strip() or "Standart"
+
+    wltp_m = re.search(r"(\d{3,4})\s*km", wltp_text or "", flags=re.IGNORECASE)
+    base_engine = "Çift Motor AWD" if is_awd else "Elektrik Motor"
+    engine = f"{base_engine} ({wltp_m.group(1)} km WLTP)" if wltp_m else base_engine
+    return trim_name, engine
+
+
+def _parse_otodexa_tesla(html: str) -> list[dict]:
+    soup = BeautifulSoup(html, "lxml")
+    results = []
+    seen = set()
+
+    for table in soup.find_all("table"):
+        thead = table.find("thead")
+        header_row = thead.find("tr") if thead else table.find("tr")
+        if not header_row:
+            continue
+        headers = [c.get_text(" ", strip=True).lower() for c in header_row.find_all(["th", "td"])]
+        if not any("fiyat" in h for h in headers):
+            continue
+        expected_cols = len(headers)
+
+        current_model = ""
+        rowspan_remaining = 0
+
+        for tr in table.find_all("tr"):
+            if tr is header_row or tr.find_parent("thead") or not tr.find("td"):
+                continue
+
+            row_cells = tr.find_all(["th", "td"])
+            if not row_cells:
+                continue
+
+            cells = [c.get_text(" ", strip=True) for c in row_cells]
+            if rowspan_remaining > 0 or len(cells) < expected_cols:
+                model_cell = current_model
+                if rowspan_remaining > 0:
+                    rowspan_remaining -= 1
+                rest = cells
+            else:
+                model_cell = cells[0]
+                rs = row_cells[0].get("rowspan")
+                if rs and str(rs).isdigit() and int(rs) > 1:
+                    current_model = model_cell
+                    rowspan_remaining = int(rs) - 1
+                else:
+                    current_model = model_cell
+                rest = cells[1:]
+
+            if len(rest) < 2:
+                continue
+
+            model_name = re.sub(r"^Tesla\s+", "", model_cell.strip(), flags=re.IGNORECASE).strip() or "Model Y"
+            version_raw = rest[0]
+            price_val, raw_price = _parse_try_price(rest[-1])
+            if price_val is None:
+                continue
+
+            wltp_text = next((c for c in rest[1:-1] if "km" in c.lower()), "")
+            trim_name, engine = _clean_tesla_trim(model_name, version_raw, wltp_text)
+
+            key = (model_name, trim_name.lower(), int(price_val))
+            if key in seen:
+                continue
+            seen.add(key)
+
+            results.append({
+                "brand": BRAND,
+                "model": model_name,
+                "type": "trim",
+                "model_year": "2026",
+                "raw_name": f"{version_raw} {wltp_text}".strip()[:100],
+                "trim_name": trim_name,
+                "engine": engine,
+                "gear": "Otomatik",
+                "fuel": "Elektrik",
+                "price": price_val,
+                "currency": "TRY",
+                "raw_price": raw_price,
+            })
+
+    return results
+
+
+def _parse_sifiraracal_tesla(html: str) -> list[dict]:
+    soup = BeautifulSoup(html, "lxml")
+    results = []
+    seen = set()
+    current_model = "Model Y"
+
+    rows = soup.find_all("div", class_=lambda c: c and "h-[30px]" in c and "items-center" in c)
+    for row in rows:
+        cols = [c.get_text(" ", strip=True) for c in row.find_all(["div", "span", "a"], recursive=False)]
+        if not cols:
+            continue
+        if cols[0] == "Versiyon":
+            p = row.parent
+            for _ in range(4):
+                if not p:
+                    break
+                prev = p.find_previous_sibling()
+                if prev and "Fiyat Listesi" in prev.get_text(" ", strip=True):
+                    title = prev.get_text(" ", strip=True)
+                    current_model = re.sub(r"\s+Fiyat\s+Listesi$", "", title, flags=re.IGNORECASE).strip()
+                    current_model = re.sub(r"^Tesla\s+", "", current_model, flags=re.IGNORECASE).strip() or "Model Y"
+                    break
+                p = p.parent
+            continue
+
+        if len(cols) < 5:
+            continue
+
+        version_raw = cols[0]
+        price_val, raw_price = _parse_try_price(cols[4])
+        if price_val is None:
+            continue
+
+        trim_name, engine = _clean_tesla_trim(current_model, version_raw)
+        key = (current_model, trim_name.lower(), int(price_val))
+        if key in seen:
+            continue
+        seen.add(key)
+
+        results.append({
+            "brand": BRAND,
+            "model": current_model,
+            "type": "trim",
+            "model_year": "2026",
+            "raw_name": f"{current_model} {version_raw}"[:100],
+            "trim_name": trim_name,
+            "engine": engine,
+            "gear": "Otomatik",
+            "fuel": "Elektrik",
+            "price": price_val,
+            "currency": "TRY",
+            "raw_price": raw_price,
+        })
+
+    return results
+
 
 def scrape_tesla():
-    print(f"=== Tesla Scraper Başlıyor ===")
-    StealthyFetcher.adaptive = True
-    
-    url = 'https://www.arabam.com/blog/otomobil-inceleme/fiyat-listeleri/tesla-fiyat-listesi/'
-    
-    max_retries = 3
-    for attempt in range(max_retries):
-        try:
-            page = StealthyFetcher.fetch(url, headless=True, timeout=60000)
-            tables = page.css('table')
-            results = []
-            
-            page_title = page.xpath('//title/text()').get(default="").strip()
-            
-            for table in tables:
-                header_nodes = table.xpath('preceding::h2 | preceding::h3 | preceding::h1 | preceding::h4')
-                model_name = ""
-                if header_nodes:
-                    for node in reversed(header_nodes):
-                        txt = node.xpath('text()').get(default="").strip()
-                        if len(txt) > 2 and "Tesla".upper() in txt.upper() or len(txt) > 3:
-                            model_name = txt
-                            break
-                
-                if not model_name or "Fiyat" in model_name:
-                    caption = table.css('caption::text').get(default="").strip()
-                    if len(caption) > 2:
-                        model_name = caption
-                    else:
-                        th_texts = " ".join(table.css('th::text').getall())
-                        if len(th_texts) > 2:
-                            model_name = th_texts.split("\n")[0][:50]
-                
-                # SAKINCALI KELİMELER CONTROLU (Tesla, Nissan, Kia, Toyota)
-                bad_kws = ["fiyat", "specification", "kampanya", "sıfır", "fırsat", "aylık", "listesi", "özellikler"]
-                if any(kw in model_name.lower() for kw in bad_kws):
-                     model_name = ""
+    print(f"=== {BRAND} Scraper Başlıyor ===")
+    results = []
+    source = None
 
-                if not model_name or len(model_name) < 2:
-                    model_name = page_title if not any(kw in page_title.lower() for kw in bad_kws) else ""
-                    
-                model_year = "2026"  # Default
-                table_text = " ".join(table.css('th::text, td::text').getall()).upper()
-                if "2025" in table_text.upper():
-                    model_year = "2025"
-                elif "2024" in table_text.upper():
-                    model_year = "2024"
-                
-                rows = table.css('tr')
-                for row in rows:
-                    # BAZI SİTELERDE İLK SÜTUN <th> OLUR
-                    cells = row.xpath('.//td | .//th')
-                    if len(cells) < 2:
-                        continue
-                        
-                    raw_name = cells[0].text.replace("\n", " ").strip() if getattr(cells[0], 'text', None) else ""
-                    if not raw_name and hasattr(cells[0], 'xpath'):
-                        raw_name = " ".join(cells[0].xpath('.//text()').getall()).strip()
-                        
-                    if not raw_name or len(raw_name) < 4:
-                        continue
-                        
-                    # JUNK ROW SKIPS
-                    junk_phrases = ["specification", "kampanya tutarı", "fiyatları belirtilmiş", "detaylı bilgi", "hakkında", "resmi", "ilgili", "satış", "fiyatlar"]
-                    if any(j in raw_name.lower() for j in junk_phrases):
-                        continue
-                        
-                    # Model name smart fallback for missing ones
-                    temp_model_name = model_name
-                    if not temp_model_name or "Bilinmeyen" in temp_model_name:
-                        if "Tesla" == "Tesla" and "Model" in raw_name:
-                            m = re.search(r'Model\s+[A-Z0-9]', raw_name)
-                            temp_model_name = m.group(0) if m else "Tesla"
-                        else:
-                            temp_model_name = " ".join(raw_name.split()[:2])
-                            
-                    clean_model = temp_model_name.replace('Sıfır Araç', '').replace('Türkiye', '').replace('*', '').strip()
-                    if "Tesla" == "Tesla" and "Fiyat" in clean_model: clean_model = "Model Y"
-                    if "Tesla" == "Kia" and "Kampanya" in clean_model: clean_model = " ".join(raw_name.split()[:2])
-                    if "Tesla" == "Toyota" and "Corolla" in raw_name: clean_model = "Corolla" 
-                    if "Tesla" == "Nissan" and "Juke" in raw_name.title(): clean_model = "Juke"
-                    if "Tesla" == "Nissan" and ("Qashqai" in raw_name.title() or "Qashqaı" in raw_name.title()): clean_model = "Qashqai"
-                    if "Tesla" == "Nissan" and "X-Trail" in raw_name.title(): clean_model = "X-Trail"
-                    if not clean_model: clean_model = "Tesla"
-                    
-                    if "Tesla" == "Kia": print("DEBUG ROW raw_name:", raw_name, " cells len:", len(cells))
-                    
-                    price_str = None
-                    for td in cells:
-                        text = td.text.replace("\n", "").strip() if getattr(td, 'text', None) else ""
-                        if not text and hasattr(td, 'xpath'):
-                            text = " ".join(td.xpath('.//text()').getall()).strip()
-                            
-                        # Eğer fiyat bariz şekilde para formatındaysa dikkate al
-                        if "TL" in text.upper() or "₺" in text:
-                            # Önce sondaki gereksiz kuruşları (örn: ,00 veya .00) silelim
-                            clean_text = re.sub(r'[,.]00\D*$', '', text)
-                            digits = re.sub(r'[^\d]', '', clean_text)
-
-                            if len(digits) >= 6 and int(digits) > 100000:
-                                price_str = clean_text
-                                
-                    if price_str:
-                        # Satırdaki tüm hücreleri toplayıp zenginleştirilmiş raw_name oluşturalım (Sütunlara bölünmüş donanımları yakalamak için)
-                        rich_raw_name = []
-                        for td in cells:
-                            t = td.text.replace("\n", " ").strip() if getattr(td, 'text', None) else ""
-                            if not t and hasattr(td, 'xpath'):
-                                t = " ".join(td.xpath('.//text()').getall()).strip()
-                            if t and t != price_str and len(t) > 1:
-                                rich_raw_name.append(t)
-                        
-                        full_raw_name = " ".join(rich_raw_name)
-                        if not full_raw_name:
-                            full_raw_name = raw_name
-
-                        clean_price_str = re.sub(r'[,.]00\D*$', '', price_str)
-                        digits = re.sub(r'[^\d]', '', clean_price_str)
-                        try:
-                            price_val = float(digits)
-                            parsed = parse_trim_data(full_raw_name, clean_model)
-                            
-                            if parsed['engine'].lower() in ["benzin", "hibrit", "elektrikli", "standart motor"]: 
-                                parsed['engine'] = ""
-                            
-                            results.append({
-                                "brand": "Tesla",
-                                "model": clean_model,
-                                "type": "trim",
-                                "model_year": model_year,
-                                "raw_name": full_raw_name[:100],
-                                "trim_name": parsed['trim_name'],
-                                "engine": parsed['engine'] if parsed['engine'] else "Standart Motor",
-                                "gear": parsed['gear'],
-                                "fuel": parsed['fuel'],
-                                "price": price_val,
-                                "currency": "TRY",
-                                "raw_price": price_str
-                            })
-                        except Exception as e:
-                            print("Satır Hatası:", e, "Model:", clean_model, "Raw:", full_raw_name)
-            
+    try:
+        resp = requests.get(OTODEXA_URL, headers=HEADERS, timeout=20)
+        print(f"  [Otodexa] HTTP {resp.status_code}, {len(resp.content)} bytes")
+        if resp.status_code == 200:
+            results = _parse_otodexa_tesla(resp.text)
             if results:
-                print(f"[Tesla] Toplam {len(results)} fiyat kaydı bulundu.")
-                with open(f'data/{str("tesla")}_data.json', 'w', encoding='utf-8') as f:
-                    json.dump(results, f, ensure_ascii=False, indent=2)
-                break
-                
-        except Exception as e:
-            print(f"[Tesla] Deneme {attempt+1} başarısız: {e}")
-            time.sleep(5)
-    else:
-        print(f"[Tesla] 3 deneme de başarısız oldu!")
+                source = "Otodexa Tesla TR Fiyat Listesi"
+    except Exception as e:
+        print(f"  [Otodexa] Hata: {e}")
 
-if __name__ == '__main__':
+    if not results:
+        try:
+            resp = requests.get(SIFIRARACAL_URL, headers=HEADERS, timeout=20)
+            print(f"  [Sifiraracal] HTTP {resp.status_code}, {len(resp.content)} bytes")
+            if resp.status_code == 200:
+                results = _parse_sifiraracal_tesla(resp.text)
+                if results:
+                    source = "Sifiraracal Tesla TR Fiyat Listesi"
+        except Exception as e:
+            print(f"  [Sifiraracal] Hata: {e}")
+
+    out_path = Path(__file__).resolve().parent / "data" / "tesla_data.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    print(f"\n[{BRAND}] Kaynak: {source or 'Yok'} — Toplam {len(results)} fiyat kaydı bulundu.")
+    for r in results:
+        print(f"  [{r['model']}] ({r['model_year']}) {r['trim_name']} | {r['engine']} | {r['raw_price']}")
+
+    if not results:
+        print(f"[{BRAND}] Hiçbir kaynaktan fiyat alınamadı; mevcut veri dosyası korunuyor.")
+        sys.exit(1)
+
+    tmp_path = out_path.with_suffix(".json.tmp")
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump(results, f, ensure_ascii=False, indent=2)
+    os.replace(tmp_path, out_path)
+
+
+if __name__ == "__main__":
     scrape_tesla()

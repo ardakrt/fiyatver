@@ -1,8 +1,9 @@
-import json
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import re
 import sys
 import time
-from scrapling.fetchers import Fetcher
+
+from scraper_core import atomic_write_json, fetcher_get_with_retry
 
 BASE_URL = "https://fiyat.mercedes-benz.com.tr"
 
@@ -70,7 +71,7 @@ def map_gear(gear_text):
 def get_model_links():
     """Ana sayfadan tüm model linklerini topla (Angular SSR fallback için 3 deneme)."""
     for attempt in range(3):
-        page = Fetcher.get(f"{BASE_URL}/model", stealthy_headers=True, follow_redirects=True, timeout=25)
+        page = fetcher_get_with_retry(f"{BASE_URL}/model", timeout=25)
         html = page.body.decode("utf-8", errors="replace")
 
         links = re.findall(r'href=["\'](/model/([^/"\']+)/fiyat/(\d{4}))["\']', html)
@@ -83,14 +84,14 @@ def get_model_links():
                 unique.append((full_path, code, year))
         if unique:
             return unique
-        time.sleep(2 * (attempt + 1))
+        time.sleep(1.5 * (attempt + 1))
     return []
 
 
 def scrape_model_page(path, code, year):
     """Tek bir model sayfasından trim bilgilerini çıkar."""
     url = BASE_URL + path
-    page = Fetcher.get(url, stealthy_headers=True, follow_redirects=True, timeout=25)
+    page = fetcher_get_with_retry(url, timeout=25)
 
     if page.status != 200:
         print(f"  [WARN] {code} ({year}): status {page.status}")
@@ -184,7 +185,7 @@ def scrape_mercedes_benz():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
-    print("=== Mercedes-Benz Scraper Başlıyor ===")
+    print("=== Mercedes-Benz Scraper Başlıyor (Paralel) ===")
 
     model_links = get_model_links()
     print(f"  {len(model_links)} model/yıl sayfası bulundu")
@@ -192,30 +193,29 @@ def scrape_mercedes_benz():
     all_results = []
     seen = set()
 
-    for i, (path, code, year) in enumerate(model_links):
-        model_name = MODEL_MAP.get(code, code)
-        print(f"\n  [{i+1}/{len(model_links)}] {model_name} ({year}): {BASE_URL}{path}")
+    if model_links:
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            futs = {
+                pool.submit(scrape_model_page, path, code, year): (code, year)
+                for path, code, year in model_links
+            }
+            for fut in as_completed(futs):
+                code, year = futs[fut]
+                try:
+                    rows = fut.result()
+                    added = 0
+                    for r in rows:
+                        key = (r["model"], r["trim_name"], r["model_year"], r["price"])
+                        if key in seen:
+                            continue
+                        seen.add(key)
+                        all_results.append(r)
+                        added += 1
+                    print(f"  [{MODEL_MAP.get(code, code)}] ({year}): {added} kayıt")
+                except Exception as exc:
+                    print(f"  [WARN] {code} ({year}): {exc}")
 
-        try:
-            results = scrape_model_page(path, code, year)
-            for r in results:
-                key = (r["model"], r["trim_name"], r["model_year"], r["price"])
-                if key in seen:
-                    continue
-                seen.add(key)
-                print(f"    {r['trim_name']}: {r['raw_price']} [{r['fuel']}/{r['gear']}]")
-                all_results.append(r)
-        except Exception as e:
-            print(f"    [HATA] {e}")
-
-        time.sleep(0.35)
-
-    if all_results:
-        print(f"\n[Mercedes-Benz] Toplam {len(all_results)} benzersiz fiyat kaydı bulundu.")
-        with open("data/mercedes_benz_data.json", "w", encoding="utf-8") as f:
-            json.dump(all_results, f, ensure_ascii=False, indent=2)
-    else:
-        print("[Mercedes-Benz] Hiçbir fiyat kaydı bulunamadı!")
+    atomic_write_json("mercedes_benz_data.json", all_results, "Mercedes-Benz")
 
 
 if __name__ == "__main__":
