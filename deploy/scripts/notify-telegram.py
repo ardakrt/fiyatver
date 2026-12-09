@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FiyatVer -> Telegram (Linkten Ops Bot) compact sync & anomaly notifier."""
+"""FiyatVer -> Telegram (Linkten Ops Bot) minimal plain-language sync notifier."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ import os
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ENV_CANDIDATES = [
@@ -20,6 +19,19 @@ ENV_CANDIDATES = [
 CAR_RUN_SUMMARY = Path("/opt/fiyatver/python_scrapers/_status/last_run_summary.json")
 CAR_IMPORT_SUMMARY = Path("/opt/fiyatver/python_scrapers/_status/last_import_summary.json")
 MOTO_IMPORT_SUMMARY = Path("/opt/fiyatver/python_scrapers/moto/data/_last_import_summary.json")
+
+UPPER_BRANDS = {
+    "bmw": "BMW",
+    "byd": "BYD",
+    "ds": "DS Automobiles",
+    "ds_automobiles": "DS Automobiles",
+    "kgm": "KGM",
+    "ktm": "KTM",
+    "mg": "MG",
+    "rks": "RKS",
+    "swm": "SWM",
+    "sym": "SYM",
+}
 
 
 def parse_env_file(path: Path) -> dict[str, str]:
@@ -59,152 +71,131 @@ def load_json(path: Path) -> dict:
         return {}
 
 
-def tr_now_str() -> str:
-    tz = timezone(timedelta(hours=3))
-    return datetime.now(tz).strftime("%d.%m.%Y %H:%M")
+def human_brand_name(raw: object) -> str:
+    text = str(raw or "").strip()
+    for suffix in ("_scraper.py", ".json", ".py"):
+        if text.endswith(suffix):
+            text = text[: -len(suffix)]
+    key = text.lower().replace("-", "_").strip()
+    if key in UPPER_BRANDS:
+        return UPPER_BRANDS[key]
+    if "_" in text or text.islower():
+        return " ".join(part.capitalize() for part in text.replace("-", "_").split("_") if part)
+    return text or "?"
 
 
-def fmt_tl(val: int | float) -> str:
-    return f"₺{int(round(val)):,}".replace(",", ".")
+def join_tr(items: list[str], limit: int = 5) -> str:
+    clean = [html.escape(x) for x in items if x]
+    if not clean:
+        return ""
+    if len(clean) > limit:
+        shown = ", ".join(clean[:limit])
+        return f"{shown} ve {len(clean) - limit} marka daha"
+    if len(clean) == 1:
+        return clean[0]
+    if len(clean) == 2:
+        return f"{clean[0]} ve {clean[1]}"
+    return f"{', '.join(clean[:-1])} ve {clean[-1]}"
 
 
-def build_cars_message(status: str, duration: int, error_msg: str) -> str:
+def build_cars_message(status: str, _duration: int, error_msg: str) -> str:
     run = load_json(CAR_RUN_SUMMARY)
     imp = load_json(CAR_IMPORT_SUMMARY)
 
-    total = run.get("total", 0)
-    succeeded = run.get("succeeded", 0)
+    total = int(run.get("total") or imp.get("totalFiles") or 0)
+    succeeded = int(run.get("succeeded") or (total if total and not run else 0))
     failed_list = run.get("failed") or []
     quarantined_list = imp.get("quarantinedBrandList") or []
     drop_warnings = imp.get("dropWarningBrands") or []
-    quarantined_prices = imp.get("quarantinedPrices", 0)
-    new_prices = imp.get("newPricesAdded", 0)
-    total_trims = imp.get("totalTrims", 0)
-    alerts_triggered = imp.get("alertsTriggered", 0)
+    quarantined_prices = int(imp.get("quarantinedPrices") or 0)
+    new_prices = int(imp.get("newPricesAdded") or 0)
 
-    has_issues = (
-        status != "ok"
-        or bool(failed_list)
-        or bool(quarantined_list)
-        or bool(drop_warnings)
-        or quarantined_prices > 0
-        or bool(error_msg)
-    )
+    is_error = status == "error" or (total > 0 and succeeded == 0)
+    title = "FiyatVer · Otomobil Hatası" if is_error else "FiyatVer · Otomobil"
+    lines = [f"<b>{title}</b>"]
 
-    if status == "error" or (total > 0 and succeeded == 0):
-        icon = "🚨"
-        headline = "FiyatVer Otomobil Senkronu HATA"
-    elif has_issues:
-        icon = "⚠️"
-        headline = "FiyatVer Otomobil Senkronu (Uyarı / Kalkan)"
-    else:
-        icon = "✅"
-        headline = "FiyatVer Otomobil Senkronu"
+    if total > 0:
+        checked = f"{total} marka" if succeeded >= total else f"{succeeded}/{total} marka"
+        price_part = f"<b>{new_prices}</b> fiyat güncellendi." if new_prices > 0 else "Yeni fiyat yok."
+        lines.append(f"{checked} kontrol edildi · {price_part}")
 
-    lines = [
-        f"{icon} <b>{headline}</b> · <code>{tr_now_str()}</code>",
-    ]
-    if total:
-        lines.append(
-            f"🚗 Marka: <b>{succeeded}/{total}</b> · Paket: <b>{total_trims}</b> · Yeni fiyat: <b>+{new_prices}</b>"
-            + (f" · Alarm: <b>{alerts_triggered}</b>" if alerts_triggered else "")
-            + (f" · {duration} sn" if duration > 0 else "")
-        )
-    elif duration > 0:
-        lines.append(f"⏱️ Süre: {duration} sn")
-
-    if error_msg:
-        lines.append(f"🛑 Hata: <code>{html.escape(error_msg[:260])}</code>")
+    notes: list[str] = []
 
     if failed_list:
-        lines.append(f"\n<b>Başarısız Scraperlar ({len(failed_list)}):</b>")
-        for item in failed_list[:8]:
-            name = html.escape(str(item.get("name", "?")).replace("_scraper.py", ""))
-            err = html.escape(str(item.get("error", ""))[:95])
-            lines.append(f"• <code>{name}</code>: {err}")
-        if len(failed_list) > 8:
-            lines.append(f"• … ve {len(failed_list) - 8} marka daha")
+        failed_names = [human_brand_name(item.get("name", "?")) for item in failed_list]
+        notes.append(f"Liste alınamadı: {join_tr(failed_names)}.")
 
-    if quarantined_list:
-        lines.append(f"\n<b>Karantinaya Alınan Markalar ({len(quarantined_list)}):</b>")
-        for q in quarantined_list[:6]:
-            lines.append(
-                f"• <code>{html.escape(str(q.get('file', '?')))}</code> — {html.escape(str(q.get('reason', ''))[:100])}"
-            )
+    protected_brands: list[str] = []
+    for d in drop_warnings:
+        b = human_brand_name(d.get("brand", "?"))
+        if b not in protected_brands:
+            protected_brands.append(b)
+    for q in quarantined_list:
+        b = human_brand_name(q.get("brand") or q.get("file") or "?")
+        if b not in protected_brands:
+            protected_brands.append(b)
 
-    if drop_warnings:
-        lines.append(f"\n<b>Drop Kalkanı Devrede ({len(drop_warnings)}):</b>")
-        for d in drop_warnings[:6]:
-            lines.append(
-                f"• <code>{html.escape(str(d.get('brand', '?')))}</code>: {d.get('prev')} → {d.get('next')} paket (eski kayıtlar korundu)"
-            )
+    if protected_brands:
+        noun = "listesi" if len(protected_brands) == 1 else "listeleri"
+        notes.append(f"{join_tr(protected_brands)} {noun} eksik geldiği için mevcut fiyatları korundu.")
 
     if quarantined_prices > 0:
-        lines.append(f"🛡️ Fiyat karantinası: <b>{quarantined_prices}</b> anormal fiyat engellendi")
+        notes.append(f"Olağan dışı görünen {quarantined_prices} fiyat değişikliği uygulanmadı.")
+
+    if error_msg and not failed_list:
+        notes.append(html.escape(error_msg.strip()[:220]))
+
+    for idx, note in enumerate(notes):
+        prefix = "<i>Not:</i> " if idx == 0 and not is_error else ""
+        lines.append(f"{prefix}{note}")
 
     return "\n".join(lines)
 
 
-def build_motos_message(status: str, duration: int, error_msg: str) -> str:
+def build_motos_message(status: str, _duration: int, error_msg: str) -> str:
     imp = load_json(MOTO_IMPORT_SUMMARY)
 
-    total_files = imp.get("totalBrandFiles", 0)
-    synced_brands = imp.get("syncedBrands", 0)
-    total_models = imp.get("totalModels", 0)
-    total_trims = imp.get("totalTrims", 0)
-    new_prices = imp.get("newPrices", 0)
+    total_files = int(imp.get("totalBrandFiles") or 0)
+    synced_brands = int(imp.get("syncedBrands") or 0)
+    new_prices = int(imp.get("newPrices") or 0)
     zero_brands = imp.get("zeroBrands") or []
     shielded = imp.get("shieldedBrands") or []
     q_prices = imp.get("quarantinedPrices") or []
 
-    has_issues = (
-        status != "ok"
-        or bool(zero_brands)
-        or bool(shielded)
-        or bool(q_prices)
-        or bool(error_msg)
-    )
+    is_error = status == "error" or (total_files > 0 and synced_brands == 0)
+    title = "FiyatVer · Motosiklet Hatası" if is_error else "FiyatVer · Motosiklet"
+    lines = [f"<b>{title}</b>"]
 
-    if status == "error":
-        icon = "🚨"
-        headline = "FiyatVer Motosiklet Senkronu HATA"
-    elif has_issues:
-        icon = "⚠️"
-        headline = "FiyatVer Motosiklet Senkronu (Kalkan Devrede)"
-    else:
-        icon = "✅"
-        headline = "FiyatVer Motosiklet Senkronu"
+    if total_files > 0:
+        checked = f"{total_files} marka" if synced_brands >= total_files else f"{synced_brands}/{total_files} marka"
+        price_part = f"<b>{new_prices}</b> fiyat güncellendi." if new_prices > 0 else "Yeni fiyat yok."
+        lines.append(f"{checked} kontrol edildi · {price_part}")
 
-    lines = [
-        f"{icon} <b>{headline}</b> · <code>{tr_now_str()}</code>",
-    ]
-    if total_files:
-        lines.append(
-            f"🏍️ Marka: <b>{synced_brands}/{total_files}</b> · Model: <b>{total_models}</b> · Versiyon: <b>{total_trims}</b> · Yeni fiyat: <b>+{new_prices}</b>"
-            + (f" · {duration} sn" if duration > 0 else "")
-        )
+    notes: list[str] = []
 
-    if error_msg:
-        lines.append(f"🛑 Hata: <code>{html.escape(error_msg[:260])}</code>")
+    zero_names = [human_brand_name(b) for b in zero_brands]
+    if zero_names:
+        noun = "listesi" if len(zero_names) == 1 else "listeleri"
+        notes.append(f"{join_tr(zero_names)} {noun} boş geldiği için mevcut fiyatları korundu.")
 
-    if zero_brands:
-        names = ", ".join(html.escape(str(b)) for b in zero_brands[:10])
-        lines.append(f"\n<b>0 Kayıt Dönen Markalar (Korundu):</b> {names}")
-
-    if shielded:
-        lines.append(f"\n<b>Drop Kalkanı (Modeller Korundu):</b>")
-        for s in shielded[:8]:
-            lines.append(
-                f"• <code>{html.escape(str(s.get('brand', '?')))}</code>: {s.get('previousModels')} → {s.get('incomingModels')} model (-%{s.get('dropPct')})"
-            )
+    shield_names: list[str] = []
+    for s in shielded:
+        b = human_brand_name(s.get("brand", "?"))
+        if b not in shield_names and b not in zero_names:
+            shield_names.append(b)
+    if shield_names:
+        noun = "listesi" if len(shield_names) == 1 else "listeleri"
+        notes.append(f"{join_tr(shield_names)} {noun} eksik geldiği için mevcut fiyatları korundu.")
 
     if q_prices:
-        lines.append(f"\n<b>Fiyat Karantinası ({len(q_prices)}):</b>")
-        for qp in q_prices[:5]:
-            lines.append(
-                f"• <code>{html.escape(str(qp.get('brand')))} {html.escape(str(qp.get('model')))}</code>: "
-                f"{fmt_tl(qp.get('prevPrice', 0))} → {fmt_tl(qp.get('incomingPrice', 0))} (%{qp.get('changePct')})"
-            )
+        notes.append(f"Olağan dışı görünen {len(q_prices)} fiyat değişikliği uygulanmadı.")
+
+    if error_msg:
+        notes.append(html.escape(error_msg.strip()[:220]))
+
+    for idx, note in enumerate(notes):
+        prefix = "<i>Not:</i> " if idx == 0 and not is_error else ""
+        lines.append(f"{prefix}{note}")
 
     return "\n".join(lines)
 
@@ -236,24 +227,31 @@ def send_telegram(token: str, chat_id: str, html_text: str) -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Send FiyatVer Telegram sync summary")
     parser.add_argument("--mode", choices=["cars", "motos", "custom"], required=True)
-    parser.add_argument("--status", choices=["ok", "partial", "error"], default="ok")
+    parser.add_argument("--status", choices=["ok", "warn", "partial", "error"], default="ok")
     parser.add_argument("--duration", type=int, default=0)
     parser.add_argument("--error", default="")
     parser.add_argument("--title", default="")
     parser.add_argument("--body", default="")
+    parser.add_argument("--dry-run", action="store_true", help="Print rendered message instead of sending")
     args = parser.parse_args()
-
-    token, chat_id = resolve_telegram_creds()
-    if not token or not chat_id:
-        print("[telegram] TELEGRAM_BOT_TOKEN veya TELEGRAM_CHAT_ID tanımlı değil, atlandı.", file=sys.stderr)
-        return 0
 
     if args.mode == "cars":
         msg = build_cars_message(args.status, args.duration, args.error)
     elif args.mode == "motos":
         msg = build_motos_message(args.status, args.duration, args.error)
     else:
-        msg = f"ℹ️ <b>{html.escape(args.title or 'FiyatVer')}</b>\n{html.escape(args.body)}"
+        title = html.escape(args.title.strip() or "FiyatVer")
+        body = html.escape(args.body.strip())
+        msg = f"<b>{title}</b>" + (f"\n{body}" if body else "")
+
+    if args.dry_run:
+        print(msg)
+        return 0
+
+    token, chat_id = resolve_telegram_creds()
+    if not token or not chat_id:
+        print("[telegram] TELEGRAM_BOT_TOKEN veya TELEGRAM_CHAT_ID tanımlı değil, atlandı.", file=sys.stderr)
+        return 0
 
     ok = send_telegram(token, chat_id, msg)
     print(f"[telegram] mode={args.mode} status={args.status} sent={ok}")
