@@ -464,7 +464,7 @@ function buildTrimHighlights(params: {
 
   for (const rule of TRIM_TIER_RULES) {
     if (rule.pattern.test(combined)) {
-      out.push(...rule.highlights);
+      out.push(...rule.highlights.slice(0, 2));
       break;
     }
   }
@@ -480,7 +480,7 @@ function buildTrimHighlights(params: {
     }
   }
 
-  // Add concrete powertrain differentiating bullet (crucial when two trims share a name like Journey 145 BG vs Journey 155 BG!)
+  // Add concrete powertrain differentiating bullet (always kept as item 3 when two trims share a name)
   if (params.fuel === 'Elektrik') {
     const chargeTxt =
       params.dcChargeKw && params.dcChargeTimeMin

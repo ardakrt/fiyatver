@@ -1642,6 +1642,9 @@ export default function ModelPriceClient({
           min-width: 0;
           flex: 1 1 160px;
         }
+        .mp-trim-title-wrap .trim-name {
+          margin-bottom: 0;
+        }
         .mp-trim-sub {
           margin: 3px 0 0;
           font-size: 0.78rem;
