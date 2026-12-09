@@ -1,18 +1,16 @@
 'use client';
 
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
   ArrowUpDown,
-  ChevronDown,
   Fuel,
   Settings2,
   Zap,
   Tag,
   AlertCircle,
-  Check,
   Car,
   GitCompareArrows,
   Calculator,
@@ -27,6 +25,7 @@ import {
 } from 'lucide-react';
 import useSWR from 'swr';
 import { useAuth } from '@/components/AuthProvider';
+import { CustomSelect } from '@/components/ui/custom-select';
 import VehicleStudioStage from '@/components/VehicleStudioStage';
 import { BrandLogo } from '@/components/BrandLogo';
 import SmartBackButton from '@/components/SmartBackButton';
@@ -121,11 +120,9 @@ export default function ModelPriceClient({
   const [sortBy, setSortOption] = useState<SortOption>('price-asc');
   const [fuelFilter, setFuelFilter] = useState<string>('ALL');
   const [gearFilter, setGearFilter] = useState<string>('ALL');
-  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [expandedCharts, setExpandedCharts] = useState<Record<string, boolean>>({});
   const [expandedCalcs, setExpandedCalcs] = useState<Record<string, boolean>>({});
   const [alertModalOpen, setAlertModalOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
   const { isAuthenticated } = useAuth();
 
   const { data: favStatus } = useSWR<{ isFavorite?: boolean }>(
@@ -152,16 +149,6 @@ export default function ModelPriceClient({
   const toggleCalc = (id: string) => {
     setExpandedCalcs((prev) => ({ ...prev, [id]: !prev[id] }));
   };
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setDropdownOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
 
   const availableFuels = useMemo(
     () => Array.from(new Set(trims.map((t) => t.fuel).filter((f): f is string => Boolean(f)))),
@@ -405,37 +392,20 @@ export default function ModelPriceClient({
             )}
           </div>
 
-          <div className="sort-group" ref={dropdownRef}>
+          <div className="sort-group">
             <div className="sort-label">
               <ArrowUpDown size={14} />
               <span>Sıralama</span>
             </div>
-            <button
-              className={`sort-trigger${dropdownOpen ? ' sort-trigger--open' : ''}`}
-              onClick={() => setDropdownOpen((v) => !v)}
-              type="button"
-            >
-              <span>{SORT_OPTIONS.find((o) => o.value === sortBy)?.label}</span>
-              <ChevronDown size={13} className="sort-chevron" />
-            </button>
-            {dropdownOpen && (
-              <div className="sort-dropdown">
-                {SORT_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    className={`sort-option${sortBy === opt.value ? ' sort-option--active' : ''}`}
-                    onClick={() => {
-                      setSortOption(opt.value);
-                      setDropdownOpen(false);
-                    }}
-                    type="button"
-                  >
-                    <span>{opt.label}</span>
-                    {sortBy === opt.value && <Check size={13} />}
-                  </button>
-                ))}
-              </div>
-            )}
+            <CustomSelect
+              ariaLabel="Sıralama"
+              size="sm"
+              align="right"
+              searchable={false}
+              value={sortBy}
+              onChange={(val) => setSortOption(val as SortOption)}
+              options={SORT_OPTIONS}
+            />
           </div>
         </div>
 

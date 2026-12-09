@@ -3783,7 +3783,7 @@ body:has(.adm) .global-glow-bg,
 /* Sort bar */
 .mk-sort-bar {
   position: relative;
-  z-index: 10;
+  z-index: 30;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -7152,12 +7152,12 @@ body:has(.adm) .global-glow-bg,
   top: calc(100% + 6px);
   right: 0;
   min-width: 180px;
-  background: var(--bg-card);
+  background: var(--sr-dropdown-bg, #131315);
   border: 1px solid var(--border-highlight);
   border-radius: 12px;
   padding: 4px;
   box-shadow: var(--shadow-lg);
-  z-index: 50;
+  z-index: 60;
   animation: sortDropIn 0.15s ease-out;
 }
 
@@ -7427,10 +7427,17 @@ body:has(.adm) .global-glow-bg,
 
 /* Controls */
 .price-controls {
+  position: relative;
+  z-index: 30;
   display: flex;
   justify-content: flex-end;
   margin-bottom: 2rem;
   padding: 0 0.5rem;
+}
+
+.sort-group .fv-select__trigger {
+  height: 34px;
+  border-radius: 8px;
 }
 
 .sort-group {
@@ -8231,6 +8238,8 @@ input:-webkit-autofill:active {
 
 /* ── Results Toolbar ── */
 .wz-toolbar {
+  position: relative;
+  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
