@@ -1,16 +1,21 @@
-﻿[Unit]
+[Unit]
 Description=FiyatVer Native Oracle Media Upload Service
 After=network.target
 
 [Service]
 Type=simple
-EnvironmentFile=/opt/fiyatver/.env
+User=fiyatver
+Group=fiyatver
+EnvironmentFile=/opt/fiyatver/media-server/.env
 ExecStart=/usr/bin/python3 /opt/fiyatver/media-server/server.py
 Restart=always
 SuccessExitStatus=143
 RestartSec=2
 NoNewPrivileges=true
 PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/fiyatver/media
 
 [Install]
 WantedBy=multi-user.target

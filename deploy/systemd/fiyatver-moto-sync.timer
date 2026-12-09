@@ -1,0 +1,12 @@
+[Unit]
+Description=Run FiyatVer Motorcycle Price Sync Daily (09:15 TRT)
+
+[Timer]
+# Server clock is UTC; 06:15 UTC = 09:15 Europe/Istanbul
+OnCalendar=*-*-* 06:15:00 UTC
+Persistent=true
+RandomizedDelaySec=180
+Unit=fiyatver-moto-sync.service
+
+[Install]
+WantedBy=timers.target

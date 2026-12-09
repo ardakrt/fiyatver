@@ -1,0 +1,15 @@
+[Unit]
+Description=FiyatVer Automated 20-Brand Turkish Motorcycle Price Sync
+After=network-online.target fiyatver-web.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/fiyatver/bin/sync-motos.sh
+TimeoutStartSec=1800
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=fiyatver-moto-sync

@@ -1,0 +1,13 @@
+[Unit]
+Description=Daily FiyatVer Encrypted Backup (06:30 TRT)
+
+[Timer]
+# Server clock is UTC; 03:30 UTC = 06:30 Europe/Istanbul
+OnCalendar=*-*-* 03:30:00 UTC
+RandomizedDelaySec=5m
+AccuracySec=1m
+Persistent=true
+Unit=fiyatver-backup.service
+
+[Install]
+WantedBy=timers.target

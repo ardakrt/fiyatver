@@ -1,4 +1,4 @@
-﻿[Unit]
+[Unit]
 Description=FiyatVer Next.js Production Web Application
 After=network-online.target fiyatver-media.service
 Wants=network-online.target
@@ -21,6 +21,9 @@ RestartSec=3
 LimitNOFILE=65536
 NoNewPrivileges=true
 PrivateTmp=true
+ProtectHome=true
+RestrictSUIDSGID=true
+LockPersonality=true
 
 [Install]
 WantedBy=multi-user.target
