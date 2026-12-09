@@ -31,7 +31,7 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { useToast } from '@/components/Toast';
 import { FAVORITES_CHANGED_EVENT, getGuestFavoriteIds } from '@/lib/guest-favorites';
 import { calculateTurkeyTaxBreakdown } from '@/lib/turkey-tax';
-import { calculateTco } from '@/lib/turkey-tco';
+import { calculateTco, DEFAULT_ENERGY_PRICES_2026 } from '@/lib/turkey-tco';
 import { BODY_TYPE_LABELS } from '@/lib/vehicle-specs';
 
 interface Brand {
@@ -63,14 +63,32 @@ interface Trim {
   fuel?: string | null;
   gear?: string | null;
   powerHp?: number | null;
+  torqueNm?: number | null;
+  topSpeedKmh?: number | null;
+  drivetrain?: string | null;
+  gearboxLabel?: string | null;
   wltpRangeKm?: number | null;
   batteryKwh?: number | null;
   dcChargeKw?: number | null;
+  dcChargeTimeMin?: number | null;
+  acChargeKw?: number | null;
   fuelConsumption?: number | null;
   acceleration0to100?: number | null;
+  highlights?: string[];
   vehicleCategory?: string;
   bodyType?: string | null;
   trunkVolumeL?: number | null;
+  segment?: string | null;
+  seats?: number | null;
+  warrantyYears?: number | null;
+  warrantyKm?: number | null;
+  batteryWarrantyYears?: number | null;
+  batteryWarrantyKm?: number | null;
+  euroNcapStars?: number | null;
+  lengthMm?: number | null;
+  widthMm?: number | null;
+  wheelbaseMm?: number | null;
+  groundClearanceMm?: number | null;
   prices: Price[];
 }
 
@@ -634,6 +652,7 @@ function CompareWorkspace() {
         trimName: item.car.trim!.name,
         annualKm: 15_000,
         years: 3,
+        customConsumption: item.car.trim!.fuelConsumption ?? undefined,
       });
       return { ...item, tax, tco };
     });
@@ -714,22 +733,29 @@ function CompareWorkspace() {
         rows: [
           {
             key: 'body',
-            label: 'Sınıf / Gövde',
+            label: 'Segment & Gövde',
             winSlot: 0,
             winBadge: '',
             vals: activeCars.map((c) => {
               const bt = c.car.trim?.bodyType ?? c.car.model?.bodyType;
+              const seg = c.car.trim?.segment;
               const cat = c.car.trim?.vehicleCategory ?? c.car.model?.vehicleCategory;
               const lbl = bt ? BODY_TYPE_LABELS[bt as keyof typeof BODY_TYPE_LABELS] ?? bt : '—';
-              return cat === 'Ticari' ? `${lbl} (Ticari)` : lbl;
+              const full = seg ? `${seg} (${lbl})` : lbl;
+              return cat === 'Ticari' ? `${full} · Ticari` : full;
             }),
           },
           {
             key: 'power',
-            label: 'Motor Gücü',
+            label: 'Motor Gücü & Tork',
             winSlot: findUniqueWinner((c) => c.car.trim?.powerHp ?? null, 'max'),
             winBadge: 'En Güçlü',
-            vals: activeCars.map((c) => (c.car.trim?.powerHp ? `${c.car.trim.powerHp} BG` : '—')),
+            vals: activeCars.map((c) => {
+              const hp = c.car.trim?.powerHp;
+              const nm = c.car.trim?.torqueNm;
+              if (!hp && !nm) return '—';
+              return [hp ? `${hp} BG` : null, nm ? `${nm} Nm` : null].filter(Boolean).join(' · ');
+            }),
           },
           {
             key: 'tlPerHp',
@@ -756,20 +782,37 @@ function CompareWorkspace() {
                     const r = c.car.trim?.wltpRangeKm;
                     if (!r) return '—';
                     const bat = c.car.trim?.batteryKwh ? ` · ${c.car.trim.batteryKwh} kWh` : '';
-                    const dc = c.car.trim?.dcChargeKw ? ` (${c.car.trim.dcChargeKw} kW)` : '';
-                    return `${r} km${bat}${dc}`;
+                    return `${r} km${bat}`;
+                  }),
+                },
+                {
+                  key: 'charging',
+                  label: 'DC (%10–80) & AC Şarj',
+                  winSlot: findUniqueWinner((c) => c.car.trim?.dcChargeKw ?? null, 'max'),
+                  winBadge: 'Hızlı Şarj',
+                  vals: activeCars.map((c) => {
+                    const dc = c.car.trim?.dcChargeKw;
+                    const dcMin = c.car.trim?.dcChargeTimeMin;
+                    const ac = c.car.trim?.acChargeKw;
+                    if (!dc && !ac) return '—';
+                    const dcStr = dc ? `${dc} kW DC${dcMin ? ` (~${dcMin} dk)` : ''}` : null;
+                    const acStr = ac ? `${ac} kW AC` : null;
+                    return [dcStr, acStr].filter(Boolean).join(' · ');
                   }),
                 },
               ]
             : []),
           {
             key: 'accel',
-            label: '0–100 km/s',
+            label: '0–100 km/s & Azami Hız',
             winSlot: findUniqueWinner((c) => c.car.trim?.acceleration0to100 ?? null, 'min'),
             winBadge: 'En Hızlı',
-            vals: activeCars.map((c) =>
-              c.car.trim?.acceleration0to100 ? `${c.car.trim.acceleration0to100} sn` : '—'
-            ),
+            vals: activeCars.map((c) => {
+              const acc = c.car.trim?.acceleration0to100;
+              const top = c.car.trim?.topSpeedKmh;
+              if (!acc && !top) return '—';
+              return [acc ? `${acc} sn` : null, top ? `${top} km/s` : null].filter(Boolean).join(' · ');
+            }),
           },
           {
             key: 'trunk',
@@ -785,13 +828,82 @@ function CompareWorkspace() {
             }),
           },
           {
-            key: 'fuelGear',
-            label: 'Yakıt / Şanzıman / Motor',
+            key: 'dimensions',
+            label: 'Boyutlar & Koltuk',
+            winSlot: findUniqueWinner((c) => c.car.trim?.wheelbaseMm ?? null, 'max'),
+            winBadge: 'Geniş Aks',
+            vals: activeCars.map((c) => {
+              const l = c.car.trim?.lengthMm;
+              const w = c.car.trim?.widthMm;
+              const wb = c.car.trim?.wheelbaseMm;
+              const s = c.car.trim?.seats;
+              if (!l && !wb && !s) return '—';
+              const dim = l && w ? `${l}×${w} mm` : null;
+              const wbStr = wb ? `Aks ${wb} mm` : null;
+              const sStr = s ? `${s} koltuk` : null;
+              return [dim, wbStr, sStr].filter(Boolean).join(' · ');
+            }),
+          },
+          {
+            key: 'drivetrain',
+            label: 'Yakıt / Çekiş / Şanzıman',
             winSlot: 0,
             winBadge: '',
             vals: activeCars.map((c) => {
               const f = c.car.trim?.fuel === 'Hybrid' ? 'Hibrit' : c.car.trim?.fuel;
-              return [f, c.car.trim?.gear, c.car.trim?.engine].filter(Boolean).join(' · ') || '—';
+              const gb = c.car.trim?.gearboxLabel || c.car.trim?.gear;
+              const dt = c.car.trim?.drivetrain;
+              return [f, gb, dt].filter(Boolean).join(' · ') || '—';
+            }),
+          },
+          {
+            key: 'safety',
+            label: 'Euro NCAP & Garanti',
+            winSlot: findUniqueWinner((c) => c.car.trim?.euroNcapStars ?? null, 'max'),
+            winBadge: 'Güvenlik Lideri',
+            vals: activeCars.map((c) => {
+              const ncap = c.car.trim?.euroNcapStars;
+              const wy = c.car.trim?.warrantyYears;
+              const wk = c.car.trim?.warrantyKm;
+              const bw = c.car.trim?.batteryWarrantyYears;
+              const ncapStr = ncap ? `${ncap}★ Euro NCAP` : 'Ticari Standart';
+              const warStr = wy
+                ? wk && wk > 0
+                  ? `${wy} yıl/${Math.round(wk / 1000)}K km`
+                  : `${wy} yıl sınırsız`
+                : null;
+              const batStr = bw ? `Pil ${bw} yıl` : null;
+              return [ncapStr, warStr, batStr].filter(Boolean).join(' · ');
+            }),
+          },
+          {
+            key: 'cost100km',
+            label: 'Tüketim (100 km)',
+            winSlot: findUniqueWinner((c) => {
+              const fc = c.car.trim?.fuelConsumption;
+              if (!fc) return null;
+              const f = c.car.trim?.fuel;
+              const unit =
+                f === 'Elektrik'
+                  ? DEFAULT_ENERGY_PRICES_2026.homeKwh
+                  : f === 'Dizel'
+                    ? DEFAULT_ENERGY_PRICES_2026.dizelPerLiter
+                    : DEFAULT_ENERGY_PRICES_2026.benzinPerLiter;
+              return Math.round(fc * unit);
+            }, 'min'),
+            winBadge: 'Düşük Tüketim',
+            vals: activeCars.map((c) => {
+              const fc = c.car.trim?.fuelConsumption;
+              if (!fc) return '—';
+              const f = c.car.trim?.fuel;
+              const isEv = f === 'Elektrik';
+              const unit = isEv
+                ? DEFAULT_ENERGY_PRICES_2026.homeKwh
+                : f === 'Dizel'
+                  ? DEFAULT_ENERGY_PRICES_2026.dizelPerLiter
+                  : DEFAULT_ENERGY_PRICES_2026.benzinPerLiter;
+              const tl = Math.round(fc * unit);
+              return `${fc.toString().replace('.', ',')} ${isEv ? 'kWh' : 'L'} (~${money(tl)})`;
             }),
           },
         ],
@@ -1249,6 +1361,55 @@ function CompareWorkspace() {
                 </table>
               </div>
             </section>
+
+            {/* Highlights Diff Grid */}
+            {activeCars.some((c) => (c.car.trim?.highlights?.length ?? 0) > 0) && (
+              <section className="cmp-matrix-sec" aria-label="Paket donanım ve teknoloji öne çıkanları">
+                <div className="cmp-matrix-head">
+                  <h2>Donanım &amp; Teknoloji Öne Çıkanları</h2>
+                  <span className="cmp-muted-sm">Seçili paketlerde öne çıkan standart ekipmanlar</span>
+                </div>
+                <div className={`cmp-hl-grid${activeCars.length === 3 ? ' is-three' : ''}`}>
+                  {activeCars.map((c) => {
+                    const hlList = c.car.trim?.highlights ?? [];
+                    const otherHls = new Set(
+                      activeCars
+                        .filter((o) => o.slotIndex !== c.slotIndex)
+                        .flatMap((o) => (o.car.trim?.highlights ?? []).map((s) => s.toLowerCase()))
+                    );
+                    return (
+                      <div key={c.slotIndex} className="cmp-hl-card">
+                        <div className="cmp-hl-card__head">
+                          <span className="cmp-slot__num">0{c.slotIndex}</span>
+                          <div>
+                            <strong>
+                              {c.car.brand?.name} {c.car.model?.name}
+                            </strong>
+                            <span>{c.car.trim?.name}</span>
+                          </div>
+                        </div>
+                        {hlList.length > 0 ? (
+                          <ul className="cmp-hl-list">
+                            {hlList.map((hl) => {
+                              const isUnique = !otherHls.has(hl.toLowerCase());
+                              return (
+                                <li key={hl}>
+                                  <Check size={13} />
+                                  <span>{hl}</span>
+                                  {isUnique && <em className="cmp-hl-uniq">Öne Çıkan</em>}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        ) : (
+                          <p className="cmp-muted-sm">Bu paket için standart donanım verisi yok.</p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
           </>
         ) : (
           <div className="cmp-empty">
@@ -2040,9 +2201,88 @@ function CompareWorkspace() {
           color: var(--cmp-ink-2);
         }
 
+        .cmp-hl-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 14px;
+        }
+
+        .cmp-hl-grid.is-three {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .cmp-hl-card {
+          border: 1px solid var(--cmp-rule);
+          border-radius: 14px;
+          background: var(--cmp-panel);
+          padding: 16px;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+
+        .cmp-hl-card__head {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding-bottom: 10px;
+          border-bottom: 1px solid var(--cmp-rule);
+        }
+
+        .cmp-hl-card__head strong {
+          display: block;
+          font-size: 0.92rem;
+          font-weight: 800;
+          color: var(--cmp-ink);
+        }
+
+        .cmp-hl-card__head span {
+          display: block;
+          font-size: 0.76rem;
+          color: var(--cmp-muted);
+        }
+
+        .cmp-hl-list {
+          list-style: none;
+          margin: 0;
+          padding: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .cmp-hl-list li {
+          display: flex;
+          align-items: flex-start;
+          gap: 7px;
+          font-size: 0.82rem;
+          color: var(--cmp-ink-2);
+          line-height: 1.4;
+        }
+
+        .cmp-hl-list li svg {
+          flex-shrink: 0;
+          color: var(--cmp-ok);
+          margin-top: 2px;
+        }
+
+        .cmp-hl-uniq {
+          margin-left: auto;
+          font-style: normal;
+          font-size: 0.68rem;
+          font-weight: 700;
+          padding: 1px 6px;
+          border-radius: 99px;
+          background: rgba(16, 185, 129, 0.12);
+          color: var(--cmp-ok);
+          white-space: nowrap;
+        }
+
         @media (max-width: 960px) {
           .cmp-slots,
           .cmp-slots.is-three,
+          .cmp-hl-grid,
+          .cmp-hl-grid.is-three,
           .cmp-verdict__ledger,
           .cmp-scorecard,
           .cmp-scorecard.is-three {

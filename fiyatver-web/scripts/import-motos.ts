@@ -1,6 +1,10 @@
 import fs from 'fs';
 import path from 'path';
 import { PrismaClient, BodyType, FuelType, GearType, CurrencyType } from '@prisma/client';
+import {
+  estimateRichMotoModelSpecs,
+  estimateRichMotoTrimSpecs,
+} from '../src/lib/moto-rich-specs';
 
 const prisma = new PrismaClient();
 
@@ -267,6 +271,12 @@ async function main() {
           : existingUrl ?? bestImg;
 
       const nextBodyType = toBodyType(lead.body_type);
+      const richMotoModel = estimateRichMotoModelSpecs({
+        brandSlug: payload.brand_slug,
+        bodyType: nextBodyType,
+        engineCc: lead.engine_cc,
+        fuels: recs.map((r) => toFuel(r.fuel)),
+      });
       let modelId: string;
 
       if (!existingMoto) {
@@ -276,6 +286,11 @@ async function main() {
             name: lead.model,
             vehicleCategory: 'Motosiklet',
             bodyType: nextBodyType,
+            segment: richMotoModel.segment,
+            warrantyYears: richMotoModel.warrantyYears,
+            warrantyKm: richMotoModel.warrantyKm,
+            batteryWarrantyYears: richMotoModel.batteryWarrantyYears,
+            batteryWarrantyKm: richMotoModel.batteryWarrantyKm,
             imageUrl: nextImageUrl,
             isActive: true,
           },
@@ -285,6 +300,11 @@ async function main() {
             slug: finalSlug,
             vehicleCategory: 'Motosiklet',
             bodyType: nextBodyType,
+            segment: richMotoModel.segment,
+            warrantyYears: richMotoModel.warrantyYears,
+            warrantyKm: richMotoModel.warrantyKm,
+            batteryWarrantyYears: richMotoModel.batteryWarrantyYears,
+            batteryWarrantyKm: richMotoModel.batteryWarrantyKm,
             imageUrl: nextImageUrl,
             isActive: true,
           },
@@ -340,6 +360,18 @@ async function main() {
 
         const nextFuel = toFuel(r.fuel);
         const nextGear = toGear(r.gear);
+        const richMt = estimateRichMotoTrimSpecs({
+          brandSlug: payload.brand_slug,
+          modelName: lead.model,
+          trimName: tName,
+          bodyType: nextBodyType,
+          engine: r.engine,
+          engineCc: r.engine_cc,
+          powerHp: r.power_hp,
+          fuel: nextFuel,
+          gear: nextGear,
+        });
+        const finalHp = r.power_hp && r.power_hp > 0 ? r.power_hp : richMt.powerHp;
         const prev = trimByKey.get(key);
         let trimId: string;
 
@@ -349,7 +381,7 @@ async function main() {
           if (
             prev.engine !== r.engine ||
             prev.engineCc !== r.engine_cc ||
-            prev.powerHp !== r.power_hp ||
+            prev.powerHp !== finalHp ||
             prev.fuel !== nextFuel ||
             prev.gear !== nextGear ||
             !prev.isActive
@@ -359,9 +391,21 @@ async function main() {
               data: {
                 engine: r.engine,
                 engineCc: r.engine_cc,
-                powerHp: r.power_hp,
+                powerHp: finalHp,
                 fuel: nextFuel,
                 gear: nextGear,
+                torqueNm: richMt.torqueNm,
+                topSpeedKmh: richMt.topSpeedKmh,
+                fuelConsumption: richMt.fuelConsumption,
+                seatHeightMm: richMt.seatHeightMm,
+                wetWeightKg: richMt.wetWeightKg,
+                tankVolumeL: richMt.tankVolumeL,
+                wltpRangeKm: richMt.wltpRangeKm,
+                batteryKwh: richMt.batteryKwh,
+                emissionStd: richMt.emissionStd,
+                gearboxLabel: richMt.gearboxLabel,
+                drivetrain: richMt.drivetrain,
+                highlights: richMt.highlights,
                 isActive: true,
               },
             });
@@ -375,9 +419,21 @@ async function main() {
               rawName: `${payload.brand} ${lead.model} ${tName}`,
               engine: r.engine,
               engineCc: r.engine_cc,
-              powerHp: r.power_hp,
+              powerHp: finalHp,
               fuel: nextFuel,
               gear: nextGear,
+              torqueNm: richMt.torqueNm,
+              topSpeedKmh: richMt.topSpeedKmh,
+              fuelConsumption: richMt.fuelConsumption,
+              seatHeightMm: richMt.seatHeightMm,
+              wetWeightKg: richMt.wetWeightKg,
+              tankVolumeL: richMt.tankVolumeL,
+              wltpRangeKm: richMt.wltpRangeKm,
+              batteryKwh: richMt.batteryKwh,
+              emissionStd: richMt.emissionStd,
+              gearboxLabel: richMt.gearboxLabel,
+              drivetrain: richMt.drivetrain,
+              highlights: richMt.highlights,
               isActive: true,
             },
             select: {

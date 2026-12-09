@@ -6,7 +6,15 @@ import {
   inferMotoLicenseClass,
   type MotoLicenseClass,
 } from '@/lib/vehicle-specs';
+import {
+  estimateRichMotoModelSpecs,
+  estimateRichMotoTrimSpecs,
+} from '@/lib/moto-rich-specs';
 import { calculateMotorcycleTaxBreakdown } from '@/lib/turkey-tax';
+import {
+  calculateMotorcycle2026Mtv,
+  DEFAULT_ENERGY_PRICES_2026,
+} from '@/lib/turkey-tco';
 
 export interface MotoBrandSummary {
   id: string;
@@ -387,6 +395,11 @@ const getMotorcycleModelCore = cache(async (brandSlug: string, modelSlug: string
           slug: true,
           imageUrl: true,
           bodyType: true,
+          segment: true,
+          warrantyYears: true,
+          warrantyKm: true,
+          batteryWarrantyYears: true,
+          batteryWarrantyKm: true,
           brandId: true,
           brand: { select: { id: true, name: true, slug: true } },
           trims: {
@@ -397,6 +410,18 @@ const getMotorcycleModelCore = cache(async (brandSlug: string, modelSlug: string
               engine: true,
               engineCc: true,
               powerHp: true,
+              torqueNm: true,
+              topSpeedKmh: true,
+              fuelConsumption: true,
+              seatHeightMm: true,
+              wetWeightKg: true,
+              tankVolumeL: true,
+              wltpRangeKm: true,
+              batteryKwh: true,
+              emissionStd: true,
+              gearboxLabel: true,
+              drivetrain: true,
+              highlights: true,
               fuel: true,
               gear: true,
               prices: {
@@ -411,6 +436,13 @@ const getMotorcycleModelCore = cache(async (brandSlug: string, modelSlug: string
 
       if (!model) return null;
 
+      const modelFallback = estimateRichMotoModelSpecs({
+        brandSlug: model.brand.slug,
+        bodyType: model.bodyType,
+        engineCc: model.trims[0]?.engineCc ?? null,
+        fuels: model.trims.map((t) => t.fuel),
+      });
+
       const trims = model.trims
         .map((t) => {
           const latest = t.prices[0];
@@ -423,15 +455,54 @@ const getMotorcycleModelCore = cache(async (brandSlug: string, modelSlug: string
               ? latest.campaignAmount
               : null;
           const effective = camp ?? latest.amount;
+          const richTrim = estimateRichMotoTrimSpecs({
+            brandSlug: model.brand.slug,
+            modelName: model.name,
+            trimName: t.name,
+            bodyType: model.bodyType,
+            engine: t.engine,
+            engineCc: t.engineCc,
+            powerHp: t.powerHp,
+            fuel: t.fuel,
+            gear: t.gear,
+          });
+          const powerHp = t.powerHp ?? richTrim.powerHp;
+          const torqueNm = t.torqueNm ?? richTrim.torqueNm;
+          const topSpeedKmh = t.topSpeedKmh ?? richTrim.topSpeedKmh;
+          const fuelConsumption = t.fuelConsumption ?? richTrim.fuelConsumption;
+          const seatHeightMm = t.seatHeightMm ?? richTrim.seatHeightMm;
+          const wetWeightKg = t.wetWeightKg ?? richTrim.wetWeightKg;
+          const tankVolumeL = t.tankVolumeL ?? richTrim.tankVolumeL;
+          const wltpRangeKm = t.wltpRangeKm ?? richTrim.wltpRangeKm;
+          const batteryKwh = t.batteryKwh ?? richTrim.batteryKwh;
+          const emissionStd = t.emissionStd ?? richTrim.emissionStd;
+          const gearboxLabel = t.gearboxLabel ?? richTrim.gearboxLabel;
+          const drivetrain = t.drivetrain ?? richTrim.drivetrain;
+          const highlights = t.highlights.length > 0 ? t.highlights : richTrim.highlights;
+
+          const fuelStr = t.fuel ?? 'Benzin';
+          const isEv = fuelStr === 'Elektrik';
+          const costPer100Km = Math.round(
+            fuelConsumption *
+              (isEv
+                ? DEFAULT_ENERGY_PRICES_2026.homeKwh
+                : DEFAULT_ENERGY_PRICES_2026.benzinPerLiter)
+          );
+
           const tax = calculateMotorcycleTaxBreakdown({
             grossPrice: effective,
             engineCc: t.engineCc,
             fuel: t.fuel,
-            powerHp: t.powerHp,
+            powerHp,
+          });
+          const mtv = calculateMotorcycle2026Mtv({
+            engineCc: t.engineCc,
+            fuel: t.fuel,
+            powerHp,
           });
           const licenseClass = inferMotoLicenseClass({
             engineCc: t.engineCc,
-            powerHp: t.powerHp,
+            powerHp,
             fuel: t.fuel,
             modelName: model.name,
           });
@@ -440,8 +511,21 @@ const getMotorcycleModelCore = cache(async (brandSlug: string, modelSlug: string
             name: t.name,
             engine: t.engine,
             engineCc: t.engineCc,
-            powerHp: t.powerHp,
-            fuel: t.fuel ?? 'Benzin',
+            powerHp,
+            torqueNm,
+            topSpeedKmh,
+            fuelConsumption,
+            costPer100Km,
+            seatHeightMm,
+            wetWeightKg,
+            tankVolumeL,
+            wltpRangeKm,
+            batteryKwh,
+            emissionStd,
+            gearboxLabel,
+            drivetrain,
+            highlights,
+            fuel: fuelStr,
             gear: t.gear ?? 'Manuel',
             listPrice: latest.amount,
             campaignPrice: camp,
@@ -450,6 +534,7 @@ const getMotorcycleModelCore = cache(async (brandSlug: string, modelSlug: string
             dateIso: latest.date.toISOString(),
             licenseClass,
             tax,
+            mtv,
           };
         })
         .filter((x): x is NonNullable<typeof x> => x !== null)
@@ -468,6 +553,11 @@ const getMotorcycleModelCore = cache(async (brandSlug: string, modelSlug: string
         bodyType: bodyKey,
         bodyLabel:
           BODY_TYPE_LABELS[bodyKey as keyof typeof BODY_TYPE_LABELS] ?? bodyKey,
+        segment: model.segment ?? modelFallback.segment,
+        warrantyYears: model.warrantyYears ?? modelFallback.warrantyYears,
+        warrantyKm: model.warrantyKm ?? modelFallback.warrantyKm,
+        batteryWarrantyYears: model.batteryWarrantyYears ?? modelFallback.batteryWarrantyYears,
+        batteryWarrantyKm: model.batteryWarrantyKm ?? modelFallback.batteryWarrantyKm,
         brand: model.brand,
         minPrice,
         maxPrice: trims[trims.length - 1].effectivePrice,
@@ -475,7 +565,7 @@ const getMotorcycleModelCore = cache(async (brandSlug: string, modelSlug: string
         trims,
       };
     },
-    ['moto-model-detail-v2', brandSlug, modelSlug],
+    ['moto-model-detail-v3', brandSlug, modelSlug],
     { revalidate: 1800, tags: ['motos', 'models', 'brands', `brand:${brandSlug}:models`] }
   )();
 });

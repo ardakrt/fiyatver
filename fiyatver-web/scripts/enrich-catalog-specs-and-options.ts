@@ -4,6 +4,10 @@ import {
   estimateRichTrimSpecs,
 } from '../src/lib/auto-rich-specs';
 import {
+  estimateRichMotoModelSpecs,
+  estimateRichMotoTrimSpecs,
+} from '../src/lib/moto-rich-specs';
+import {
   estimateTrimEngineeringSpecs,
   inferBodyTypeAndTrunk,
   inferOptionCategory,
@@ -344,7 +348,142 @@ async function main() {
   }
 
   console.log(
-    `✅ Zenginleştirme tamamlandı: ${updatedModels} model (${commercialCount} hafif ticari), ${updatedTrims} donanım teknik verisi, ${createdOptions} yeni opsiyon paketi işlendi.`
+    `✅ Otomobil/Ticari zenginleştirme: ${updatedModels} model (${commercialCount} hafif ticari), ${updatedTrims} donanım teknik verisi, ${createdOptions} yeni opsiyon paketi işlendi.`
+  );
+
+  // Motosiklet kataloğunu zenginleştir
+  const motoModels = await prisma.model.findMany({
+    where: {
+      isActive: true,
+      vehicleCategory: 'Motosiklet',
+      brand: { isActive: true },
+    },
+    select: {
+      id: true,
+      name: true,
+      bodyType: true,
+      segment: true,
+      warrantyYears: true,
+      warrantyKm: true,
+      batteryWarrantyYears: true,
+      batteryWarrantyKm: true,
+      brand: { select: { slug: true } },
+      trims: {
+        where: { isActive: true },
+        select: {
+          id: true,
+          name: true,
+          engine: true,
+          engineCc: true,
+          powerHp: true,
+          fuel: true,
+          gear: true,
+          torqueNm: true,
+          topSpeedKmh: true,
+          fuelConsumption: true,
+          seatHeightMm: true,
+          wetWeightKg: true,
+          tankVolumeL: true,
+          wltpRangeKm: true,
+          batteryKwh: true,
+          emissionStd: true,
+          gearboxLabel: true,
+          drivetrain: true,
+          highlights: true,
+        },
+      },
+    },
+  });
+
+  let updatedMotoModels = 0;
+  let updatedMotoTrims = 0;
+
+  for (const mm of motoModels) {
+    const leadCc = mm.trims[0]?.engineCc ?? null;
+    const richMotoModel = estimateRichMotoModelSpecs({
+      brandSlug: mm.brand.slug,
+      bodyType: mm.bodyType,
+      engineCc: leadCc,
+      fuels: mm.trims.map((t) => t.fuel),
+    });
+
+    if (
+      mm.segment !== richMotoModel.segment ||
+      mm.warrantyYears !== richMotoModel.warrantyYears ||
+      mm.warrantyKm !== richMotoModel.warrantyKm ||
+      mm.batteryWarrantyYears !== richMotoModel.batteryWarrantyYears ||
+      mm.batteryWarrantyKm !== richMotoModel.batteryWarrantyKm
+    ) {
+      await prisma.model.update({
+        where: { id: mm.id },
+        data: {
+          segment: richMotoModel.segment,
+          warrantyYears: richMotoModel.warrantyYears,
+          warrantyKm: richMotoModel.warrantyKm,
+          batteryWarrantyYears: richMotoModel.batteryWarrantyYears,
+          batteryWarrantyKm: richMotoModel.batteryWarrantyKm,
+        },
+      });
+      updatedMotoModels++;
+    }
+
+    for (const mt of mm.trims) {
+      const richMt = estimateRichMotoTrimSpecs({
+        brandSlug: mm.brand.slug,
+        modelName: mm.name,
+        trimName: mt.name,
+        bodyType: mm.bodyType,
+        engine: mt.engine,
+        engineCc: mt.engineCc,
+        powerHp: mt.powerHp,
+        fuel: mt.fuel,
+        gear: mt.gear,
+      });
+
+      const hlChanged =
+        mt.highlights.length !== richMt.highlights.length ||
+        mt.highlights.some((h, i) => h !== richMt.highlights[i]);
+
+      if (
+        mt.powerHp !== richMt.powerHp ||
+        mt.torqueNm !== richMt.torqueNm ||
+        mt.topSpeedKmh !== richMt.topSpeedKmh ||
+        mt.fuelConsumption !== richMt.fuelConsumption ||
+        mt.seatHeightMm !== richMt.seatHeightMm ||
+        mt.wetWeightKg !== richMt.wetWeightKg ||
+        mt.tankVolumeL !== richMt.tankVolumeL ||
+        mt.wltpRangeKm !== richMt.wltpRangeKm ||
+        mt.batteryKwh !== richMt.batteryKwh ||
+        mt.emissionStd !== richMt.emissionStd ||
+        mt.gearboxLabel !== richMt.gearboxLabel ||
+        mt.drivetrain !== richMt.drivetrain ||
+        hlChanged
+      ) {
+        await prisma.trim.update({
+          where: { id: mt.id },
+          data: {
+            powerHp: mt.powerHp && mt.powerHp > 0 ? mt.powerHp : richMt.powerHp,
+            torqueNm: richMt.torqueNm,
+            topSpeedKmh: richMt.topSpeedKmh,
+            fuelConsumption: richMt.fuelConsumption,
+            seatHeightMm: richMt.seatHeightMm,
+            wetWeightKg: richMt.wetWeightKg,
+            tankVolumeL: richMt.tankVolumeL,
+            wltpRangeKm: richMt.wltpRangeKm,
+            batteryKwh: richMt.batteryKwh,
+            emissionStd: richMt.emissionStd,
+            gearboxLabel: richMt.gearboxLabel,
+            drivetrain: richMt.drivetrain,
+            highlights: richMt.highlights,
+          },
+        });
+        updatedMotoTrims++;
+      }
+    }
+  }
+
+  console.log(
+    `✅ Motosiklet zenginleştirme: ${updatedMotoModels}/${motoModels.length} model, ${updatedMotoTrims} versiyon işlendi.`
   );
 }
 

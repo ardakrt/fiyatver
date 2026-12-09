@@ -73,6 +73,19 @@ const BRAND_WARRANTIES: Record<string, BrandWarrantyRule> = {
   maxus: { years: 5, km: 100_000, batteryYears: 8, batteryKm: 160_000 },
 };
 
+export function getBrandWarranty(
+  brandSlug: string,
+  hasElectric = false
+): { years: number; km: number; batteryYears: number | null; batteryKm: number | null } {
+  const rule = BRAND_WARRANTIES[brandSlug.toLowerCase().trim()] ?? { years: 2, km: null };
+  return {
+    years: rule.years,
+    km: rule.km ?? 0,
+    batteryYears: hasElectric ? rule.batteryYears ?? 8 : null,
+    batteryKm: hasElectric ? rule.batteryKm ?? 160_000 : null,
+  };
+}
+
 interface ExactCatalogSpec {
   segment?: string;
   seats?: number;

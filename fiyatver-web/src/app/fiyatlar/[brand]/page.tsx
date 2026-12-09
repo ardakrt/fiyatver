@@ -3,19 +3,22 @@ import type { Metadata } from 'next';
 import { unstable_cache } from 'next/cache';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Car } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { BrandLogo } from '@/components/BrandLogo';
 import SmartBackButton from '@/components/SmartBackButton';
-import { isOtvExemptEligible2026 } from '@/lib/turkey-tax';
-import { toCardThumbUrl } from '@/lib/media-thumb';
+import {
+  calculateTurkeyTaxBreakdown,
+  isOtvExemptEligible2026,
+} from '@/lib/turkey-tax';
+import { getBrandWarranty } from '@/lib/auto-rich-specs';
+import { BODY_TYPE_LABELS } from '@/lib/vehicle-specs';
 import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   buildItemListJsonLd,
   serializeJsonLd,
 } from '@/lib/seo';
+import BrandCatalogClient, { type BrandShowroomModel } from './BrandCatalogClient';
 import '@/app/seo-pages.css';
 
 export const revalidate = 1800;
@@ -62,16 +65,24 @@ const getBrandCatalog = cache(async (brandSlug: string) => {
               name: true,
               slug: true,
               imageUrl: true,
+              vehicleCategory: true,
+              bodyType: true,
+              segment: true,
+              trunkVolumeL: true,
+              euroNcapStars: true,
               trims: {
                 where: { isActive: true },
                 select: {
                   id: true,
                   name: true,
+                  engine: true,
                   fuel: true,
                   gear: true,
+                  powerHp: true,
+                  wltpRangeKm: true,
                   prices: {
                     orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
-                    take: 1,
+                    take: 2,
                     select: { amount: true, campaignAmount: true, date: true },
                   },
                 },
@@ -87,13 +98,15 @@ const getBrandCatalog = cache(async (brandSlug: string) => {
       let campaignModels = 0;
       let otvModels = 0;
       let latestDateMs = 0;
+      let hasElectricModel = false;
 
-      const models = brand.models
+      const models: BrandShowroomModel[] = brand.models
         .map((m) => {
           const pricedTrims = m.trims
             .map((t) => {
               const p = t.prices[0];
               if (!p || !p.amount || p.amount <= 0) return null;
+              const prev = t.prices[1] ?? null;
               const dateMs = p.date ? new Date(p.date).getTime() : 0;
               if (dateMs > latestDateMs) latestDateMs = dateMs;
               const listPrice = p.amount;
@@ -102,14 +115,28 @@ const getBrandCatalog = cache(async (brandSlug: string) => {
                   ? p.campaignAmount
                   : null;
               const effectivePrice = campaignPrice ?? listPrice;
+              const prevEff = prev
+                ? prev.campaignAmount && prev.campaignAmount > 0 && prev.campaignAmount < prev.amount
+                  ? prev.campaignAmount
+                  : prev.amount
+                : null;
+              const priceChangePct =
+                prevEff && prevEff > 0 && prevEff !== effectivePrice
+                  ? ((effectivePrice - prevEff) / prevEff) * 100
+                  : null;
+              if (t.fuel === 'Elektrik') hasElectricModel = true;
               return {
                 id: t.id,
                 name: t.name,
+                engine: t.engine,
                 fuel: t.fuel,
                 gear: t.gear,
+                powerHp: t.powerHp,
+                wltpRangeKm: t.wltpRangeKm,
                 listPrice,
                 campaignPrice,
                 effectivePrice,
+                priceChangePct,
               };
             })
             .filter((x): x is NonNullable<typeof x> => x !== null)
@@ -126,23 +153,41 @@ const getBrandCatalog = cache(async (brandSlug: string) => {
             brand.slug,
             m.slug
           );
+          const tax = calculateTurkeyTaxBreakdown({
+            grossPrice: entry.effectivePrice,
+            fuel: entry.fuel,
+            engine: entry.engine,
+            trimName: entry.name,
+            brandSlug: brand.slug,
+            modelSlug: m.slug,
+          });
 
           if (hasCampaign) campaignModels++;
           if (otvEligible) otvModels++;
 
-          const fuels = Array.from(
+          const fuels: string[] = Array.from(
             new Set(
               pricedTrims
-                .map((t) => (t.fuel === 'Hybrid' ? 'Hibrit' : t.fuel))
-                .filter(Boolean)
+                .map((t) => (t.fuel === 'Hybrid' ? 'Hibrit' : t.fuel ? String(t.fuel) : null))
+                .filter((f): f is string => typeof f === 'string' && f.length > 0)
             )
           );
+          const hpValues = pricedTrims.map((t) => t.powerHp ?? 0).filter((v) => v > 0);
+          const rangeValues = pricedTrims.map((t) => t.wltpRangeKm ?? 0).filter((v) => v > 0);
+          const bodyKey = m.bodyType ?? 'Crossover';
+          const bodyLabel =
+            BODY_TYPE_LABELS[bodyKey as keyof typeof BODY_TYPE_LABELS] ?? bodyKey;
 
           return {
             id: m.id,
             name: m.name,
             slug: m.slug,
             imageUrl: m.imageUrl,
+            vehicleCategory: String(m.vehicleCategory),
+            bodyLabel,
+            segment: m.segment,
+            trunkVolumeL: m.trunkVolumeL,
+            euroNcapStars: m.euroNcapStars,
             trimCount: pricedTrims.length,
             entryTrimName: entry.name,
             minPrice: entry.effectivePrice,
@@ -151,7 +196,12 @@ const getBrandCatalog = cache(async (brandSlug: string) => {
             maxPrice,
             hasCampaign,
             otvEligible,
+            otvPct: Math.round(tax.otvRate * 100),
+            fuels,
             fuelsLabel: fuels.join(' · '),
+            maxHp: hpValues.length > 0 ? Math.max(...hpValues) : null,
+            maxRangeKm: rangeValues.length > 0 ? Math.max(...rangeValues) : null,
+            priceChangePct: entry.priceChangePct,
           };
         })
         .filter((x): x is NonNullable<typeof x> => x !== null)
@@ -160,11 +210,13 @@ const getBrandCatalog = cache(async (brandSlug: string) => {
       const cheapest = models[0] ?? null;
       const mostExpensive =
         models.length > 0 ? [...models].sort((a, b) => b.maxPrice - a.maxPrice)[0] : null;
+      const warranty = getBrandWarranty(brand.slug, hasElectricModel);
 
       return {
         id: brand.id,
         name: brand.name,
         slug: brand.slug,
+        warranty,
         models,
         totalTrims,
         campaignModels,
@@ -174,7 +226,7 @@ const getBrandCatalog = cache(async (brandSlug: string) => {
         lastUpdatedIso: latestDateMs > 0 ? new Date(latestDateMs).toISOString() : null,
       };
     },
-    ['seo-brand-catalog-v1', brandSlug],
+    ['seo-brand-catalog-v2', brandSlug],
     {
       revalidate: 1800,
       tags: ['brands', 'models', `brand:${brandSlug}:models`],
@@ -320,12 +372,24 @@ export default async function BrandPriceListPage({ params }: PageProps) {
             </dd>
           </div>
           <div className="seo-stat">
-            <dt>Kampanyalı model</dt>
-            <dd>{data.campaignModels > 0 ? `${data.campaignModels} model` : 'Liste fiyatı'}</dd>
+            <dt>Türkiye Garantisi</dt>
+            <dd>
+              {data.warranty.years} yıl /{' '}
+              {data.warranty.km > 0
+                ? `${Math.round(data.warranty.km / 1000)}K km`
+                : 'Sınırsız'}
+              {data.warranty.batteryYears ? ` · Pil ${data.warranty.batteryYears} yıl` : ''}
+            </dd>
           </div>
           <div className="seo-stat">
-            <dt>2026 ÖTV muafiyeti</dt>
-            <dd>{data.otvModels > 0 ? `${data.otvModels} uygun model` : 'Kapsam dışı'}</dd>
+            <dt>2026 ÖTV / Kampanya</dt>
+            <dd>
+              {data.otvModels > 0
+                ? `${data.otvModels} ÖTV muaf`
+                : data.campaignModels > 0
+                  ? `${data.campaignModels} kampanyalı`
+                  : 'Liste fiyatı'}
+            </dd>
           </div>
         </dl>
       </header>
@@ -354,73 +418,11 @@ export default async function BrandPriceListPage({ params }: PageProps) {
         </Link>
       </div>
 
-      <section className="seo-section" aria-label={`${data.name} modelleri`}>
-        <h2 className="seo-section-title">
-          Satıştaki {data.name} Modelleri ({data.models.length})
-        </h2>
-
-        <div className="seo-grid">
-          {data.models.map((m, idx) => (
-            <article key={m.id} className="seo-card">
-              <Link
-                href={`/fiyatlar/${data.slug}/${m.slug}`}
-                prefetch={idx < 6}
-                className="seo-card__stage"
-              >
-                <div className="seo-card__badges">
-                  {m.hasCampaign ? <span className="seo-badge">Kampanyalı</span> : <span />}
-                  {m.otvEligible && (
-                    <span className="seo-badge seo-badge--otv">ÖTV Muaf</span>
-                  )}
-                </div>
-                {m.imageUrl ? (
-                  <Image
-                    src={toCardThumbUrl(m.imageUrl) ?? m.imageUrl}
-                    alt={`${data.name} ${m.name}`}
-                    fill
-                    sizes="(max-width: 620px) 100vw, (max-width: 960px) 50vw, 360px"
-                    loading={idx < 3 ? 'eager' : 'lazy'}
-                    style={{ objectFit: 'contain', padding: '14px' }}
-                    unoptimized
-                  />
-                ) : (
-                  <Car size={44} strokeWidth={1.1} opacity={0.28} />
-                )}
-              </Link>
-
-              <div className="seo-card__body">
-                <div className="seo-card__meta">
-                  {[m.fuelsLabel, `${m.trimCount} paket`].filter(Boolean).join(' · ')}
-                </div>
-                <Link
-                  href={`/fiyatlar/${data.slug}/${m.slug}`}
-                  className="seo-card__title"
-                >
-                  {data.name} {m.name}
-                </Link>
-                <div className="seo-card__trim">Başlangıç: {m.entryTrimName}</div>
-
-                <div className="seo-card__foot">
-                  <div>
-                    <span className="seo-card__price">{TL_FMT.format(m.minPrice)}</span>
-                    {m.entryCampaignPrice && (
-                      <span className="seo-card__old">
-                        {TL_FMT.format(m.entryListPrice)}
-                      </span>
-                    )}
-                  </div>
-                  <Link
-                    href={`/fiyatlar/${data.slug}/${m.slug}`}
-                    className="seo-card__cta"
-                  >
-                    Paketleri Gör →
-                  </Link>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      <BrandCatalogClient
+        brandName={data.name}
+        brandSlug={data.slug}
+        models={data.models}
+      />
 
       {faqs.length > 0 && (
         <section className="seo-section" aria-label="Sıkça sorulan sorular">

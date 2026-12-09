@@ -166,6 +166,10 @@ model Trim {
   acChargeKw         Float?
   fuelConsumption    Float?
   acceleration0to100 Float?
+  seatHeightMm       Int?
+  wetWeightKg        Int?
+  tankVolumeL        Float?
+  emissionStd        String?
   highlights         String[]  @default([])
   modelId            String
   isActive           Boolean   @default(true)

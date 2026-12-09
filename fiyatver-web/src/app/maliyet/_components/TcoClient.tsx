@@ -13,8 +13,10 @@ import {
   ArrowRight,
   ShieldCheck,
   TrendingDown,
+  GitCompareArrows,
 } from 'lucide-react';
 import { CustomSelect } from '@/components/ui/custom-select';
+import { calculateTurkeyTaxBreakdown } from '@/lib/turkey-tax';
 import {
   calculateTco,
   calculateBreakEven,
@@ -30,10 +32,16 @@ export interface TcoCatalogCar {
   modelName: string;
   modelSlug: string;
   imageUrl: string | null;
+  warrantyYears?: number | null;
+  warrantyKm?: number | null;
+  batteryWarrantyYears?: number | null;
   trimName: string;
   engine: string | null;
   fuel: string | null;
   gear: string | null;
+  fuelConsumption?: number | null;
+  powerHp?: number | null;
+  wltpRangeKm?: number | null;
   price: number;
 }
 
@@ -120,6 +128,7 @@ export default function TcoClient({ catalog }: { catalog: TcoCatalogCar[] }) {
             years,
             homeChargeRatio: homeChargePct / 100,
             energyPrices,
+            customConsumption: carA.fuelConsumption ?? undefined,
           })
         : null,
     [carA, annualKm, years, homeChargePct, energyPrices]
@@ -137,9 +146,40 @@ export default function TcoClient({ catalog }: { catalog: TcoCatalogCar[] }) {
             years,
             homeChargeRatio: homeChargePct / 100,
             energyPrices,
+            customConsumption: carB.fuelConsumption ?? undefined,
           })
         : null,
     [carB, annualKm, years, homeChargePct, energyPrices]
+  );
+
+  const taxA = useMemo(
+    () =>
+      carA
+        ? calculateTurkeyTaxBreakdown({
+            grossPrice: carA.price,
+            fuel: carA.fuel,
+            engine: carA.engine,
+            trimName: carA.trimName,
+            brandSlug: carA.brandSlug,
+            modelSlug: carA.modelSlug,
+          })
+        : null,
+    [carA]
+  );
+
+  const taxB = useMemo(
+    () =>
+      carB
+        ? calculateTurkeyTaxBreakdown({
+            grossPrice: carB.price,
+            fuel: carB.fuel,
+            engine: carB.engine,
+            trimName: carB.trimName,
+            brandSlug: carB.brandSlug,
+            modelSlug: carB.modelSlug,
+          })
+        : null,
+    [carB]
   );
 
   const breakEven = useMemo(
@@ -180,8 +220,8 @@ export default function TcoClient({ catalog }: { catalog: TcoCatalogCar[] }) {
         {/* Vehicle Pickers */}
         <section className="tco-pickers">
           {[
-            { label: 'Araç A', key: keyA, setKey: setKeyA, car: carA, tco: tcoA, tag: 'A' as const },
-            { label: 'Araç B', key: keyB, setKey: setKeyB, car: carB, tco: tcoB, tag: 'B' as const },
+            { label: 'Araç A', key: keyA, setKey: setKeyA, car: carA, tco: tcoA, tax: taxA, tag: 'A' as const },
+            { label: 'Araç B', key: keyB, setKey: setKeyB, car: carB, tco: tcoB, tax: taxB, tag: 'B' as const },
           ].map((slot) => {
             const isWin = breakEven.winner === slot.tag;
             return (
@@ -260,7 +300,7 @@ export default function TcoClient({ catalog }: { catalog: TcoCatalogCar[] }) {
                   </div>
                 </div>
 
-                <div className="tco-breakdown">
+                  <div className="tco-breakdown">
                   <div>
                     <span>Yıllık Enerji ({slot.tco.consumptionPer100Km} {slot.tco.consumptionUnit})</span>
                     <b>{FMT.format(slot.tco.annualEnergyCost)}</b>
@@ -269,6 +309,21 @@ export default function TcoClient({ catalog }: { catalog: TcoCatalogCar[] }) {
                     <span>Yıllık MTV ({slot.tco.mtvLabel})</span>
                     <b>{FMT.format(slot.tco.annualMtv)}</b>
                   </div>
+                  {slot.tax && (
+                    <div>
+                      <span>2026 ÖTV Dilimi</span>
+                      <b>%{Math.round(slot.tax.otvRate * 100)} ÖTV</b>
+                    </div>
+                  )}
+                  {slot.car.warrantyYears && (
+                    <div>
+                      <span>Türkiye Garantisi</span>
+                      <b>
+                        {slot.car.warrantyYears} yıl
+                        {slot.car.batteryWarrantyYears ? ` · Pil ${slot.car.batteryWarrantyYears} yıl` : ''}
+                      </b>
+                    </div>
+                  )}
                   <div>
                     <span>Tahmini Yıllık Bakım</span>
                     <b>{FMT.format(slot.tco.annualMaintenanceCost)}</b>
@@ -318,6 +373,13 @@ export default function TcoClient({ catalog }: { catalog: TcoCatalogCar[] }) {
               </>
             )}
           </div>
+          <Link
+            href={`/karsilastir?models=${encodeURIComponent(`${carA.key},${carB.key}`)}`}
+            className="tco-cmp-btn"
+          >
+            <GitCompareArrows size={15} />
+            <span>Teknik + Donanım Karşılaştır</span>
+          </Link>
         </section>
 
         {/* Interactive Sliders */}
@@ -722,12 +784,30 @@ export default function TcoClient({ catalog }: { catalog: TcoCatalogCar[] }) {
         .tco-verdict {
           display: flex;
           align-items: center;
+          flex-wrap: wrap;
           gap: 1rem;
           padding: 1.2rem 1.4rem;
           border-radius: 20px;
           background: rgba(16, 185, 129, 0.1);
           border: 1px solid rgba(16, 185, 129, 0.3);
           margin-bottom: 1.25rem;
+        }
+        .tco-verdict__body {
+          flex: 1;
+          min-width: 220px;
+        }
+        .tco-cmp-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          padding: 0.65rem 1rem;
+          border-radius: 12px;
+          background: var(--fg-primary);
+          color: var(--bg-page);
+          font-size: 0.82rem;
+          font-weight: 700;
+          text-decoration: none;
+          white-space: nowrap;
         }
         .tco-verdict__icon {
           width: 48px;

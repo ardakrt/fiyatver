@@ -298,3 +298,60 @@ export function calculateBreakEven(
     breakEvenKm,
   };
 }
+
+/**
+ * 2026 Turkey Motorcycle MTV (1–3 yaş sıfır motosiklet, 58 Seri No'lu MTV Genel Tebliği).
+ * 0–99 cc muaf, elektrikli motosikletler eşdeğer tarifenin %25'ini öder.
+ */
+export function calculateMotorcycle2026Mtv(params: {
+  engineCc?: number | null;
+  fuel?: string | null;
+  powerHp?: number | null;
+}): MtvEstimate {
+  const isEv = (params.fuel ?? '').toLowerCase() === 'elektrik';
+  const cc = params.engineCc && params.engineCc > 0 ? params.engineCc : null;
+
+  if (isEv) {
+    const hp = params.powerHp ?? 10;
+    const equivBase = hp > 90 ? 5719 : hp > 35 ? 2214 : 1069;
+    const annualMtv = Math.round(equivBase * 0.25);
+    return {
+      annualMtv,
+      semiAnnualMtv: Math.round(annualMtv / 2),
+      bracketLabel: 'Elektrikli Motosiklet (%25 MTV)',
+      isElectricDiscounted: true,
+    };
+  }
+
+  if (!cc || cc < 100) {
+    return {
+      annualMtv: 0,
+      semiAnnualMtv: 0,
+      bracketLabel: '≤99 cc (MTV Muaf)',
+      isElectricDiscounted: false,
+    };
+  }
+
+  let annualMtv: number;
+  let bracketLabel: string;
+  if (cc <= 250) {
+    annualMtv = 1069;
+    bracketLabel = '100–250 cc (1–3 Yaş)';
+  } else if (cc <= 650) {
+    annualMtv = 2214;
+    bracketLabel = '251–650 cc (1–3 Yaş)';
+  } else if (cc <= 1200) {
+    annualMtv = 5719;
+    bracketLabel = '651–1200 cc (1–3 Yaş)';
+  } else {
+    annualMtv = 13876;
+    bracketLabel = '1201+ cc (1–3 Yaş)';
+  }
+
+  return {
+    annualMtv,
+    semiAnnualMtv: Math.round(annualMtv / 2),
+    bracketLabel,
+    isElectricDiscounted: false,
+  };
+}

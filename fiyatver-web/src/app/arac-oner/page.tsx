@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
+import { isOtvExemptEligible2026 } from '@/lib/turkey-tax';
 import RecommendClient from './_components/RecommendClient';
 import { Metadata } from 'next';
 
@@ -33,6 +34,9 @@ const getRecommendModels = unstable_cache(
         gear: true,
         engine: true,
         powerHp: true,
+        torqueNm: true,
+        drivetrain: true,
+        fuelConsumption: true,
         wltpRangeKm: true,
         model: {
           select: {
@@ -43,6 +47,10 @@ const getRecommendModels = unstable_cache(
             vehicleCategory: true,
             bodyType: true,
             trunkVolumeL: true,
+            segment: true,
+            seats: true,
+            euroNcapStars: true,
+            warrantyYears: true,
             brand: {
               select: { name: true, slug: true },
             },
@@ -66,6 +74,10 @@ const getRecommendModels = unstable_cache(
         vehicleCategory: string;
         bodyType: string | null;
         trunkVolumeL: number | null;
+        segment: string | null;
+        seats: number | null;
+        euroNcapStars: number | null;
+        warrantyYears: number | null;
         brand: { name: string; slug: string };
         trims: Array<{
           id: string;
@@ -74,7 +86,11 @@ const getRecommendModels = unstable_cache(
           gear: string | null;
           engine: string | null;
           powerHp: number | null;
+          torqueNm: number | null;
+          drivetrain: string | null;
+          fuelConsumption: number | null;
           wltpRangeKm: number | null;
+          otvExempt: boolean;
           price: number;
           priceChange: number | null;
         }>;
@@ -106,6 +122,10 @@ const getRecommendModels = unstable_cache(
           vehicleCategory: t.model.vehicleCategory,
           bodyType: t.model.bodyType,
           trunkVolumeL: t.model.trunkVolumeL,
+          segment: t.model.segment,
+          seats: t.model.seats,
+          euroNcapStars: t.model.euroNcapStars,
+          warrantyYears: t.model.warrantyYears,
           brand: { name: t.model.brand.name, slug: t.model.brand.slug },
           trims: [],
         };
@@ -119,7 +139,11 @@ const getRecommendModels = unstable_cache(
         gear: t.gear,
         engine: t.engine,
         powerHp: t.powerHp,
+        torqueNm: t.torqueNm,
+        drivetrain: t.drivetrain,
+        fuelConsumption: t.fuelConsumption,
         wltpRangeKm: t.wltpRangeKm,
+        otvExempt: isOtvExemptEligible2026(currentPrice, t.model.brand.slug, t.model.slug),
         price: currentPrice,
         priceChange,
       });
@@ -127,7 +151,7 @@ const getRecommendModels = unstable_cache(
 
     return Array.from(modelsMap.values());
   },
-  ['recommend-models-v4'],
+  ['recommend-models-v5'],
   { revalidate: 1800, tags: ['recommend', 'models'] }
 );
 

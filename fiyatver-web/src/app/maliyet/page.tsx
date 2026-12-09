@@ -29,6 +29,9 @@ const getTcoCatalog = unstable_cache(
         name: true,
         slug: true,
         imageUrl: true,
+        warrantyYears: true,
+        warrantyKm: true,
+        batteryWarrantyYears: true,
         brand: { select: { name: true, slug: true } },
         trims: {
           where: { isActive: true },
@@ -38,6 +41,9 @@ const getTcoCatalog = unstable_cache(
             engine: true,
             fuel: true,
             gear: true,
+            fuelConsumption: true,
+            powerHp: true,
+            wltpRangeKm: true,
             prices: {
               orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
               take: 1,
@@ -64,10 +70,16 @@ const getTcoCatalog = unstable_cache(
             modelName: m.name,
             modelSlug: m.slug,
             imageUrl: m.imageUrl,
+            warrantyYears: m.warrantyYears,
+            warrantyKm: m.warrantyKm,
+            batteryWarrantyYears: m.batteryWarrantyYears,
             trimName: t.name,
             engine: t.engine,
             fuel: t.fuel,
             gear: t.gear,
+            fuelConsumption: t.fuelConsumption,
+            powerHp: t.powerHp,
+            wltpRangeKm: t.wltpRangeKm,
             price: eff,
           };
         }
@@ -77,7 +89,7 @@ const getTcoCatalog = unstable_cache(
 
     return catalog;
   },
-  ['tco-catalog-v3'],
+  ['tco-catalog-v4'],
   { revalidate: 1800, tags: ['models', 'brands'] }
 );
 

@@ -8,11 +8,17 @@ import {
   ArrowUpRight,
   Bell,
   Bike,
+  Check,
   CheckCircle2,
+  Cog,
   Fuel,
   Gauge,
   Receipt,
+  Ruler,
   ShieldCheck,
+  Sparkles,
+  TrendingDown,
+  TrendingUp,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -45,9 +51,23 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
   const activeTrim = data.trims[selectedIdx] ?? data.trims[0];
   const licMeta = MOTO_LICENSE_META[activeTrim.licenseClass];
   const tax = activeTrim.tax;
+  const mtv = activeTrim.mtv;
   const basePct = tax.grossPrice > 0 ? (tax.basePrice / tax.grossPrice) * 100 : 0;
   const otvPctBar = tax.grossPrice > 0 ? (tax.otvAmount / tax.grossPrice) * 100 : 0;
   const kdvPctBar = Math.max(0, 100 - basePct - otvPctBar);
+  const warrantyLabel =
+    data.warrantyKm && data.warrantyKm > 0
+      ? `${data.warrantyYears} yıl / ${data.warrantyKm.toLocaleString('tr-TR')} km`
+      : `${data.warrantyYears} yıl · Sınırsız km`;
+  const priceTrendDiff =
+    activeTrim.previousPrice && activeTrim.previousPrice > 0 && activeTrim.previousPrice !== activeTrim.effectivePrice
+      ? activeTrim.effectivePrice - activeTrim.previousPrice
+      : null;
+  const priceTrendPct =
+    priceTrendDiff && activeTrim.previousPrice
+      ? (priceTrendDiff / activeTrim.previousPrice) * 100
+      : null;
+  const isEv = activeTrim.fuel === 'Elektrik';
 
   return (
     <main className="md-page">
@@ -94,26 +114,58 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
               <div className="md-qspec">
                 <Gauge size={15} />
                 <div>
-                  <small>Motor Hacmi</small>
-                  <strong>{activeTrim.engineCc ? `${activeTrim.engineCc} cc` : activeTrim.fuel}</strong>
+                  <small>Motor & Emisyon</small>
+                  <strong>
+                    {activeTrim.engineCc ? `${activeTrim.engineCc} cc` : activeTrim.fuel} · {activeTrim.emissionStd}
+                  </strong>
                 </div>
               </div>
               <div className="md-qspec">
                 <Fuel size={15} />
                 <div>
-                  <small>Güç / Şanzıman</small>
+                  <small>Güç · Tork · Azami Hız</small>
                   <strong>
-                    {[activeTrim.powerHp ? `~${activeTrim.powerHp} BG` : null, activeTrim.gear]
-                      .filter(Boolean)
-                      .join(' · ')}
+                    {activeTrim.powerHp} BG · {activeTrim.torqueNm} Nm · {activeTrim.topSpeedKmh} km/s
+                  </strong>
+                </div>
+              </div>
+              <div className="md-qspec">
+                <Cog size={15} />
+                <div>
+                  <small>Şanzıman & Aktarma</small>
+                  <strong>{activeTrim.gearboxLabel}</strong>
+                </div>
+              </div>
+              <div className="md-qspec">
+                <TrendingDown size={15} />
+                <div>
+                  <small>{isEv ? 'Tüketim & Menzil' : 'Tüketim (100 km)'}</small>
+                  <strong>
+                    {isEv
+                      ? `${activeTrim.fuelConsumption.toString().replace('.', ',')} kWh · ~${FMT.format(activeTrim.costPer100Km)}`
+                      : `${activeTrim.fuelConsumption.toString().replace('.', ',')} L · ~${FMT.format(activeTrim.costPer100Km)}`}
+                  </strong>
+                </div>
+              </div>
+              <div className="md-qspec">
+                <Ruler size={15} />
+                <div>
+                  <small>Sele · Ağırlık · {isEv ? 'Batarya' : 'Depo'}</small>
+                  <strong>
+                    {activeTrim.seatHeightMm} mm · {activeTrim.wetWeightKg} kg ·{' '}
+                    {isEv && activeTrim.batteryKwh
+                      ? `${activeTrim.batteryKwh} kWh`
+                      : `${activeTrim.tankVolumeL.toString().replace('.', ',')} L`}
                   </strong>
                 </div>
               </div>
               <div className="md-qspec">
                 <ShieldCheck size={15} />
                 <div>
-                  <small>Ehliyet Sınıfı</small>
-                  <strong>{licMeta.label}</strong>
+                  <small>Garanti & 2026 MTV</small>
+                  <strong>
+                    {warrantyLabel} · {mtv.annualMtv > 0 ? `MTV ${FMT.format(mtv.annualMtv)}` : 'MTV Muaf'}
+                  </strong>
                 </div>
               </div>
             </div>
@@ -129,6 +181,7 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
                 <span>{data.brand.name}</span>
               </Link>
               <span className="md-chip">{data.bodyLabel}</span>
+              <span className="md-chip">{data.segment}</span>
               <span className={`md-chip md-chip--lic md-chip--${activeTrim.licenseClass}`}>
                 {activeTrim.licenseClass} Ehliyet
               </span>
@@ -138,8 +191,26 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
               {data.brand.name} {data.name}
             </h1>
             <p className="md-sub">
-              Seçili versiyon: <strong>{activeTrim.name}</strong> · Resmi Türkiye anahtar teslim fiyat listesi
+              Seçili versiyon: <strong>{activeTrim.name}</strong> · {activeTrim.drivetrain} · Resmi Türkiye anahtar teslim fiyat listesi
             </p>
+
+            {data.trims.length > 1 && (
+              <div className="md-trim-tabs" role="tablist" aria-label="Versiyon seçimi">
+                {data.trims.map((t, idx) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === selectedIdx}
+                    className={`md-trim-tab${idx === selectedIdx ? ' is-active' : ''}`}
+                    onClick={() => setSelectedIdx(idx)}
+                  >
+                    <span>{t.name}</span>
+                    <strong>{FMT.format(t.effectivePrice)}</strong>
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="md-price-panel">
               <div>
@@ -150,6 +221,14 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
                   <strong className="md-price-val">{FMT.format(activeTrim.effectivePrice)}</strong>
                   {activeTrim.campaignPrice && activeTrim.listPrice > activeTrim.campaignPrice && (
                     <span className="md-price-old">{FMT.format(activeTrim.listPrice)}</span>
+                  )}
+                  {priceTrendDiff !== null && priceTrendPct !== null && (
+                    <span className={`md-trend-badge ${priceTrendDiff < 0 ? 'is-down' : 'is-up'}`}>
+                      {priceTrendDiff < 0 ? <TrendingDown size={12} /> : <TrendingUp size={12} />}
+                      {priceTrendDiff < 0 ? '' : '+'}
+                      {priceTrendPct.toFixed(1).replace('.', ',')}% ({priceTrendDiff < 0 ? '' : '+'}
+                      {FMT.format(priceTrendDiff)})
+                    </span>
                   )}
                 </div>
               </div>
@@ -167,11 +246,29 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
               </div>
             </div>
 
-            {/* 2026 Motorcycle ÖTV / KDV Breakdown */}
+            {/* Version Highlights */}
+            {activeTrim.highlights.length > 0 && (
+              <div className="md-highlights-card">
+                <div className="md-highlights-head">
+                  <Sparkles size={14} />
+                  <span>Donanım & Sürüş Öne Çıkanları</span>
+                </div>
+                <ul className="md-highlights-list">
+                  {activeTrim.highlights.map((hl) => (
+                    <li key={hl}>
+                      <Check size={13} />
+                      <span>{hl}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* 2026 Motorcycle ÖTV / KDV / MTV Breakdown */}
             <div className="md-tax-card">
               <div className="md-tax-card__head">
                 <span className="md-tax-card__title">
-                  <Receipt size={15} /> 2026 Motosiklet Vergi Kırılımı
+                  <Receipt size={15} /> 2026 Motosiklet Vergi & MTV Kırılımı
                 </span>
                 <span className="md-tax-badge">{tax.bracketLabel}</span>
               </div>
@@ -196,15 +293,15 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
                   <dd>{FMT.format(tax.kdvAmount)}</dd>
                 </div>
                 <div>
-                  <dt>Toplam Vergi Payı</dt>
-                  <dd>%{tax.taxSharePct.toFixed(1)}</dd>
+                  <dt>Yıllık 2026 MTV</dt>
+                  <dd>{mtv.annualMtv > 0 ? FMT.format(mtv.annualMtv) : 'Muaf'}</dd>
                 </div>
               </dl>
 
               <p className="md-lic-note">
                 <CheckCircle2 size={14} />
                 <span>
-                  <strong>{licMeta.label}:</strong> {licMeta.desc}
+                  <strong>{licMeta.label}:</strong> {licMeta.desc} · <strong>MTV Dilimi:</strong> {mtv.bracketLabel}
                 </span>
               </p>
             </div>
@@ -213,46 +310,69 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
 
         {/* Version / Trim Selector Table */}
         <section className="md-section">
-          <h2 className="md-h2">Versiyonlar ve Güncel Fiyatlar ({data.trims.length})</h2>
+          <h2 className="md-h2">Versiyonlar, Teknik Veriler ve Güncel Fiyatlar ({data.trims.length})</h2>
           <div className="md-table-wrap">
             <table className="md-table">
               <thead>
                 <tr>
-                  <th>Versiyon / Model Yılı</th>
-                  <th>Motor & Yakıt</th>
-                  <th>Şanzıman</th>
-                  <th>Ehliyet</th>
-                  <th>ÖTV</th>
+                  <th>Versiyon / Paket</th>
+                  <th>Güç · Tork · Hız</th>
+                  <th>Tüketim & 100 km</th>
+                  <th>Ağırlık · Sele</th>
+                  <th>Ehliyet & MTV</th>
                   <th className="num">Liste Fiyatı</th>
                   <th className="num">Güncel Fiyat</th>
                 </tr>
               </thead>
               <tbody>
-                {data.trims.map((t, idx) => (
-                  <tr
-                    key={t.id}
-                    className={idx === selectedIdx ? 'md-row--on' : ''}
-                    onClick={() => setSelectedIdx(idx)}
-                  >
-                    <td>
-                      <strong>{t.name}</strong>
-                    </td>
-                    <td className="muted">
-                      {[t.engineCc ? `${t.engineCc} cc` : null, t.fuel, t.powerHp ? `~${t.powerHp} BG` : null]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </td>
-                    <td className="muted">{t.gear}</td>
-                    <td>
-                      <span className="md-chip">{t.licenseClass}</span>
-                    </td>
-                    <td className="muted">%{Math.round(t.tax.otvRate * 100)}</td>
-                    <td className={`num${t.campaignPrice ? ' strike' : ''}`}>
-                      {FMT.format(t.listPrice)}
-                    </td>
-                    <td className="num strong">{FMT.format(t.effectivePrice)}</td>
-                  </tr>
-                ))}
+                {data.trims.map((t, idx) => {
+                  const deltaFromBase = t.effectivePrice - data.minPrice;
+                  const evRow = t.fuel === 'Elektrik';
+                  return (
+                    <tr
+                      key={t.id}
+                      className={idx === selectedIdx ? 'md-row--on' : ''}
+                      onClick={() => setSelectedIdx(idx)}
+                    >
+                      <td>
+                        <strong>{t.name}</strong>
+                        <div className="md-row-sub">
+                          {t.gearboxLabel}
+                          {data.trims.length > 1 && (
+                            <span className="md-delta-pill">
+                              {deltaFromBase === 0 ? 'Baz' : `+${FMT.format(deltaFromBase)}`}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="muted">
+                        <strong>{t.powerHp} BG · {t.torqueNm} Nm</strong>
+                        <div className="md-row-sub">Azami {t.topSpeedKmh} km/s · {t.emissionStd}</div>
+                      </td>
+                      <td className="muted">
+                        {evRow
+                          ? `${t.fuelConsumption.toString().replace('.', ',')} kWh · ~${FMT.format(t.costPer100Km)}`
+                          : `${t.fuelConsumption.toString().replace('.', ',')} L · ~${FMT.format(t.costPer100Km)}`}
+                        <div className="md-row-sub">
+                          {evRow && t.wltpRangeKm ? `${t.wltpRangeKm} km menzil` : `${t.tankVolumeL.toString().replace('.', ',')} L depo`}
+                        </div>
+                      </td>
+                      <td className="muted">
+                        {t.wetWeightKg} kg · {t.seatHeightMm} mm
+                      </td>
+                      <td>
+                        <span className="md-chip">{t.licenseClass}</span>
+                        <span className="md-row-mtv">
+                          {t.mtv.annualMtv > 0 ? `MTV ${FMT.format(t.mtv.annualMtv)}` : 'MTV Muaf'}
+                        </span>
+                      </td>
+                      <td className={`num${t.campaignPrice ? ' strike' : ''}`}>
+                        {FMT.format(t.listPrice)}
+                      </td>
+                      <td className="num strong">{FMT.format(t.effectivePrice)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -334,10 +454,27 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
         .md-stage { position: relative; height: 360px; border-radius: 16px; background: #f5f6f8; border: 1px solid rgba(15, 23, 42, 0.08); display: flex; align-items: center; justify-content: center; overflow: hidden; color: #64748b; }
         .md-stage--hd6 { background: radial-gradient(ellipse at 50% 62%, rgba(255, 255, 255, 0.05), transparent 72%), var(--bg-glass); border: 1px solid var(--border-subtle); color: var(--fg-muted); }
         [data-theme='light'] .md-stage--hd6 { background: radial-gradient(ellipse at 50% 62%, rgba(15, 23, 42, 0.03), transparent 72%), var(--bg-glass); }
-        .md-quick-specs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; }
-        .md-qspec { display: flex; align-items: center; gap: 0.6rem; padding: 0.78rem 0.85rem; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-glass); color: var(--fg-muted); }
-        .md-qspec small { display: block; font-size: 0.7rem; color: var(--fg-muted); }
-        .md-qspec strong { display: block; font-size: 0.84rem; font-weight: 700; color: var(--fg-primary); }
+        .md-quick-specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+        .md-qspec { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.78rem 0.85rem; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--fg-muted); }
+        .md-qspec svg { flex-shrink: 0; margin-top: 2px; }
+        .md-qspec small { display: block; font-size: 0.7rem; color: var(--fg-muted); margin-bottom: 1px; }
+        .md-qspec strong { display: block; font-size: 0.82rem; font-weight: 700; color: var(--fg-primary); line-height: 1.3; }
+        .md-trim-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+        .md-trim-tab { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.48rem 0.78rem; border-radius: 9px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--fg-secondary); font-size: 0.78rem; cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+        .md-trim-tab:hover { border-color: var(--border-highlight); color: var(--fg-primary); }
+        .md-trim-tab.is-active { background: var(--fg-primary); color: var(--bg-page); border-color: var(--fg-primary); }
+        .md-trim-tab strong { font-weight: 800; }
+        .md-trend-badge { display: inline-flex; align-items: center; gap: 0.28rem; font-size: 0.73rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+        .md-trend-badge.is-down { color: var(--accent-success); background: var(--accent-success-soft); }
+        .md-trend-badge.is-up { color: var(--accent-amber); background: var(--accent-amber-soft); }
+        .md-highlights-card { padding: 0.95rem 1.1rem; border-radius: 14px; border: 1px solid var(--border-subtle); background: var(--bg-card); display: flex; flex-direction: column; gap: 0.65rem; }
+        .md-highlights-head { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 700; color: var(--fg-primary); }
+        .md-highlights-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem 0.9rem; }
+        .md-highlights-list li { display: flex; align-items: flex-start; gap: 0.4rem; font-size: 0.78rem; color: var(--fg-secondary); line-height: 1.35; }
+        .md-highlights-list li svg { flex-shrink: 0; color: var(--accent-success); margin-top: 2px; }
+        .md-row-sub { font-size: 0.72rem; font-weight: 500; color: var(--fg-muted); margin-top: 2px; display: flex; align-items: center; gap: 0.4rem; }
+        .md-delta-pill { display: inline-block; padding: 1px 6px; border-radius: 99px; font-size: 0.68rem; font-weight: 700; background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--fg-secondary); }
+        .md-row-mtv { display: block; font-size: 0.7rem; color: var(--fg-muted); margin-top: 3px; }
         .md-info-col { display: flex; flex-direction: column; gap: 1rem; }
         .md-badges { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
         .md-brand-chip { display: inline-flex; align-items: center; gap: 0.5rem; padding: 4px 10px; border-radius: 7px; border: 1px solid var(--border-highlight); background: var(--bg-surface); color: var(--fg-primary); font-size: 0.75rem; font-weight: 700; text-decoration: none; }
@@ -404,6 +541,7 @@ export default function MotoDetailClient({ data }: { data: MotoDetailData }) {
         }
         @media (max-width: 640px) {
           .md-quick-specs { grid-template-columns: 1fr; }
+          .md-highlights-list { grid-template-columns: 1fr; }
           .md-tax-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
           .md-alt-grid { grid-template-columns: 1fr; }
         }

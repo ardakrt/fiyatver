@@ -17,6 +17,7 @@ import { DualRangeSlider } from '@/components/ui/dual-range-slider';
 import { useToast } from '@/components/Toast';
 import { useAuth } from '@/components/AuthProvider';
 import { BODY_TYPE_LABELS } from '@/lib/vehicle-specs';
+import { DEFAULT_ENERGY_PRICES_2026 } from '@/lib/turkey-tco';
 import { toCardThumbUrl } from '@/lib/media-thumb';
 import useSWR from 'swr';
 
@@ -28,7 +29,11 @@ interface Trim {
     gear: string | null;
     engine: string | null;
     powerHp?: number | null;
+    torqueNm?: number | null;
+    drivetrain?: string | null;
+    fuelConsumption?: number | null;
     wltpRangeKm?: number | null;
+    otvExempt?: boolean;
     price: number;
     priceChange: number | null;
 }
@@ -41,6 +46,10 @@ interface ModelData {
     vehicleCategory?: string;
     bodyType?: string | null;
     trunkVolumeL?: number | null;
+    segment?: string | null;
+    seats?: number | null;
+    euroNcapStars?: number | null;
+    warrantyYears?: number | null;
     brand: { name: string; slug: string };
     trims: Trim[];
 }
@@ -152,6 +161,11 @@ function computeRecommendResults(
     selectedBodies: string[],
     minTrunk: number,
     minRange: number,
+    onlyOtvExempt: boolean,
+    onlyAwd: boolean,
+    minSeats: number,
+    minNcap: number,
+    minWarranty: number,
     sortBy: string,
 ): ResultModel[] {
     const min = minFilterPrice;
@@ -163,10 +177,15 @@ function computeRecommendResults(
         if (vehicleCategory !== 'ALL' && (model.vehicleCategory ?? 'Binek') !== vehicleCategory) continue;
         if (selectedBodies.length > 0 && (!model.bodyType || !selectedBodies.includes(model.bodyType))) continue;
         if (minTrunk > 0 && (model.trunkVolumeL ?? 0) < minTrunk) continue;
+        if (minSeats > 0 && (model.seats ?? 5) < minSeats) continue;
+        if (minNcap > 0 && (model.euroNcapStars ?? 0) < minNcap) continue;
+        if (minWarranty > 0 && (model.warrantyYears ?? 0) < minWarranty) continue;
 
         const matching = model.trims.filter(t => {
             if (t.price < min || t.price > max) return false;
             if (minRange > 0 && (t.wltpRangeKm ?? 0) < minRange) return false;
+            if (onlyOtvExempt && !t.otvExempt) return false;
+            if (onlyAwd && !(t.drivetrain && /4x4|awd|4matic|quattro|xdrive|dört/i.test(t.drivetrain))) return false;
             if (selectedFuels.length > 0) {
                 if (!t.fuel || !selectedFuels.includes(t.fuel)) return false;
             }
@@ -257,6 +276,11 @@ export default function RecommendClient({ initialData }: RecommendClientProps) {
     );
     const [minTrunk, setMinTrunk] = useState<number>(() => Number(urlTrunk) || 0);
     const [minRange, setMinRange] = useState<number>(() => Number(urlRange) || 0);
+    const [onlyOtvExempt, setOnlyOtvExempt] = useState<boolean>(false);
+    const [onlyAwd, setOnlyAwd] = useState<boolean>(false);
+    const [minSeats, setMinSeats] = useState<number>(0);
+    const [minNcap, setMinNcap] = useState<number>(0);
+    const [minWarranty, setMinWarranty] = useState<number>(0);
     const [sortBy, setSortBy] = useState('price-asc');
     const [sortOpen, setSortOpen] = useState(false);
     const [quickViewId, setQuickViewId] = useState<string | null>(null);
@@ -338,8 +362,9 @@ export default function RecommendClient({ initialData }: RecommendClientProps) {
         if (vehicleCategory !== 'ALL') count++;
         if (selectedBodies.length > 0) count++;
         if (minTrunk > 0 || minRange > 0) count++;
+        if (onlyOtvExempt || onlyAwd || minSeats > 0 || minNcap > 0 || minWarranty > 0) count++;
         return count;
-    }, [priceRange, selectedFuels, selectedGears, selectedBrands, vehicleCategory, selectedBodies, minTrunk, minRange]);
+    }, [priceRange, selectedFuels, selectedGears, selectedBrands, vehicleCategory, selectedBodies, minTrunk, minRange, onlyOtvExempt, onlyAwd, minSeats, minNcap, minWarranty]);
 
     const progressPercent = showResults ? 100 : ((currentStep + 1) / STEPS.length) * 100;
 
@@ -388,6 +413,11 @@ export default function RecommendClient({ initialData }: RecommendClientProps) {
         setSelectedBodies([]);
         setMinTrunk(0);
         setMinRange(0);
+        setOnlyOtvExempt(false);
+        setOnlyAwd(false);
+        setMinSeats(0);
+        setMinNcap(0);
+        setMinWarranty(0);
         setUsageType(null);
         setCurrentStep(0);
         setShowResults(false);
@@ -507,9 +537,14 @@ export default function RecommendClient({ initialData }: RecommendClientProps) {
             selectedBodies,
             minTrunk,
             minRange,
+            onlyOtvExempt,
+            onlyAwd,
+            minSeats,
+            minNcap,
+            minWarranty,
             sortBy
         ),
-        [initialData, minFilterPrice, maxFilterPrice, selectedFuels, selectedGears, selectedBrands, selectedEngines, vehicleCategory, selectedBodies, minTrunk, minRange, sortBy]
+        [initialData, minFilterPrice, maxFilterPrice, selectedFuels, selectedGears, selectedBrands, selectedEngines, vehicleCategory, selectedBodies, minTrunk, minRange, onlyOtvExempt, onlyAwd, minSeats, minNcap, minWarranty, sortBy]
     );
 
     // Top 3 picks (Benim İçin Seç)
@@ -724,7 +759,11 @@ export default function RecommendClient({ initialData }: RecommendClientProps) {
                                         { label: 'Bagaj 450+ L', active: minTrunk === 450, onClick: () => setMinTrunk(minTrunk === 450 ? 0 : 450) },
                                         { label: 'Bagaj 550+ L', active: minTrunk === 550, onClick: () => setMinTrunk(minTrunk === 550 ? 0 : 550) },
                                         { label: 'EV Menzil 450+ km', active: minRange === 450, onClick: () => setMinRange(minRange === 450 ? 0 : 450) },
-                                        { label: 'EV Menzil 520+ km', active: minRange === 520, onClick: () => setMinRange(minRange === 520 ? 0 : 520) },
+                                        { label: 'ÖTV Muafiyeti', active: onlyOtvExempt, onClick: () => setOnlyOtvExempt(v => !v) },
+                                        { label: '7+ Koltuk', active: minSeats === 7, onClick: () => setMinSeats(minSeats === 7 ? 0 : 7) },
+                                        { label: '4x4 / AWD', active: onlyAwd, onClick: () => setOnlyAwd(v => !v) },
+                                        { label: '5★ Euro NCAP', active: minNcap === 5, onClick: () => setMinNcap(minNcap === 5 ? 0 : 5) },
+                                        { label: '5+ Yıl Garanti', active: minWarranty === 5, onClick: () => setMinWarranty(minWarranty === 5 ? 0 : 5) },
                                     ].map(sp => (
                                         <button
                                             key={sp.label}
@@ -886,6 +925,41 @@ export default function RecommendClient({ initialData }: RecommendClientProps) {
                         >
                             450+ km Menzil
                         </button>
+                        <button
+                            type="button"
+                            className={`wz-preset${onlyOtvExempt ? ' wz-preset--on' : ''}`}
+                            onClick={() => setOnlyOtvExempt(v => !v)}
+                        >
+                            ÖTV Muaf
+                        </button>
+                        <button
+                            type="button"
+                            className={`wz-preset${minSeats === 7 ? ' wz-preset--on' : ''}`}
+                            onClick={() => setMinSeats(minSeats === 7 ? 0 : 7)}
+                        >
+                            7+ Koltuk
+                        </button>
+                        <button
+                            type="button"
+                            className={`wz-preset${onlyAwd ? ' wz-preset--on' : ''}`}
+                            onClick={() => setOnlyAwd(v => !v)}
+                        >
+                            4x4 / AWD
+                        </button>
+                        <button
+                            type="button"
+                            className={`wz-preset${minNcap === 5 ? ' wz-preset--on' : ''}`}
+                            onClick={() => setMinNcap(minNcap === 5 ? 0 : 5)}
+                        >
+                            5★ NCAP
+                        </button>
+                        <button
+                            type="button"
+                            className={`wz-preset${minWarranty === 5 ? ' wz-preset--on' : ''}`}
+                            onClick={() => setMinWarranty(minWarranty === 5 ? 0 : 5)}
+                        >
+                            5+ Yıl Garanti
+                        </button>
                     </div>
 
                     {/* Active filters */}
@@ -974,9 +1048,16 @@ export default function RecommendClient({ initialData }: RecommendClientProps) {
                                                     <span className="mk-model__name">{model.name}</span>
                                                     <span className="wz-trim-badge">
                                                         {model.matchingTrims.length} uygun paket
-                                                        {model.bodyType ? ` · ${BODY_TYPE_LABELS[model.bodyType as keyof typeof BODY_TYPE_LABELS] ?? model.bodyType}` : ''}
+                                                        {model.segment ? ` · ${model.segment}` : model.bodyType ? ` · ${BODY_TYPE_LABELS[model.bodyType as keyof typeof BODY_TYPE_LABELS] ?? model.bodyType}` : ''}
                                                         {model.matchingTrims[0]?.powerHp ? ` · ${model.matchingTrims[0].powerHp} BG` : ''}
                                                         {model.matchingTrims[0]?.wltpRangeKm ? ` · ${model.matchingTrims[0].wltpRangeKm} km` : model.trunkVolumeL ? ` · ${model.trunkVolumeL} L` : ''}
+                                                        {model.euroNcapStars ? ` · ${model.euroNcapStars}★ NCAP` : ''}
+                                                        {(() => {
+                                                            const lt = model.matchingTrims[0];
+                                                            if (!lt?.fuelConsumption) return '';
+                                                            const unit = lt.fuel === 'Elektrik' ? DEFAULT_ENERGY_PRICES_2026.homeKwh : lt.fuel === 'Dizel' ? DEFAULT_ENERGY_PRICES_2026.dizelPerLiter : DEFAULT_ENERGY_PRICES_2026.benzinPerLiter;
+                                                            return ` · ~${formatMoney(Math.round(lt.fuelConsumption * unit))}/100km`;
+                                                        })()}
                                                     </span>
                                                 </div>
                                                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
@@ -1059,6 +1140,9 @@ export default function RecommendClient({ initialData }: RecommendClientProps) {
                                         <div className="wz-qv__trim-tags">
                                             {t.fuel && <span className="wz-qv__ttag">{t.fuel}</span>}
                                             {t.gear && <span className="wz-qv__ttag">{t.gear}</span>}
+                                            {t.powerHp && <span className="wz-qv__ttag">{t.powerHp} BG</span>}
+                                            {t.torqueNm && <span className="wz-qv__ttag">{t.torqueNm} Nm</span>}
+                                            {t.otvExempt && <span className="wz-qv__ttag wz-qv__ttag--down">ÖTV Muaf</span>}
                                             {t.priceChange !== null && t.priceChange !== 0 && (
                                                 <span className={`wz-qv__ttag ${t.priceChange < 0 ? 'wz-qv__ttag--down' : 'wz-qv__ttag--up'}`}>
                                                     {t.priceChange < 0 ? '↓' : '↑'}{Math.abs(t.priceChange).toFixed(1)}%
