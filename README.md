@@ -6,8 +6,6 @@
 
 42 markanın resmi fiyat listelerini her gün tarar, fiyat geçmişini saklar, kampanyaları ve ÖTV muafiyetini yakalar, 2026 vergi / kredi / toplam sahip olma maliyetini hesaplar.
 
-[![Canlı Site](https://img.shields.io/badge/canlı-fiyatver.ardakaratas.com.tr-10b981?style=for-the-badge)](https://fiyatver.ardakaratas.com.tr)
-
 ![Next.js](https://img.shields.io/badge/Next.js-16.5-000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
