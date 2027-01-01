@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "canvas": [
     1200,
     675
@@ -20,7 +20,13 @@
       "maxYear": 2020,
       "plate": "A3",
       "file": "audi/a3-8v-sedan.webp",
-      "sizeKb": 77.6
+      "sizeKb": 77.6,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "audi",
@@ -33,7 +39,13 @@
       "maxYear": 2015,
       "plate": "A4",
       "file": "audi/a4-b8.webp",
-      "sizeKb": 78.8
+      "sizeKb": 78.8,
+      "tankL": {
+        "default": 63,
+        "benzin": 63,
+        "dizel": 63
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "audi",
@@ -46,7 +58,13 @@
       "maxYear": 2023,
       "plate": "A4",
       "file": "audi/a4-b9.webp",
-      "sizeKb": 84.4
+      "sizeKb": 84.4,
+      "tankL": {
+        "default": 54,
+        "benzin": 54,
+        "dizel": 54
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "audi",
@@ -59,7 +77,13 @@
       "maxYear": 2018,
       "plate": "A6",
       "file": "audi/a6-c7.webp",
-      "sizeKb": 81.5
+      "sizeKb": 81.5,
+      "tankL": {
+        "default": 65,
+        "benzin": 65,
+        "dizel": 65
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "bmw",
@@ -72,7 +96,13 @@
       "maxYear": 2019,
       "plate": "118i",
       "file": "bmw/1-serisi-f20.webp",
-      "sizeKb": 92.5
+      "sizeKb": 92.5,
+      "tankL": {
+        "default": 52,
+        "benzin": 52,
+        "dizel": 52
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "bmw",
@@ -85,7 +115,12 @@
       "maxYear": 2005,
       "plate": "320i",
       "file": "bmw/3-serisi-e46.webp",
-      "sizeKb": 81.0
+      "sizeKb": 81.0,
+      "tankL": {
+        "default": 63,
+        "benzin": 63
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "bmw",
@@ -98,7 +133,13 @@
       "maxYear": 2012,
       "plate": "320i",
       "file": "bmw/3-serisi-e90.webp",
-      "sizeKb": 85.1
+      "sizeKb": 85.1,
+      "tankL": {
+        "default": 63,
+        "benzin": 63,
+        "dizel": 61
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "bmw",
@@ -111,7 +152,14 @@
       "maxYear": 2019,
       "plate": "320i",
       "file": "bmw/3-serisi-f30.webp",
-      "sizeKb": 77.7
+      "sizeKb": 77.7,
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "phev": 41,
+        "dizel": 57
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "bmw",
@@ -124,7 +172,13 @@
       "maxYear": 2010,
       "plate": "520d",
       "file": "bmw/5-serisi-e60.webp",
-      "sizeKb": 79.3
+      "sizeKb": 79.3,
+      "tankL": {
+        "default": 70,
+        "benzin": 70,
+        "dizel": 70
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "bmw",
@@ -137,7 +191,13 @@
       "maxYear": 2017,
       "plate": "520i",
       "file": "bmw/5-serisi-f10.webp",
-      "sizeKb": 84.8
+      "sizeKb": 84.8,
+      "tankL": {
+        "default": 70,
+        "benzin": 70,
+        "dizel": 70
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "bmw",
@@ -150,7 +210,14 @@
       "maxYear": 2023,
       "plate": "520i",
       "file": "bmw/5-serisi-g30.webp",
-      "sizeKb": 80.6
+      "sizeKb": 80.6,
+      "tankL": {
+        "default": 68,
+        "benzin": 68,
+        "hibrit": 68,
+        "dizel": 66
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "bmw",
@@ -163,7 +230,13 @@
       "maxYear": 2022,
       "plate": "X1",
       "file": "bmw/x1-f48.webp",
-      "sizeKb": 95.9
+      "sizeKb": 95.9,
+      "tankL": {
+        "default": 51,
+        "benzin": 51,
+        "dizel": 51
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "chevrolet",
@@ -176,7 +249,13 @@
       "maxYear": 2015,
       "plate": "CRUZE",
       "file": "chevrolet/cruze.webp",
-      "sizeKb": 84.2
+      "sizeKb": 84.2,
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "citroen",
@@ -189,7 +268,13 @@
       "maxYear": 2018,
       "plate": "BERLINGO",
       "file": "citroen/berlingo-mk2.webp",
-      "sizeKb": 90.8
+      "sizeKb": 90.8,
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "citroen",
@@ -202,7 +287,13 @@
       "maxYear": 2024,
       "plate": "BERLINGO",
       "file": "citroen/berlingo-mk3.webp",
-      "sizeKb": 82.5
+      "sizeKb": 82.5,
+      "tankL": {
+        "default": 50,
+        "benzin": 60,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "citroen",
@@ -215,7 +306,13 @@
       "maxYear": 2022,
       "plate": "C-ELYSEE",
       "file": "citroen/c-elysee.webp",
-      "sizeKb": 83.8
+      "sizeKb": 83.8,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 48
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "citroen",
@@ -228,7 +325,13 @@
       "maxYear": 2023,
       "plate": "C3",
       "file": "citroen/c3-mk3.webp",
-      "sizeKb": 76.9
+      "sizeKb": 76.9,
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 42
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "dacia",
@@ -241,7 +344,13 @@
       "maxYear": 2017,
       "plate": "DUSTER",
       "file": "dacia/duster-mk1.webp",
-      "sizeKb": 86.1
+      "sizeKb": 86.1,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "dacia",
@@ -254,7 +363,14 @@
       "maxYear": 2023,
       "plate": "DUSTER",
       "file": "dacia/duster-mk2.webp",
-      "sizeKb": 98.8
+      "sizeKb": 98.8,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50,
+        "lpg": 40
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "dacia",
@@ -267,7 +383,14 @@
       "maxYear": 2020,
       "plate": "SANDERO",
       "file": "dacia/sandero-stepway-mk2.webp",
-      "sizeKb": 90.9
+      "sizeKb": 90.9,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50,
+        "lpg": 32
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "fiat",
@@ -280,7 +403,13 @@
       "maxYear": 2012,
       "plate": "ALBEA",
       "file": "fiat/albea.webp",
-      "sizeKb": 84.8
+      "sizeKb": 84.8,
+      "tankL": {
+        "default": 48,
+        "benzin": 48,
+        "dizel": 48
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "fiat",
@@ -293,7 +422,13 @@
       "maxYear": 2022,
       "plate": "DOBLO",
       "file": "fiat/doblo-d4.webp",
-      "sizeKb": 86.0
+      "sizeKb": 86.0,
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "fiat",
@@ -306,7 +441,12 @@
       "maxYear": 2025,
       "plate": "DOBLO",
       "file": "fiat/doblo-d5.webp",
-      "sizeKb": 78.4
+      "sizeKb": 78.4,
+      "tankL": {
+        "default": 53,
+        "dizel": 53
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "fiat",
@@ -319,7 +459,12 @@
       "maxYear": 2024,
       "plate": "DUCATO",
       "file": "fiat/ducato.webp",
-      "sizeKb": 72.8
+      "sizeKb": 72.8,
+      "tankL": {
+        "default": 75,
+        "dizel": 75
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "fiat",
@@ -332,7 +477,13 @@
       "maxYear": 2023,
       "plate": "EGEA",
       "file": "fiat/egea-hb.webp",
-      "sizeKb": 88.5
+      "sizeKb": 88.5,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "fiat",
@@ -345,7 +496,13 @@
       "maxYear": 2023,
       "plate": "FIORINO",
       "file": "fiat/fiorino.webp",
-      "sizeKb": 89.8
+      "sizeKb": 89.8,
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "fiat",
@@ -358,7 +515,13 @@
       "maxYear": 2018,
       "plate": "LINEA",
       "file": "fiat/linea.webp",
-      "sizeKb": 91.2
+      "sizeKb": 91.2,
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "fiat",
@@ -371,7 +534,13 @@
       "maxYear": 2011,
       "plate": "PALIO",
       "file": "fiat/palio.webp",
-      "sizeKb": 87.1
+      "sizeKb": 87.1,
+      "tankL": {
+        "default": 48,
+        "benzin": 48,
+        "dizel": 48
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "fiat",
@@ -384,7 +553,13 @@
       "maxYear": 2017,
       "plate": "PUNTO",
       "file": "fiat/punto.webp",
-      "sizeKb": 79.0
+      "sizeKb": 79.0,
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "fiat",
@@ -397,7 +572,12 @@
       "maxYear": 1999,
       "plate": "TEMPRA",
       "file": "fiat/tempra.webp",
-      "sizeKb": 77.9
+      "sizeKb": 77.9,
+      "tankL": {
+        "default": 63,
+        "benzin": 63
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "fiat",
@@ -410,7 +590,13 @@
       "maxYear": 2000,
       "plate": "UNO",
       "file": "fiat/uno.webp",
-      "sizeKb": 85.5
+      "sizeKb": 85.5,
+      "tankL": {
+        "default": 42,
+        "benzin": 42,
+        "dizel": 42
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "ford",
@@ -423,7 +609,13 @@
       "maxYear": 2017,
       "plate": "FIESTA",
       "file": "ford/fiesta-mk7.webp",
-      "sizeKb": 107.3
+      "sizeKb": 107.3,
+      "tankL": {
+        "default": 42,
+        "benzin": 42,
+        "dizel": 40
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "ford",
@@ -436,7 +628,12 @@
       "maxYear": 2023,
       "plate": "FIESTA",
       "file": "ford/fiesta.webp",
-      "sizeKb": 92.9
+      "sizeKb": 92.9,
+      "tankL": {
+        "default": 42,
+        "hibrit": 42
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "ford",
@@ -449,7 +646,13 @@
       "maxYear": 2011,
       "plate": "FOCUS",
       "file": "ford/focus-mk2.webp",
-      "sizeKb": 81.4
+      "sizeKb": 81.4,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 53
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "ford",
@@ -462,7 +665,13 @@
       "maxYear": 2018,
       "plate": "FOCUS",
       "file": "ford/focus-mk3-sedan.webp",
-      "sizeKb": 87.2
+      "sizeKb": 87.2,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 53
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "ford",
@@ -475,7 +684,13 @@
       "maxYear": 2024,
       "plate": "FOCUS",
       "file": "ford/focus-mk4-hb.webp",
-      "sizeKb": 87.2
+      "sizeKb": 87.2,
+      "tankL": {
+        "default": 52,
+        "dizel": 52,
+        "hibrit": 52
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "ford",
@@ -488,7 +703,14 @@
       "maxYear": 2021,
       "plate": "MONDEO",
       "file": "ford/mondeo-mk5.webp",
-      "sizeKb": 77.7
+      "sizeKb": 77.7,
+      "tankL": {
+        "default": 62.5,
+        "benzin": 62.5,
+        "dizel": 62.5,
+        "hibrit": 51
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "ford",
@@ -501,7 +723,13 @@
       "maxYear": 2024,
       "plate": "RANGER",
       "file": "ford/ranger.webp",
-      "sizeKb": 96.2
+      "sizeKb": 96.2,
+      "tankL": {
+        "default": 80,
+        "dizel": 80,
+        "phev": 80
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "ford",
@@ -514,7 +742,12 @@
       "maxYear": 2023,
       "plate": "COURIER",
       "file": "ford/tourneo-courier-mk1.webp",
-      "sizeKb": 82.1
+      "sizeKb": 82.1,
+      "tankL": {
+        "default": 45,
+        "benzin": 45
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "ford",
@@ -527,7 +760,13 @@
       "maxYear": 2023,
       "plate": "CUSTOM",
       "file": "ford/tourneo-custom.webp",
-      "sizeKb": 93.0
+      "sizeKb": 93.0,
+      "tankL": {
+        "default": 70,
+        "dizel": 70,
+        "hibrit": 70
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "ford",
@@ -540,7 +779,12 @@
       "maxYear": 2024,
       "plate": "TRANSIT",
       "file": "ford/transit.webp",
-      "sizeKb": 78.0
+      "sizeKb": 78.0,
+      "tankL": {
+        "default": 80,
+        "dizel": 80
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "ford",
@@ -553,7 +797,13 @@
       "maxYear": 2014,
       "plate": "CONNECT",
       "file": "ford/transit-connect.webp",
-      "sizeKb": 92.1
+      "sizeKb": 92.1,
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "honda",
@@ -566,7 +816,12 @@
       "maxYear": 2024,
       "plate": "CITY",
       "file": "honda/city.webp",
-      "sizeKb": 85.2
+      "sizeKb": 85.2,
+      "tankL": {
+        "default": 40,
+        "benzin": 40
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "honda",
@@ -579,7 +834,12 @@
       "maxYear": 2006,
       "plate": "CIVIC",
       "file": "honda/civic-es7.webp",
-      "sizeKb": 78.7
+      "sizeKb": 78.7,
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "honda",
@@ -592,7 +852,12 @@
       "maxYear": 2011,
       "plate": "CIVIC",
       "file": "honda/civic-fd6.webp",
-      "sizeKb": 80.4
+      "sizeKb": 80.4,
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "honda",
@@ -605,7 +870,12 @@
       "maxYear": 2016,
       "plate": "CIVIC",
       "file": "honda/civic-fb7.webp",
-      "sizeKb": 82.4
+      "sizeKb": 82.4,
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "honda",
@@ -618,7 +888,13 @@
       "maxYear": 2021,
       "plate": "CIVIC",
       "file": "honda/civic-fc5.webp",
-      "sizeKb": 91.3
+      "sizeKb": 91.3,
+      "tankL": {
+        "default": 47,
+        "benzin": 47,
+        "dizel": 47
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "honda",
@@ -631,7 +907,13 @@
       "maxYear": 2025,
       "plate": "CIVIC",
       "file": "honda/civic-fe.webp",
-      "sizeKb": 79.6
+      "sizeKb": 79.6,
+      "tankL": {
+        "default": 47,
+        "benzin": 47,
+        "hibrit": 40
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "honda",
@@ -644,7 +926,12 @@
       "maxYear": 2020,
       "plate": "JAZZ",
       "file": "honda/jazz-gk.webp",
-      "sizeKb": 98.4
+      "sizeKb": 98.4,
+      "tankL": {
+        "default": 40,
+        "benzin": 40
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "hyundai",
@@ -657,7 +944,13 @@
       "maxYear": 2006,
       "plate": "ACCENT",
       "file": "hyundai/accent-admire.webp",
-      "sizeKb": 80.2
+      "sizeKb": 80.2,
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "hyundai",
@@ -670,7 +963,13 @@
       "maxYear": 2018,
       "plate": "ACCENT BLUE",
       "file": "hyundai/accent-blue.webp",
-      "sizeKb": 83.9
+      "sizeKb": 83.9,
+      "tankL": {
+        "default": 43,
+        "benzin": 43,
+        "dizel": 43
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "hyundai",
@@ -683,7 +982,13 @@
       "maxYear": 2012,
       "plate": "ACCENT ERA",
       "file": "hyundai/accent-era.webp",
-      "sizeKb": 86.0
+      "sizeKb": 86.0,
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "hyundai",
@@ -696,7 +1001,13 @@
       "maxYear": 2020,
       "plate": "ELANTRA",
       "file": "hyundai/elantra.webp",
-      "sizeKb": 87.4
+      "sizeKb": 87.4,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "hyundai",
@@ -709,7 +1020,13 @@
       "maxYear": 2011,
       "plate": "GETZ",
       "file": "hyundai/getz.webp",
-      "sizeKb": 85.0
+      "sizeKb": 85.0,
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "hyundai",
@@ -722,7 +1039,12 @@
       "maxYear": 2023,
       "plate": "i10",
       "file": "hyundai/i10-ia.webp",
-      "sizeKb": 87.9
+      "sizeKb": 87.9,
+      "tankL": {
+        "default": 40,
+        "benzin": 40
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "hyundai",
@@ -735,7 +1057,13 @@
       "maxYear": 2020,
       "plate": "i20",
       "file": "hyundai/i20-gb.webp",
-      "sizeKb": 91.3
+      "sizeKb": 91.3,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "hyundai",
@@ -748,7 +1076,13 @@
       "maxYear": 2017,
       "plate": "i30",
       "file": "hyundai/i30-gd.webp",
-      "sizeKb": 88.4
+      "sizeKb": 88.4,
+      "tankL": {
+        "default": 53,
+        "benzin": 53,
+        "dizel": 53
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "hyundai",
@@ -761,7 +1095,13 @@
       "maxYear": 2015,
       "plate": "ix35",
       "file": "hyundai/ix35.webp",
-      "sizeKb": 99.7
+      "sizeKb": 99.7,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 58
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "hyundai",
@@ -774,7 +1114,13 @@
       "maxYear": 2020,
       "plate": "TUCSON",
       "file": "hyundai/tucson-tl.webp",
-      "sizeKb": 106.0
+      "sizeKb": 106.0,
+      "tankL": {
+        "default": 62,
+        "benzin": 62,
+        "dizel": 62
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "kia",
@@ -787,7 +1133,15 @@
       "maxYear": 2023,
       "plate": "CEED",
       "file": "kia/ceed.webp",
-      "sizeKb": 94.0
+      "sizeKb": 94.0,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "hibrit": 50,
+        "dizel": 50,
+        "phev": 37
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "kia",
@@ -800,7 +1154,13 @@
       "maxYear": 2023,
       "plate": "RIO",
       "file": "kia/rio.webp",
-      "sizeKb": 92.8
+      "sizeKb": 92.8,
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "kia",
@@ -813,7 +1173,13 @@
       "maxYear": 2021,
       "plate": "SPORTAGE",
       "file": "kia/sportage-ql.webp",
-      "sizeKb": 103.2
+      "sizeKb": 103.2,
+      "tankL": {
+        "default": 62,
+        "benzin": 62,
+        "dizel": 62
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "mercedes-benz",
@@ -826,7 +1192,13 @@
       "maxYear": 2018,
       "plate": "A 180",
       "file": "mercedes-benz/a-serisi-w176.webp",
-      "sizeKb": 88.3
+      "sizeKb": 88.3,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "mercedes-benz",
@@ -839,7 +1211,13 @@
       "maxYear": 2007,
       "plate": "C 200",
       "file": "mercedes-benz/c-serisi-w203.webp",
-      "sizeKb": 83.2
+      "sizeKb": 83.2,
+      "tankL": {
+        "default": 62,
+        "benzin": 62,
+        "dizel": 62
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "mercedes-benz",
@@ -852,7 +1230,13 @@
       "maxYear": 2014,
       "plate": "C 180",
       "file": "mercedes-benz/c-serisi-w204.webp",
-      "sizeKb": 87.2
+      "sizeKb": 87.2,
+      "tankL": {
+        "default": 66,
+        "benzin": 66,
+        "dizel": 66
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "mercedes-benz",
@@ -865,7 +1249,13 @@
       "maxYear": 2021,
       "plate": "C 200",
       "file": "mercedes-benz/c-serisi-w205.webp",
-      "sizeKb": 85.2
+      "sizeKb": 85.2,
+      "tankL": {
+        "default": 66,
+        "benzin": 66,
+        "dizel": 66
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "mercedes-benz",
@@ -878,7 +1268,13 @@
       "maxYear": 2019,
       "plate": "CLA 200",
       "file": "mercedes-benz/cla-c117.webp",
-      "sizeKb": 86.5
+      "sizeKb": 86.5,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "mercedes-benz",
@@ -891,7 +1287,13 @@
       "maxYear": 2009,
       "plate": "E 200",
       "file": "mercedes-benz/e-serisi-w211.webp",
-      "sizeKb": 85.8
+      "sizeKb": 85.8,
+      "tankL": {
+        "default": 65,
+        "benzin": 65,
+        "dizel": 65
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "mercedes-benz",
@@ -904,7 +1306,13 @@
       "maxYear": 2016,
       "plate": "E 250",
       "file": "mercedes-benz/e-serisi-w212.webp",
-      "sizeKb": 89.8
+      "sizeKb": 89.8,
+      "tankL": {
+        "default": 59,
+        "benzin": 59,
+        "dizel": 59
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "mercedes-benz",
@@ -917,7 +1325,13 @@
       "maxYear": 2023,
       "plate": "E 200",
       "file": "mercedes-benz/e-serisi-w213.webp",
-      "sizeKb": 86.3
+      "sizeKb": 86.3,
+      "tankL": {
+        "default": 66,
+        "benzin": 66,
+        "dizel": 66
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "mercedes-benz",
@@ -930,7 +1344,12 @@
       "maxYear": 2024,
       "plate": "SPRINTER",
       "file": "mercedes-benz/sprinter.webp",
-      "sizeKb": 71.9
+      "sizeKb": 71.9,
+      "tankL": {
+        "default": 70,
+        "dizel": 70
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "mercedes-benz",
@@ -943,7 +1362,12 @@
       "maxYear": 2023,
       "plate": "VITO",
       "file": "mercedes-benz/vito-w447.webp",
-      "sizeKb": 94.9
+      "sizeKb": 94.9,
+      "tankL": {
+        "default": 70,
+        "dizel": 70
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "mitsubishi",
@@ -956,7 +1380,12 @@
       "maxYear": 2023,
       "plate": "L200",
       "file": "mitsubishi/l200.webp",
-      "sizeKb": 86.0
+      "sizeKb": 86.0,
+      "tankL": {
+        "default": 75,
+        "dizel": 75
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "nissan",
@@ -969,7 +1398,12 @@
       "maxYear": 2017,
       "plate": "MICRA",
       "file": "nissan/micra-k13.webp",
-      "sizeKb": 96.0
+      "sizeKb": 96.0,
+      "tankL": {
+        "default": 41,
+        "benzin": 41
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "nissan",
@@ -982,7 +1416,13 @@
       "maxYear": 2013,
       "plate": "QASHQAI",
       "file": "nissan/qashqai-j10.webp",
-      "sizeKb": 98.6
+      "sizeKb": 98.6,
+      "tankL": {
+        "default": 65,
+        "benzin": 65,
+        "dizel": 65
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "nissan",
@@ -995,7 +1435,13 @@
       "maxYear": 2021,
       "plate": "QASHQAI",
       "file": "nissan/qashqai-j11.webp",
-      "sizeKb": 98.1
+      "sizeKb": 98.1,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "hibrit": 55
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "opel",
@@ -1008,7 +1454,13 @@
       "maxYear": 2009,
       "plate": "ASTRA",
       "file": "opel/astra-g.webp",
-      "sizeKb": 78.5
+      "sizeKb": 78.5,
+      "tankL": {
+        "default": 52,
+        "benzin": 52,
+        "dizel": 52
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "opel",
@@ -1021,7 +1473,13 @@
       "maxYear": 2013,
       "plate": "ASTRA",
       "file": "opel/astra-h.webp",
-      "sizeKb": 86.5
+      "sizeKb": 86.5,
+      "tankL": {
+        "default": 52,
+        "benzin": 52,
+        "dizel": 52
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "opel",
@@ -1034,7 +1492,13 @@
       "maxYear": 2020,
       "plate": "ASTRA",
       "file": "opel/astra-j-sedan.webp",
-      "sizeKb": 82.8
+      "sizeKb": 82.8,
+      "tankL": {
+        "default": 56,
+        "benzin": 56,
+        "dizel": 56
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "opel",
@@ -1047,7 +1511,13 @@
       "maxYear": 2021,
       "plate": "ASTRA",
       "file": "opel/astra-k.webp",
-      "sizeKb": 86.3
+      "sizeKb": 86.3,
+      "tankL": {
+        "default": 48,
+        "benzin": 48,
+        "dizel": 48
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "opel",
@@ -1060,7 +1530,13 @@
       "maxYear": 2006,
       "plate": "CORSA",
       "file": "opel/corsa-c.webp",
-      "sizeKb": 79.5
+      "sizeKb": 79.5,
+      "tankL": {
+        "default": 44,
+        "benzin": 44,
+        "dizel": 44
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "opel",
@@ -1073,7 +1549,13 @@
       "maxYear": 2014,
       "plate": "CORSA",
       "file": "opel/corsa-d.webp",
-      "sizeKb": 87.5
+      "sizeKb": 87.5,
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "opel",
@@ -1086,7 +1568,13 @@
       "maxYear": 2019,
       "plate": "CORSA",
       "file": "opel/corsa-e.webp",
-      "sizeKb": 92.0
+      "sizeKb": 92.0,
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "opel",
@@ -1099,7 +1587,13 @@
       "maxYear": 2023,
       "plate": "CROSSLAND",
       "file": "opel/crossland.webp",
-      "sizeKb": 80.8
+      "sizeKb": 80.8,
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "opel",
@@ -1112,7 +1606,13 @@
       "maxYear": 2016,
       "plate": "INSIGNIA",
       "file": "opel/insignia-a.webp",
-      "sizeKb": 88.1
+      "sizeKb": 88.1,
+      "tankL": {
+        "default": 70,
+        "benzin": 70,
+        "dizel": 70
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "opel",
@@ -1125,7 +1625,13 @@
       "maxYear": 2022,
       "plate": "INSIGNIA",
       "file": "opel/insignia-b.webp",
-      "sizeKb": 79.5
+      "sizeKb": 79.5,
+      "tankL": {
+        "default": 62,
+        "benzin": 62,
+        "dizel": 62
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "opel",
@@ -1138,7 +1644,13 @@
       "maxYear": 2008,
       "plate": "VECTRA",
       "file": "opel/vectra-c.webp",
-      "sizeKb": 89.3
+      "sizeKb": 89.3,
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "peugeot",
@@ -1151,7 +1663,13 @@
       "maxYear": 2019,
       "plate": "2008",
       "file": "peugeot/2008-mk1.webp",
-      "sizeKb": 96.4
+      "sizeKb": 96.4,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "peugeot",
@@ -1164,7 +1682,13 @@
       "maxYear": 2010,
       "plate": "206",
       "file": "peugeot/206.webp",
-      "sizeKb": 79.9
+      "sizeKb": 79.9,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "peugeot",
@@ -1177,7 +1701,13 @@
       "maxYear": 2012,
       "plate": "207",
       "file": "peugeot/207.webp",
-      "sizeKb": 93.0
+      "sizeKb": 93.0,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "peugeot",
@@ -1190,7 +1720,13 @@
       "maxYear": 2019,
       "plate": "208",
       "file": "peugeot/208-mk1.webp",
-      "sizeKb": 85.6
+      "sizeKb": 85.6,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "peugeot",
@@ -1203,7 +1739,14 @@
       "maxYear": 2023,
       "plate": "3008",
       "file": "peugeot/3008-mk2.webp",
-      "sizeKb": 100.0
+      "sizeKb": 100.0,
+      "tankL": {
+        "default": 53,
+        "benzin": 53,
+        "dizel": 53,
+        "phev": 43
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "peugeot",
@@ -1216,7 +1759,13 @@
       "maxYear": 2021,
       "plate": "301",
       "file": "peugeot/301.webp",
-      "sizeKb": 88.9
+      "sizeKb": 88.9,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "peugeot",
@@ -1229,7 +1778,13 @@
       "maxYear": 2008,
       "plate": "307",
       "file": "peugeot/307.webp",
-      "sizeKb": 83.8
+      "sizeKb": 83.8,
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "peugeot",
@@ -1242,7 +1797,13 @@
       "maxYear": 2021,
       "plate": "308",
       "file": "peugeot/308-mk2.webp",
-      "sizeKb": 99.2
+      "sizeKb": 99.2,
+      "tankL": {
+        "default": 53,
+        "benzin": 53,
+        "dizel": 53
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "peugeot",
@@ -1255,7 +1816,14 @@
       "maxYear": 2024,
       "plate": "508",
       "file": "peugeot/508-mk2.webp",
-      "sizeKb": 92.6
+      "sizeKb": 92.6,
+      "tankL": {
+        "default": 62,
+        "benzin": 62,
+        "dizel": 55,
+        "phev": 43
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "peugeot",
@@ -1268,7 +1836,13 @@
       "maxYear": 2018,
       "plate": "PARTNER",
       "file": "peugeot/partner-tepee.webp",
-      "sizeKb": 90.0
+      "sizeKb": 90.0,
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "peugeot",
@@ -1281,7 +1855,13 @@
       "maxYear": 2024,
       "plate": "RIFTER",
       "file": "peugeot/rifter.webp",
-      "sizeKb": 87.1
+      "sizeKb": 87.1,
+      "tankL": {
+        "default": 50,
+        "benzin": 60,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "renault",
@@ -1294,7 +1874,12 @@
       "maxYear": 2000,
       "plate": "BROADWAY",
       "file": "renault/broadway.webp",
-      "sizeKb": 80.7
+      "sizeKb": 80.7,
+      "tankL": {
+        "default": 47,
+        "benzin": 47
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "renault",
@@ -1307,7 +1892,13 @@
       "maxYear": 2006,
       "plate": "CLIO",
       "file": "renault/clio-2.webp",
-      "sizeKb": 88.9
+      "sizeKb": 88.9,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "renault",
@@ -1320,7 +1911,13 @@
       "maxYear": 2012,
       "plate": "CLIO",
       "file": "renault/clio-3.webp",
-      "sizeKb": 84.2
+      "sizeKb": 84.2,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "renault",
@@ -1333,7 +1930,13 @@
       "maxYear": 2019,
       "plate": "CLIO",
       "file": "renault/clio-4.webp",
-      "sizeKb": 95.9
+      "sizeKb": 95.9,
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "renault",
@@ -1346,7 +1949,13 @@
       "maxYear": 2016,
       "plate": "FLUENCE",
       "file": "renault/fluence.webp",
-      "sizeKb": 80.7
+      "sizeKb": 80.7,
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "renault",
@@ -1359,7 +1968,13 @@
       "maxYear": 2022,
       "plate": "KADJAR",
       "file": "renault/kadjar.webp",
-      "sizeKb": 114.0
+      "sizeKb": 114.0,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "renault",
@@ -1372,7 +1987,13 @@
       "maxYear": 2021,
       "plate": "KANGOO",
       "file": "renault/kangoo-mk2.webp",
-      "sizeKb": 86.5
+      "sizeKb": 86.5,
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "renault",
@@ -1385,7 +2006,13 @@
       "maxYear": 2009,
       "plate": "MEGANE",
       "file": "renault/megane-2.webp",
-      "sizeKb": 81.9
+      "sizeKb": 81.9,
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "renault",
@@ -1398,7 +2025,13 @@
       "maxYear": 2015,
       "plate": "MEGANE",
       "file": "renault/megane-3.webp",
-      "sizeKb": 87.2
+      "sizeKb": 87.2,
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "renault",
@@ -1411,7 +2044,14 @@
       "maxYear": 2023,
       "plate": "MEGANE",
       "file": "renault/megane-4-hb.webp",
-      "sizeKb": 96.4
+      "sizeKb": 96.4,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 45,
+        "phev": 39
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "renault",
@@ -1424,7 +2064,13 @@
       "maxYear": 2020,
       "plate": "SYMBOL",
       "file": "renault/symbol.webp",
-      "sizeKb": 85.7
+      "sizeKb": 85.7,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "renault",
@@ -1437,7 +2083,13 @@
       "maxYear": 2022,
       "plate": "TALISMAN",
       "file": "renault/talisman.webp",
-      "sizeKb": 91.3
+      "sizeKb": 91.3,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "renault",
@@ -1450,7 +2102,12 @@
       "maxYear": 2000,
       "plate": "TOROS",
       "file": "renault/toros.webp",
-      "sizeKb": 80.1
+      "sizeKb": 80.1,
+      "tankL": {
+        "default": 47,
+        "benzin": 47
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "seat",
@@ -1463,7 +2120,13 @@
       "maxYear": 2017,
       "plate": "IBIZA",
       "file": "seat/ibiza-mk4.webp",
-      "sizeKb": 88.0
+      "sizeKb": 88.0,
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "seat",
@@ -1476,7 +2139,13 @@
       "maxYear": 2020,
       "plate": "LEON",
       "file": "seat/leon-mk3.webp",
-      "sizeKb": 89.3
+      "sizeKb": 89.3,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "skoda",
@@ -1489,7 +2158,13 @@
       "maxYear": 2021,
       "plate": "FABIA",
       "file": "skoda/fabia-mk3.webp",
-      "sizeKb": 91.1
+      "sizeKb": 91.1,
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "skoda",
@@ -1502,7 +2177,13 @@
       "maxYear": 2020,
       "plate": "OCTAVIA",
       "file": "skoda/octavia-a7.webp",
-      "sizeKb": 91.8
+      "sizeKb": 91.8,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "skoda",
@@ -1515,7 +2196,14 @@
       "maxYear": 2023,
       "plate": "SUPERB",
       "file": "skoda/superb-b8.webp",
-      "sizeKb": 85.7
+      "sizeKb": 85.7,
+      "tankL": {
+        "default": 66,
+        "benzin": 66,
+        "dizel": 66,
+        "phev": 53
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "tofas",
@@ -1528,7 +2216,12 @@
       "maxYear": 2002,
       "plate": "KARTAL",
       "file": "tofas/kartal.webp",
-      "sizeKb": 87.0
+      "sizeKb": 87.0,
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "tofas",
@@ -1541,7 +2234,12 @@
       "maxYear": 2002,
       "plate": "ŞAHİN",
       "file": "tofas/sahin.webp",
-      "sizeKb": 73.7
+      "sizeKb": 73.7,
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "toyota",
@@ -1554,7 +2252,14 @@
       "maxYear": 2018,
       "plate": "AURIS",
       "file": "toyota/auris.webp",
-      "sizeKb": 82.8
+      "sizeKb": 82.8,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50,
+        "hibrit": 45
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "toyota",
@@ -1567,7 +2272,13 @@
       "maxYear": 2023,
       "plate": "C-HR",
       "file": "toyota/c-hr-mk1.webp",
-      "sizeKb": 95.3
+      "sizeKb": 95.3,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "hibrit": 43
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "toyota",
@@ -1580,7 +2291,12 @@
       "maxYear": 1998,
       "plate": "COROLLA",
       "file": "toyota/corolla-ae101.webp",
-      "sizeKb": 76.3
+      "sizeKb": 76.3,
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "toyota",
@@ -1593,7 +2309,13 @@
       "maxYear": 2007,
       "plate": "COROLLA",
       "file": "toyota/corolla-e120.webp",
-      "sizeKb": 81.9
+      "sizeKb": 81.9,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "toyota",
@@ -1606,7 +2328,13 @@
       "maxYear": 2012,
       "plate": "COROLLA",
       "file": "toyota/corolla-e140.webp",
-      "sizeKb": 81.6
+      "sizeKb": 81.6,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "toyota",
@@ -1619,7 +2347,13 @@
       "maxYear": 2018,
       "plate": "COROLLA",
       "file": "toyota/corolla-e170.webp",
-      "sizeKb": 78.8
+      "sizeKb": 78.8,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "toyota",
@@ -1632,7 +2366,12 @@
       "maxYear": 2024,
       "plate": "HILUX",
       "file": "toyota/hilux.webp",
-      "sizeKb": 90.9
+      "sizeKb": 90.9,
+      "tankL": {
+        "default": 80,
+        "dizel": 80
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "toyota",
@@ -1645,7 +2384,14 @@
       "maxYear": 2024,
       "plate": "RAV4",
       "file": "toyota/rav4-xa50.webp",
-      "sizeKb": 91.0
+      "sizeKb": 91.0,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "hibrit": 55,
+        "phev": 55
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "toyota",
@@ -1658,7 +2404,13 @@
       "maxYear": 2019,
       "plate": "YARIS",
       "file": "toyota/yaris-xp130.webp",
-      "sizeKb": 91.1
+      "sizeKb": 91.1,
+      "tankL": {
+        "default": 42,
+        "benzin": 42,
+        "hibrit": 36
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "volkswagen",
@@ -1671,7 +2423,13 @@
       "maxYear": 2005,
       "plate": "BORA",
       "file": "volkswagen/bora.webp",
-      "sizeKb": 82.2
+      "sizeKb": 82.2,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "volkswagen",
@@ -1684,7 +2442,13 @@
       "maxYear": 2020,
       "plate": "CADDY",
       "file": "volkswagen/caddy-mk4.webp",
-      "sizeKb": 88.7
+      "sizeKb": 88.7,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "volkswagen",
@@ -1697,7 +2461,13 @@
       "maxYear": 2025,
       "plate": "CADDY",
       "file": "volkswagen/caddy-mk5.webp",
-      "sizeKb": 87.6
+      "sizeKb": 87.6,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "volkswagen",
@@ -1710,7 +2480,13 @@
       "maxYear": 2016,
       "plate": "CC",
       "file": "volkswagen/cc.webp",
-      "sizeKb": 78.2
+      "sizeKb": 78.2,
+      "tankL": {
+        "default": 70,
+        "benzin": 70,
+        "dizel": 70
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "volkswagen",
@@ -1723,7 +2499,13 @@
       "maxYear": 2003,
       "plate": "GOLF",
       "file": "volkswagen/golf-4.webp",
-      "sizeKb": 81.9
+      "sizeKb": 81.9,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "volkswagen",
@@ -1736,7 +2518,13 @@
       "maxYear": 2008,
       "plate": "GOLF",
       "file": "volkswagen/golf-5.webp",
-      "sizeKb": 81.5
+      "sizeKb": 81.5,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "volkswagen",
@@ -1749,7 +2537,13 @@
       "maxYear": 2012,
       "plate": "GOLF",
       "file": "volkswagen/golf-6.webp",
-      "sizeKb": 82.8
+      "sizeKb": 82.8,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "volkswagen",
@@ -1762,7 +2556,13 @@
       "maxYear": 2020,
       "plate": "GOLF",
       "file": "volkswagen/golf-7.webp",
-      "sizeKb": 82.4
+      "sizeKb": 82.4,
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "volkswagen",
@@ -1775,7 +2575,13 @@
       "maxYear": 2018,
       "plate": "JETTA",
       "file": "volkswagen/jetta.webp",
-      "sizeKb": 75.9
+      "sizeKb": 75.9,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "volkswagen",
@@ -1788,7 +2594,13 @@
       "maxYear": 1993,
       "plate": "PASSAT",
       "file": "volkswagen/passat-b3-variant.webp",
-      "sizeKb": 78.3
+      "sizeKb": 78.3,
+      "tankL": {
+        "default": 70,
+        "dizel": 70,
+        "benzin": 70
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "volkswagen",
@@ -1801,7 +2613,13 @@
       "maxYear": 2005,
       "plate": "PASSAT",
       "file": "volkswagen/passat-b5.webp",
-      "sizeKb": 75.6
+      "sizeKb": 75.6,
+      "tankL": {
+        "default": 62,
+        "benzin": 62,
+        "dizel": 62
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "volkswagen",
@@ -1814,7 +2632,13 @@
       "maxYear": 2010,
       "plate": "PASSAT",
       "file": "volkswagen/passat-b6.webp",
-      "sizeKb": 77.8
+      "sizeKb": 77.8,
+      "tankL": {
+        "default": 70,
+        "benzin": 70,
+        "dizel": 70
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "volkswagen",
@@ -1827,7 +2651,13 @@
       "maxYear": 2014,
       "plate": "PASSAT",
       "file": "volkswagen/passat-b7.webp",
-      "sizeKb": 84.6
+      "sizeKb": 84.6,
+      "tankL": {
+        "default": 70,
+        "benzin": 70,
+        "dizel": 70
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "volkswagen",
@@ -1840,7 +2670,14 @@
       "maxYear": 2023,
       "plate": "PASSAT",
       "file": "volkswagen/passat-b8.webp",
-      "sizeKb": 81.9
+      "sizeKb": 81.9,
+      "tankL": {
+        "default": 66,
+        "benzin": 66,
+        "dizel": 66,
+        "phev": 50
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "volkswagen",
@@ -1853,7 +2690,13 @@
       "maxYear": 2017,
       "plate": "POLO",
       "file": "volkswagen/polo-6r.webp",
-      "sizeKb": 80.8
+      "sizeKb": 80.8,
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "volkswagen",
@@ -1866,7 +2709,12 @@
       "maxYear": 2023,
       "plate": "POLO",
       "file": "volkswagen/polo.webp",
-      "sizeKb": 92.7
+      "sizeKb": 92.7,
+      "tankL": {
+        "default": 40,
+        "benzin": 40
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "volkswagen",
@@ -1879,7 +2727,13 @@
       "maxYear": 2017,
       "plate": "SCIROCCO",
       "file": "volkswagen/scirocco.webp",
-      "sizeKb": 87.9
+      "sizeKb": 87.9,
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "volkswagen",
@@ -1892,7 +2746,13 @@
       "maxYear": 2016,
       "plate": "TIGUAN",
       "file": "volkswagen/tiguan-mk1.webp",
-      "sizeKb": 92.6
+      "sizeKb": 92.6,
+      "tankL": {
+        "default": 64,
+        "benzin": 64,
+        "dizel": 64
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "volkswagen",
@@ -1905,7 +2765,14 @@
       "maxYear": 2024,
       "plate": "TIGUAN",
       "file": "volkswagen/tiguan-mk2.webp",
-      "sizeKb": 80.7
+      "sizeKb": 80.7,
+      "tankL": {
+        "default": 58,
+        "benzin": 58,
+        "dizel": 58,
+        "phev": 45
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "volkswagen",
@@ -1918,7 +2785,12 @@
       "maxYear": 2024,
       "plate": "TRANSPORTER",
       "file": "volkswagen/transporter-t6.webp",
-      "sizeKb": 91.2
+      "sizeKb": 91.2,
+      "tankL": {
+        "default": 70,
+        "dizel": 70
+      },
+      "tankSource": "ultimatespecs"
     },
     {
       "brand": "volvo",
@@ -1931,7 +2803,13 @@
       "maxYear": 2018,
       "plate": "S60",
       "file": "volvo/s60-mk2.webp",
-      "sizeKb": 85.4
+      "sizeKb": 85.4,
+      "tankL": {
+        "default": 67.5,
+        "benzin": 67.5,
+        "dizel": 67.5
+      },
+      "tankSource": "oem-verified"
     }
   ]
 }

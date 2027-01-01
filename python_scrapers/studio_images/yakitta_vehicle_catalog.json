@@ -1,0 +1,7826 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-01-01",
+  "lpgDefaults": {
+    "aftermarketNetL": 35,
+    "note": "Sonradan takılan simit/silindir LPG tankları için varsayılan %80 net dolum önerisi; kullanıcı kendi tank litresini düzenleyebilir."
+  },
+  "summary": {
+    "totalVehicles": 472,
+    "totalBrands": 45,
+    "usedCount": 148,
+    "usedFromUltimateSpecs": 72,
+    "usedFromOemVerified": 76,
+    "zeroCount": 324,
+    "zeroIceHybridCount": 238,
+    "zeroFromUltimateSpecs": 173,
+    "zeroFromOemVerified": 65,
+    "zeroEvOnlyCount": 86,
+    "missingTankCount": 0
+  },
+  "used": [
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "model": "a3",
+      "modelName": "A3",
+      "generation": "8V Facelift Sedan",
+      "slug": "a3-8v-sedan",
+      "minYear": 2014,
+      "maxYear": 2020,
+      "plate": "A3",
+      "image": "ikinci-el/audi/a3-8v-sedan.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "model": "a4",
+      "modelName": "A4",
+      "generation": "B8.5 Facelift",
+      "slug": "a4-b8",
+      "minYear": 2008,
+      "maxYear": 2015,
+      "plate": "A4",
+      "image": "ikinci-el/audi/a4-b8.webp",
+      "tankL": {
+        "default": 63,
+        "benzin": 63,
+        "dizel": 63
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "model": "a4",
+      "modelName": "A4",
+      "generation": "B9 Facelift",
+      "slug": "a4-b9",
+      "minYear": 2016,
+      "maxYear": 2023,
+      "plate": "A4",
+      "image": "ikinci-el/audi/a4-b9.webp",
+      "tankL": {
+        "default": 54,
+        "benzin": 54,
+        "dizel": 54
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "model": "a6",
+      "modelName": "A6",
+      "generation": "C7 Facelift",
+      "slug": "a6-c7",
+      "minYear": 2012,
+      "maxYear": 2018,
+      "plate": "A6",
+      "image": "ikinci-el/audi/a6-c7.webp",
+      "tankL": {
+        "default": 65,
+        "benzin": 65,
+        "dizel": 65
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "model": "1-serisi",
+      "modelName": "1 Serisi",
+      "generation": "F20 LCI",
+      "slug": "1-serisi-f20",
+      "minYear": 2015,
+      "maxYear": 2019,
+      "plate": "118i",
+      "image": "ikinci-el/bmw/1-serisi-f20.webp",
+      "tankL": {
+        "default": 52,
+        "benzin": 52,
+        "dizel": 52
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "model": "3-serisi",
+      "modelName": "3 Serisi",
+      "generation": "E46 LCI",
+      "slug": "3-serisi-e46",
+      "minYear": 1998,
+      "maxYear": 2005,
+      "plate": "320i",
+      "image": "ikinci-el/bmw/3-serisi-e46.webp",
+      "tankL": {
+        "default": 63,
+        "benzin": 63
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "model": "3-serisi",
+      "modelName": "3 Serisi",
+      "generation": "E90 LCI",
+      "slug": "3-serisi-e90",
+      "minYear": 2005,
+      "maxYear": 2012,
+      "plate": "320i",
+      "image": "ikinci-el/bmw/3-serisi-e90.webp",
+      "tankL": {
+        "default": 63,
+        "benzin": 63,
+        "dizel": 61
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "model": "3-serisi",
+      "modelName": "3 Serisi",
+      "generation": "F30 LCI",
+      "slug": "3-serisi-f30",
+      "minYear": 2012,
+      "maxYear": 2019,
+      "plate": "320i",
+      "image": "ikinci-el/bmw/3-serisi-f30.webp",
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "phev": 41,
+        "dizel": 57
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "model": "5-serisi",
+      "modelName": "5 Serisi",
+      "generation": "E60 LCI",
+      "slug": "5-serisi-e60",
+      "minYear": 2004,
+      "maxYear": 2010,
+      "plate": "520d",
+      "image": "ikinci-el/bmw/5-serisi-e60.webp",
+      "tankL": {
+        "default": 70,
+        "benzin": 70,
+        "dizel": 70
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "model": "5-serisi",
+      "modelName": "5 Serisi",
+      "generation": "F10 LCI",
+      "slug": "5-serisi-f10",
+      "minYear": 2011,
+      "maxYear": 2017,
+      "plate": "520i",
+      "image": "ikinci-el/bmw/5-serisi-f10.webp",
+      "tankL": {
+        "default": 70,
+        "benzin": 70,
+        "dizel": 70
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "model": "5-serisi",
+      "modelName": "5 Serisi",
+      "generation": "G30 LCI",
+      "slug": "5-serisi-g30",
+      "minYear": 2017,
+      "maxYear": 2023,
+      "plate": "520i",
+      "image": "ikinci-el/bmw/5-serisi-g30.webp",
+      "tankL": {
+        "default": 68,
+        "benzin": 68,
+        "hibrit": 68,
+        "dizel": 66
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "model": "x1",
+      "modelName": "X1",
+      "generation": "F48 LCI",
+      "slug": "x1-f48",
+      "minYear": 2016,
+      "maxYear": 2022,
+      "plate": "X1",
+      "image": "ikinci-el/bmw/x1-f48.webp",
+      "tankL": {
+        "default": 51,
+        "benzin": 51,
+        "dizel": 51
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "chevrolet",
+      "brandName": "Chevrolet",
+      "model": "cruze",
+      "modelName": "Cruze",
+      "generation": "Facelift Sedan",
+      "slug": "cruze",
+      "minYear": 2010,
+      "maxYear": 2015,
+      "plate": "CRUZE",
+      "image": "ikinci-el/chevrolet/cruze.webp",
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroen",
+      "model": "berlingo",
+      "modelName": "Berlingo",
+      "generation": "Mk2 Facelift Multispace",
+      "slug": "berlingo-mk2",
+      "minYear": 2009,
+      "maxYear": 2018,
+      "plate": "BERLINGO",
+      "image": "ikinci-el/citroen/berlingo-mk2.webp",
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroen",
+      "model": "berlingo",
+      "modelName": "Berlingo",
+      "generation": "Mk3 (K9)",
+      "slug": "berlingo-mk3",
+      "minYear": 2019,
+      "maxYear": 2024,
+      "plate": "BERLINGO",
+      "image": "ikinci-el/citroen/berlingo-mk3.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 60,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroen",
+      "model": "c-elysee",
+      "modelName": "C-Elysée",
+      "generation": "Facelift",
+      "slug": "c-elysee",
+      "minYear": 2013,
+      "maxYear": 2022,
+      "plate": "C-ELYSEE",
+      "image": "ikinci-el/citroen/c-elysee.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 48
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroen",
+      "model": "c3",
+      "modelName": "C3",
+      "generation": "Mk3 Facelift",
+      "slug": "c3-mk3",
+      "minYear": 2017,
+      "maxYear": 2023,
+      "plate": "C3",
+      "image": "ikinci-el/citroen/c3-mk3.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 42
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "dacia",
+      "brandName": "Dacia",
+      "model": "duster",
+      "modelName": "Duster",
+      "generation": "Mk1 Phase 2 Facelift",
+      "slug": "duster-mk1",
+      "minYear": 2014,
+      "maxYear": 2017,
+      "plate": "DUSTER",
+      "image": "ikinci-el/dacia/duster-mk1.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "dacia",
+      "brandName": "Dacia",
+      "model": "duster",
+      "modelName": "Duster",
+      "generation": "Mk2 Phase 2 Facelift",
+      "slug": "duster-mk2",
+      "minYear": 2018,
+      "maxYear": 2023,
+      "plate": "DUSTER",
+      "image": "ikinci-el/dacia/duster-mk2.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50,
+        "lpg": 40
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "dacia",
+      "brandName": "Dacia",
+      "model": "sandero-stepway",
+      "modelName": "Sandero Stepway",
+      "generation": "Mk2 Phase 2",
+      "slug": "sandero-stepway-mk2",
+      "minYear": 2013,
+      "maxYear": 2020,
+      "plate": "SANDERO",
+      "image": "ikinci-el/dacia/sandero-stepway-mk2.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50,
+        "lpg": 32
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "model": "albea",
+      "modelName": "Albea",
+      "generation": "Sole Facelift",
+      "slug": "albea",
+      "minYear": 2002,
+      "maxYear": 2012,
+      "plate": "ALBEA",
+      "image": "ikinci-el/fiat/albea.webp",
+      "tankL": {
+        "default": 48,
+        "benzin": 48,
+        "dizel": 48
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "model": "doblo",
+      "modelName": "Doblo",
+      "generation": "D4 Combi Facelift",
+      "slug": "doblo-d4",
+      "minYear": 2015,
+      "maxYear": 2022,
+      "plate": "DOBLO",
+      "image": "ikinci-el/fiat/doblo-d4.webp",
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "model": "doblo",
+      "modelName": "Doblo",
+      "generation": "D5 (K9)",
+      "slug": "doblo-d5",
+      "minYear": 2023,
+      "maxYear": 2025,
+      "plate": "DOBLO",
+      "image": "ikinci-el/fiat/doblo-d5.webp",
+      "tankL": {
+        "default": 53,
+        "dizel": 53
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "model": "ducato",
+      "modelName": "Ducato",
+      "generation": "Series 7",
+      "slug": "ducato",
+      "minYear": 2015,
+      "maxYear": 2024,
+      "plate": "DUCATO",
+      "image": "ikinci-el/fiat/ducato.webp",
+      "tankL": {
+        "default": 75,
+        "dizel": 75
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "model": "egea",
+      "modelName": "Egea Hatchback",
+      "generation": "Facelift HB",
+      "slug": "egea-hb",
+      "minYear": 2016,
+      "maxYear": 2023,
+      "plate": "EGEA",
+      "image": "ikinci-el/fiat/egea-hb.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "model": "fiorino",
+      "modelName": "Fiorino",
+      "generation": "Combi Facelift",
+      "slug": "fiorino",
+      "minYear": 2016,
+      "maxYear": 2023,
+      "plate": "FIORINO",
+      "image": "ikinci-el/fiat/fiorino.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "model": "linea",
+      "modelName": "Linea",
+      "generation": "Facelift (Yeni Linea)",
+      "slug": "linea",
+      "minYear": 2007,
+      "maxYear": 2018,
+      "plate": "LINEA",
+      "image": "ikinci-el/fiat/linea.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "model": "palio",
+      "modelName": "Palio",
+      "generation": "Sole Mk3 Facelift",
+      "slug": "palio",
+      "minYear": 1998,
+      "maxYear": 2011,
+      "plate": "PALIO",
+      "image": "ikinci-el/fiat/palio.webp",
+      "tankL": {
+        "default": 48,
+        "benzin": 48,
+        "dizel": 48
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "model": "punto",
+      "modelName": "Punto",
+      "generation": "Evo / Facelift",
+      "slug": "punto",
+      "minYear": 2010,
+      "maxYear": 2017,
+      "plate": "PUNTO",
+      "image": "ikinci-el/fiat/punto.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "model": "tempra",
+      "modelName": "Tempra",
+      "generation": "SX Sedan",
+      "slug": "tempra",
+      "minYear": 1991,
+      "maxYear": 1999,
+      "plate": "TEMPRA",
+      "image": "ikinci-el/fiat/tempra.webp",
+      "tankL": {
+        "default": 63,
+        "benzin": 63
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "model": "uno",
+      "modelName": "Uno",
+      "generation": "70S (Mk2 Facelift)",
+      "slug": "uno",
+      "minYear": 1994,
+      "maxYear": 2000,
+      "plate": "UNO",
+      "image": "ikinci-el/fiat/uno.webp",
+      "tankL": {
+        "default": 42,
+        "benzin": 42,
+        "dizel": 42
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "model": "fiesta",
+      "modelName": "Fiesta",
+      "generation": "Mk7.5 Facelift",
+      "slug": "fiesta-mk7",
+      "minYear": 2013,
+      "maxYear": 2017,
+      "plate": "FIESTA",
+      "image": "ikinci-el/ford/fiesta-mk7.webp",
+      "tankL": {
+        "default": 42,
+        "benzin": 42,
+        "dizel": 40
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "model": "fiesta",
+      "modelName": "Fiesta",
+      "generation": "Mk8",
+      "slug": "fiesta",
+      "minYear": 2018,
+      "maxYear": 2023,
+      "plate": "FIESTA",
+      "image": "ikinci-el/ford/fiesta.webp",
+      "tankL": {
+        "default": 42,
+        "hibrit": 42
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "model": "focus",
+      "modelName": "Focus",
+      "generation": "Mk2.5 Facelift Sedan",
+      "slug": "focus-mk2",
+      "minYear": 2005,
+      "maxYear": 2011,
+      "plate": "FOCUS",
+      "image": "ikinci-el/ford/focus-mk2.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 53
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "model": "focus",
+      "modelName": "Focus",
+      "generation": "Mk3.5 Sedan",
+      "slug": "focus-mk3-sedan",
+      "minYear": 2015,
+      "maxYear": 2018,
+      "plate": "FOCUS",
+      "image": "ikinci-el/ford/focus-mk3-sedan.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 53
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "model": "focus",
+      "modelName": "Focus",
+      "generation": "Mk4.5 Hatchback",
+      "slug": "focus-mk4-hb",
+      "minYear": 2019,
+      "maxYear": 2024,
+      "plate": "FOCUS",
+      "image": "ikinci-el/ford/focus-mk4-hb.webp",
+      "tankL": {
+        "default": 52,
+        "dizel": 52,
+        "hibrit": 52
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "model": "mondeo",
+      "modelName": "Mondeo",
+      "generation": "Mk5 Facelift",
+      "slug": "mondeo-mk5",
+      "minYear": 2015,
+      "maxYear": 2021,
+      "plate": "MONDEO",
+      "image": "ikinci-el/ford/mondeo-mk5.webp",
+      "tankL": {
+        "default": 62.5,
+        "benzin": 62.5,
+        "dizel": 62.5,
+        "hibrit": 51
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "model": "ranger",
+      "modelName": "Ranger",
+      "generation": "T6 Wildtrak",
+      "slug": "ranger",
+      "minYear": 2016,
+      "maxYear": 2024,
+      "plate": "RANGER",
+      "image": "ikinci-el/ford/ranger.webp",
+      "tankL": {
+        "default": 80,
+        "dizel": 80,
+        "phev": 80
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "model": "tourneo-courier",
+      "modelName": "Tourneo Courier",
+      "generation": "Mk1 Facelift",
+      "slug": "tourneo-courier-mk1",
+      "minYear": 2014,
+      "maxYear": 2023,
+      "plate": "COURIER",
+      "image": "ikinci-el/ford/tourneo-courier-mk1.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "model": "tourneo-custom",
+      "modelName": "Tourneo Custom",
+      "generation": "Mk1 Facelift",
+      "slug": "tourneo-custom",
+      "minYear": 2013,
+      "maxYear": 2023,
+      "plate": "CUSTOM",
+      "image": "ikinci-el/ford/tourneo-custom.webp",
+      "tankL": {
+        "default": 70,
+        "dizel": 70,
+        "hibrit": 70
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "model": "transit",
+      "modelName": "Transit",
+      "generation": "Mk8 Facelift",
+      "slug": "transit",
+      "minYear": 2014,
+      "maxYear": 2024,
+      "plate": "TRANSIT",
+      "image": "ikinci-el/ford/transit.webp",
+      "tankL": {
+        "default": 80,
+        "dizel": 80
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "model": "transit-connect",
+      "modelName": "Transit Connect",
+      "generation": "Mk1 Facelift",
+      "slug": "transit-connect",
+      "minYear": 2003,
+      "maxYear": 2014,
+      "plate": "CONNECT",
+      "image": "ikinci-el/ford/transit-connect.webp",
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "honda",
+      "brandName": "Honda",
+      "model": "city",
+      "modelName": "City",
+      "generation": "GN Sedan",
+      "slug": "city",
+      "minYear": 2021,
+      "maxYear": 2024,
+      "plate": "CITY",
+      "image": "ikinci-el/honda/city.webp",
+      "tankL": {
+        "default": 40,
+        "benzin": 40
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "honda",
+      "brandName": "Honda",
+      "model": "civic",
+      "modelName": "Civic",
+      "generation": "ES7 Facelift Sedan",
+      "slug": "civic-es7",
+      "minYear": 2001,
+      "maxYear": 2006,
+      "plate": "CIVIC",
+      "image": "ikinci-el/honda/civic-es7.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "honda",
+      "brandName": "Honda",
+      "model": "civic",
+      "modelName": "Civic",
+      "generation": "FD6 Facelift Sedan",
+      "slug": "civic-fd6",
+      "minYear": 2007,
+      "maxYear": 2011,
+      "plate": "CIVIC",
+      "image": "ikinci-el/honda/civic-fd6.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "honda",
+      "brandName": "Honda",
+      "model": "civic",
+      "modelName": "Civic",
+      "generation": "FB7 Facelift Sedan",
+      "slug": "civic-fb7",
+      "minYear": 2012,
+      "maxYear": 2016,
+      "plate": "CIVIC",
+      "image": "ikinci-el/honda/civic-fb7.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "honda",
+      "brandName": "Honda",
+      "model": "civic",
+      "modelName": "Civic",
+      "generation": "FC5 Sedan",
+      "slug": "civic-fc5",
+      "minYear": 2016,
+      "maxYear": 2021,
+      "plate": "CIVIC",
+      "image": "ikinci-el/honda/civic-fc5.webp",
+      "tankL": {
+        "default": 47,
+        "benzin": 47,
+        "dizel": 47
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "honda",
+      "brandName": "Honda",
+      "model": "civic",
+      "modelName": "Civic",
+      "generation": "FE Sedan (11. Nesil)",
+      "slug": "civic-fe",
+      "minYear": 2022,
+      "maxYear": 2025,
+      "plate": "CIVIC",
+      "image": "ikinci-el/honda/civic-fe.webp",
+      "tankL": {
+        "default": 47,
+        "benzin": 47,
+        "hibrit": 40
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "honda",
+      "brandName": "Honda",
+      "model": "jazz",
+      "modelName": "Jazz",
+      "generation": "GK Facelift",
+      "slug": "jazz-gk",
+      "minYear": 2015,
+      "maxYear": 2020,
+      "plate": "JAZZ",
+      "image": "ikinci-el/honda/jazz-gk.webp",
+      "tankL": {
+        "default": 40,
+        "benzin": 40
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "model": "accent",
+      "modelName": "Accent",
+      "generation": "Admire (LC2 Facelift)",
+      "slug": "accent-admire",
+      "minYear": 2000,
+      "maxYear": 2006,
+      "plate": "ACCENT",
+      "image": "ikinci-el/hyundai/accent-admire.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "model": "accent-blue",
+      "modelName": "Accent Blue",
+      "generation": "RB Facelift",
+      "slug": "accent-blue",
+      "minYear": 2011,
+      "maxYear": 2018,
+      "plate": "ACCENT BLUE",
+      "image": "ikinci-el/hyundai/accent-blue.webp",
+      "tankL": {
+        "default": 43,
+        "benzin": 43,
+        "dizel": 43
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "model": "accent-era",
+      "modelName": "Accent Era",
+      "generation": "MC Facelift",
+      "slug": "accent-era",
+      "minYear": 2006,
+      "maxYear": 2012,
+      "plate": "ACCENT ERA",
+      "image": "ikinci-el/hyundai/accent-era.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "model": "elantra",
+      "modelName": "Elantra",
+      "generation": "AD Facelift",
+      "slug": "elantra",
+      "minYear": 2016,
+      "maxYear": 2020,
+      "plate": "ELANTRA",
+      "image": "ikinci-el/hyundai/elantra.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "model": "getz",
+      "modelName": "Getz",
+      "generation": "Facelift Hatchback",
+      "slug": "getz",
+      "minYear": 2003,
+      "maxYear": 2011,
+      "plate": "GETZ",
+      "image": "ikinci-el/hyundai/getz.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "model": "i10",
+      "modelName": "i10",
+      "generation": "IA Facelift",
+      "slug": "i10-ia",
+      "minYear": 2014,
+      "maxYear": 2023,
+      "plate": "i10",
+      "image": "ikinci-el/hyundai/i10-ia.webp",
+      "tankL": {
+        "default": 40,
+        "benzin": 40
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "model": "i20",
+      "modelName": "i20",
+      "generation": "GB Facelift",
+      "slug": "i20-gb",
+      "minYear": 2015,
+      "maxYear": 2020,
+      "plate": "i20",
+      "image": "ikinci-el/hyundai/i20-gb.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "model": "i30",
+      "modelName": "i30",
+      "generation": "GD Facelift",
+      "slug": "i30-gd",
+      "minYear": 2012,
+      "maxYear": 2017,
+      "plate": "i30",
+      "image": "ikinci-el/hyundai/i30-gd.webp",
+      "tankL": {
+        "default": 53,
+        "benzin": 53,
+        "dizel": 53
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "model": "ix35",
+      "modelName": "ix35",
+      "generation": "LM Facelift",
+      "slug": "ix35",
+      "minYear": 2010,
+      "maxYear": 2015,
+      "plate": "ix35",
+      "image": "ikinci-el/hyundai/ix35.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 58
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "model": "tucson",
+      "modelName": "Tucson",
+      "generation": "TL Facelift",
+      "slug": "tucson-tl",
+      "minYear": 2015,
+      "maxYear": 2020,
+      "plate": "TUCSON",
+      "image": "ikinci-el/hyundai/tucson-tl.webp",
+      "tankL": {
+        "default": 62,
+        "benzin": 62,
+        "dizel": 62
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "kia",
+      "brandName": "Kia",
+      "model": "ceed",
+      "modelName": "Ceed",
+      "generation": "CD Hatchback",
+      "slug": "ceed",
+      "minYear": 2018,
+      "maxYear": 2023,
+      "plate": "CEED",
+      "image": "ikinci-el/kia/ceed.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "hibrit": 50,
+        "dizel": 50,
+        "phev": 37
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "kia",
+      "brandName": "Kia",
+      "model": "rio",
+      "modelName": "Rio",
+      "generation": "YB Facelift",
+      "slug": "rio",
+      "minYear": 2017,
+      "maxYear": 2023,
+      "plate": "RIO",
+      "image": "ikinci-el/kia/rio.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "kia",
+      "brandName": "Kia",
+      "model": "sportage",
+      "modelName": "Sportage",
+      "generation": "QL Facelift",
+      "slug": "sportage-ql",
+      "minYear": 2016,
+      "maxYear": 2021,
+      "plate": "SPORTAGE",
+      "image": "ikinci-el/kia/sportage-ql.webp",
+      "tankL": {
+        "default": 62,
+        "benzin": 62,
+        "dizel": 62
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "model": "a-serisi",
+      "modelName": "A-Serisi",
+      "generation": "W176 Facelift",
+      "slug": "a-serisi-w176",
+      "minYear": 2013,
+      "maxYear": 2018,
+      "plate": "A 180",
+      "image": "ikinci-el/mercedes-benz/a-serisi-w176.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "model": "c-serisi",
+      "modelName": "C-Serisi",
+      "generation": "W203 Facelift",
+      "slug": "c-serisi-w203",
+      "minYear": 2001,
+      "maxYear": 2007,
+      "plate": "C 200",
+      "image": "ikinci-el/mercedes-benz/c-serisi-w203.webp",
+      "tankL": {
+        "default": 62,
+        "benzin": 62,
+        "dizel": 62
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "model": "c-serisi",
+      "modelName": "C-Serisi",
+      "generation": "W204 Facelift",
+      "slug": "c-serisi-w204",
+      "minYear": 2011,
+      "maxYear": 2014,
+      "plate": "C 180",
+      "image": "ikinci-el/mercedes-benz/c-serisi-w204.webp",
+      "tankL": {
+        "default": 66,
+        "benzin": 66,
+        "dizel": 66
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "model": "c-serisi",
+      "modelName": "C-Serisi",
+      "generation": "W205 Facelift",
+      "slug": "c-serisi-w205",
+      "minYear": 2015,
+      "maxYear": 2021,
+      "plate": "C 200",
+      "image": "ikinci-el/mercedes-benz/c-serisi-w205.webp",
+      "tankL": {
+        "default": 66,
+        "benzin": 66,
+        "dizel": 66
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "model": "cla",
+      "modelName": "CLA",
+      "generation": "C117 Facelift",
+      "slug": "cla-c117",
+      "minYear": 2014,
+      "maxYear": 2019,
+      "plate": "CLA 200",
+      "image": "ikinci-el/mercedes-benz/cla-c117.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "model": "e-serisi",
+      "modelName": "E-Serisi",
+      "generation": "W211 Facelift",
+      "slug": "e-serisi-w211",
+      "minYear": 2003,
+      "maxYear": 2009,
+      "plate": "E 200",
+      "image": "ikinci-el/mercedes-benz/e-serisi-w211.webp",
+      "tankL": {
+        "default": 65,
+        "benzin": 65,
+        "dizel": 65
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "model": "e-serisi",
+      "modelName": "E-Serisi",
+      "generation": "W212 Facelift",
+      "slug": "e-serisi-w212",
+      "minYear": 2010,
+      "maxYear": 2016,
+      "plate": "E 250",
+      "image": "ikinci-el/mercedes-benz/e-serisi-w212.webp",
+      "tankL": {
+        "default": 59,
+        "benzin": 59,
+        "dizel": 59
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "model": "e-serisi",
+      "modelName": "E-Serisi",
+      "generation": "W213",
+      "slug": "e-serisi-w213",
+      "minYear": 2016,
+      "maxYear": 2023,
+      "plate": "E 200",
+      "image": "ikinci-el/mercedes-benz/e-serisi-w213.webp",
+      "tankL": {
+        "default": 66,
+        "benzin": 66,
+        "dizel": 66
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "model": "sprinter",
+      "modelName": "Sprinter",
+      "generation": "W907 Tourer",
+      "slug": "sprinter",
+      "minYear": 2018,
+      "maxYear": 2024,
+      "plate": "SPRINTER",
+      "image": "ikinci-el/mercedes-benz/sprinter.webp",
+      "tankL": {
+        "default": 70,
+        "dizel": 70
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "model": "vito",
+      "modelName": "Vito",
+      "generation": "W447 Facelift",
+      "slug": "vito-w447",
+      "minYear": 2015,
+      "maxYear": 2023,
+      "plate": "VITO",
+      "image": "ikinci-el/mercedes-benz/vito-w447.webp",
+      "tankL": {
+        "default": 70,
+        "dizel": 70
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mitsubishi",
+      "brandName": "Mitsubishi",
+      "model": "l200",
+      "modelName": "L200",
+      "generation": "Series 6 Facelift",
+      "slug": "l200",
+      "minYear": 2016,
+      "maxYear": 2023,
+      "plate": "L200",
+      "image": "ikinci-el/mitsubishi/l200.webp",
+      "tankL": {
+        "default": 75,
+        "dizel": 75
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "nissan",
+      "brandName": "Nissan",
+      "model": "micra",
+      "modelName": "Micra",
+      "generation": "K13 Facelift",
+      "slug": "micra-k13",
+      "minYear": 2011,
+      "maxYear": 2017,
+      "plate": "MICRA",
+      "image": "ikinci-el/nissan/micra-k13.webp",
+      "tankL": {
+        "default": 41,
+        "benzin": 41
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "nissan",
+      "brandName": "Nissan",
+      "model": "qashqai",
+      "modelName": "Qashqai",
+      "generation": "J10 Facelift",
+      "slug": "qashqai-j10",
+      "minYear": 2007,
+      "maxYear": 2013,
+      "plate": "QASHQAI",
+      "image": "ikinci-el/nissan/qashqai-j10.webp",
+      "tankL": {
+        "default": 65,
+        "benzin": 65,
+        "dizel": 65
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "nissan",
+      "brandName": "Nissan",
+      "model": "qashqai",
+      "modelName": "Qashqai",
+      "generation": "J11 Facelift",
+      "slug": "qashqai-j11",
+      "minYear": 2014,
+      "maxYear": 2021,
+      "plate": "QASHQAI",
+      "image": "ikinci-el/nissan/qashqai-j11.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "hibrit": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "model": "astra",
+      "modelName": "Astra",
+      "generation": "G Classic Sedan",
+      "slug": "astra-g",
+      "minYear": 1999,
+      "maxYear": 2009,
+      "plate": "ASTRA",
+      "image": "ikinci-el/opel/astra-g.webp",
+      "tankL": {
+        "default": 52,
+        "benzin": 52,
+        "dizel": 52
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "model": "astra",
+      "modelName": "Astra",
+      "generation": "Astra H Hatchback",
+      "slug": "astra-h",
+      "minYear": 2004,
+      "maxYear": 2013,
+      "plate": "ASTRA",
+      "image": "ikinci-el/opel/astra-h.webp",
+      "tankL": {
+        "default": 52,
+        "benzin": 52,
+        "dizel": 52
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "model": "astra",
+      "modelName": "Astra",
+      "generation": "Astra J Sedan",
+      "slug": "astra-j-sedan",
+      "minYear": 2012,
+      "maxYear": 2020,
+      "plate": "ASTRA",
+      "image": "ikinci-el/opel/astra-j-sedan.webp",
+      "tankL": {
+        "default": 56,
+        "benzin": 56,
+        "dizel": 56
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "model": "astra",
+      "modelName": "Astra",
+      "generation": "Astra K Facelift",
+      "slug": "astra-k",
+      "minYear": 2016,
+      "maxYear": 2021,
+      "plate": "ASTRA",
+      "image": "ikinci-el/opel/astra-k.webp",
+      "tankL": {
+        "default": 48,
+        "benzin": 48,
+        "dizel": 48
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "model": "corsa",
+      "modelName": "Corsa",
+      "generation": "C Facelift",
+      "slug": "corsa-c",
+      "minYear": 2001,
+      "maxYear": 2006,
+      "plate": "CORSA",
+      "image": "ikinci-el/opel/corsa-c.webp",
+      "tankL": {
+        "default": 44,
+        "benzin": 44,
+        "dizel": 44
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "model": "corsa",
+      "modelName": "Corsa",
+      "generation": "Corsa D Facelift",
+      "slug": "corsa-d",
+      "minYear": 2007,
+      "maxYear": 2014,
+      "plate": "CORSA",
+      "image": "ikinci-el/opel/corsa-d.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "model": "corsa",
+      "modelName": "Corsa",
+      "generation": "Corsa E",
+      "slug": "corsa-e",
+      "minYear": 2015,
+      "maxYear": 2019,
+      "plate": "CORSA",
+      "image": "ikinci-el/opel/corsa-e.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "model": "crossland",
+      "modelName": "Crossland",
+      "generation": "P17 Vizor Facelift",
+      "slug": "crossland",
+      "minYear": 2018,
+      "maxYear": 2023,
+      "plate": "CROSSLAND",
+      "image": "ikinci-el/opel/crossland.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "model": "insignia",
+      "modelName": "Insignia",
+      "generation": "Insignia A Facelift",
+      "slug": "insignia-a",
+      "minYear": 2009,
+      "maxYear": 2016,
+      "plate": "INSIGNIA",
+      "image": "ikinci-el/opel/insignia-a.webp",
+      "tankL": {
+        "default": 70,
+        "benzin": 70,
+        "dizel": 70
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "model": "insignia",
+      "modelName": "Insignia",
+      "generation": "Insignia B Grand Sport FL",
+      "slug": "insignia-b",
+      "minYear": 2017,
+      "maxYear": 2022,
+      "plate": "INSIGNIA",
+      "image": "ikinci-el/opel/insignia-b.webp",
+      "tankL": {
+        "default": 62,
+        "benzin": 62,
+        "dizel": 62
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "model": "vectra",
+      "modelName": "Vectra",
+      "generation": "Vectra C Facelift",
+      "slug": "vectra-c",
+      "minYear": 2003,
+      "maxYear": 2008,
+      "plate": "VECTRA",
+      "image": "ikinci-el/opel/vectra-c.webp",
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "model": "2008",
+      "modelName": "2008",
+      "generation": "Mk1 Facelift",
+      "slug": "2008-mk1",
+      "minYear": 2013,
+      "maxYear": 2019,
+      "plate": "2008",
+      "image": "ikinci-el/peugeot/2008-mk1.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "model": "206",
+      "modelName": "206",
+      "generation": "5-Door Hatchback",
+      "slug": "206",
+      "minYear": 1999,
+      "maxYear": 2010,
+      "plate": "206",
+      "image": "ikinci-el/peugeot/206.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "model": "207",
+      "modelName": "207",
+      "generation": "Facelift Hatchback",
+      "slug": "207",
+      "minYear": 2006,
+      "maxYear": 2012,
+      "plate": "207",
+      "image": "ikinci-el/peugeot/207.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "model": "208",
+      "modelName": "208",
+      "generation": "Mk1 Facelift",
+      "slug": "208-mk1",
+      "minYear": 2012,
+      "maxYear": 2019,
+      "plate": "208",
+      "image": "ikinci-el/peugeot/208-mk1.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "model": "3008",
+      "modelName": "3008",
+      "generation": "Mk2 Facelift",
+      "slug": "3008-mk2",
+      "minYear": 2017,
+      "maxYear": 2023,
+      "plate": "3008",
+      "image": "ikinci-el/peugeot/3008-mk2.webp",
+      "tankL": {
+        "default": 53,
+        "benzin": 53,
+        "dizel": 53,
+        "phev": 43
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "model": "301",
+      "modelName": "301",
+      "generation": "Facelift",
+      "slug": "301",
+      "minYear": 2013,
+      "maxYear": 2021,
+      "plate": "301",
+      "image": "ikinci-el/peugeot/301.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "model": "307",
+      "modelName": "307",
+      "generation": "Phase 2 Facelift",
+      "slug": "307",
+      "minYear": 2002,
+      "maxYear": 2008,
+      "plate": "307",
+      "image": "ikinci-el/peugeot/307.webp",
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "model": "308",
+      "modelName": "308",
+      "generation": "T9 Mk2 Facelift",
+      "slug": "308-mk2",
+      "minYear": 2014,
+      "maxYear": 2021,
+      "plate": "308",
+      "image": "ikinci-el/peugeot/308-mk2.webp",
+      "tankL": {
+        "default": 53,
+        "benzin": 53,
+        "dizel": 53
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "model": "508",
+      "modelName": "508",
+      "generation": "Mk2 Fastback",
+      "slug": "508-mk2",
+      "minYear": 2019,
+      "maxYear": 2024,
+      "plate": "508",
+      "image": "ikinci-el/peugeot/508-mk2.webp",
+      "tankL": {
+        "default": 62,
+        "benzin": 62,
+        "dizel": 55,
+        "phev": 43
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "model": "partner",
+      "modelName": "Partner Tepee",
+      "generation": "Mk2 Facelift",
+      "slug": "partner-tepee",
+      "minYear": 2009,
+      "maxYear": 2018,
+      "plate": "PARTNER",
+      "image": "ikinci-el/peugeot/partner-tepee.webp",
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "model": "rifter",
+      "modelName": "Rifter",
+      "generation": "Mk1 (K9)",
+      "slug": "rifter",
+      "minYear": 2019,
+      "maxYear": 2024,
+      "plate": "RIFTER",
+      "image": "ikinci-el/peugeot/rifter.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 60,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "model": "broadway",
+      "modelName": "9 Broadway",
+      "generation": "RNi Facelift",
+      "slug": "broadway",
+      "minYear": 1986,
+      "maxYear": 2000,
+      "plate": "BROADWAY",
+      "image": "ikinci-el/renault/broadway.webp",
+      "tankL": {
+        "default": 47,
+        "benzin": 47
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "model": "clio",
+      "modelName": "Clio",
+      "generation": "Clio 2 Phase 2",
+      "slug": "clio-2",
+      "minYear": 1998,
+      "maxYear": 2006,
+      "plate": "CLIO",
+      "image": "ikinci-el/renault/clio-2.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "model": "clio",
+      "modelName": "Clio",
+      "generation": "Clio 3 Phase 2",
+      "slug": "clio-3",
+      "minYear": 2006,
+      "maxYear": 2012,
+      "plate": "CLIO",
+      "image": "ikinci-el/renault/clio-3.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "model": "clio",
+      "modelName": "Clio",
+      "generation": "Clio 4 Phase 2",
+      "slug": "clio-4",
+      "minYear": 2013,
+      "maxYear": 2019,
+      "plate": "CLIO",
+      "image": "ikinci-el/renault/clio-4.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "model": "fluence",
+      "modelName": "Fluence",
+      "generation": "Phase 2 Facelift",
+      "slug": "fluence",
+      "minYear": 2009,
+      "maxYear": 2016,
+      "plate": "FLUENCE",
+      "image": "ikinci-el/renault/fluence.webp",
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "model": "kadjar",
+      "modelName": "Kadjar",
+      "generation": "Phase 2 Facelift",
+      "slug": "kadjar",
+      "minYear": 2015,
+      "maxYear": 2022,
+      "plate": "KADJAR",
+      "image": "ikinci-el/renault/kadjar.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "model": "kangoo",
+      "modelName": "Kangoo Multix",
+      "generation": "Mk2 Phase 2",
+      "slug": "kangoo-mk2",
+      "minYear": 2009,
+      "maxYear": 2021,
+      "plate": "KANGOO",
+      "image": "ikinci-el/renault/kangoo-mk2.webp",
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "model": "megane",
+      "modelName": "Megane",
+      "generation": "Megane 2 Phase 2 Sedan",
+      "slug": "megane-2",
+      "minYear": 2003,
+      "maxYear": 2009,
+      "plate": "MEGANE",
+      "image": "ikinci-el/renault/megane-2.webp",
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "model": "megane",
+      "modelName": "Megane",
+      "generation": "Megane 3 Phase 3 HB",
+      "slug": "megane-3",
+      "minYear": 2010,
+      "maxYear": 2015,
+      "plate": "MEGANE",
+      "image": "ikinci-el/renault/megane-3.webp",
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "model": "megane",
+      "modelName": "Megane",
+      "generation": "Megane 4 Phase 2 HB",
+      "slug": "megane-4-hb",
+      "minYear": 2016,
+      "maxYear": 2023,
+      "plate": "MEGANE",
+      "image": "ikinci-el/renault/megane-4-hb.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 45,
+        "phev": 39
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "model": "symbol",
+      "modelName": "Symbol",
+      "generation": "Phase 2 Facelift",
+      "slug": "symbol",
+      "minYear": 2013,
+      "maxYear": 2020,
+      "plate": "SYMBOL",
+      "image": "ikinci-el/renault/symbol.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "model": "talisman",
+      "modelName": "Talisman",
+      "generation": "Phase 2 Facelift",
+      "slug": "talisman",
+      "minYear": 2016,
+      "maxYear": 2022,
+      "plate": "TALISMAN",
+      "image": "ikinci-el/renault/talisman.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "model": "toros",
+      "modelName": "12 Toros",
+      "generation": "SW (Station Wagon)",
+      "slug": "toros",
+      "minYear": 1989,
+      "maxYear": 2000,
+      "plate": "TOROS",
+      "image": "ikinci-el/renault/toros.webp",
+      "tankL": {
+        "default": 47,
+        "benzin": 47
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "seat",
+      "brandName": "Seat",
+      "model": "ibiza",
+      "modelName": "Ibiza",
+      "generation": "Mk4 (6J Facelift)",
+      "slug": "ibiza-mk4",
+      "minYear": 2009,
+      "maxYear": 2017,
+      "plate": "IBIZA",
+      "image": "ikinci-el/seat/ibiza-mk4.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "seat",
+      "brandName": "Seat",
+      "model": "leon",
+      "modelName": "Leon",
+      "generation": "Mk3 5F Facelift",
+      "slug": "leon-mk3",
+      "minYear": 2013,
+      "maxYear": 2020,
+      "plate": "LEON",
+      "image": "ikinci-el/seat/leon-mk3.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "skoda",
+      "brandName": "Skoda",
+      "model": "fabia",
+      "modelName": "Fabia",
+      "generation": "Mk3 Facelift",
+      "slug": "fabia-mk3",
+      "minYear": 2015,
+      "maxYear": 2021,
+      "plate": "FABIA",
+      "image": "ikinci-el/skoda/fabia-mk3.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "skoda",
+      "brandName": "Skoda",
+      "model": "octavia",
+      "modelName": "Octavia",
+      "generation": "A7 Mk3 Facelift",
+      "slug": "octavia-a7",
+      "minYear": 2014,
+      "maxYear": 2020,
+      "plate": "OCTAVIA",
+      "image": "ikinci-el/skoda/octavia-a7.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "skoda",
+      "brandName": "Skoda",
+      "model": "superb",
+      "modelName": "Superb",
+      "generation": "B8 Facelift",
+      "slug": "superb-b8",
+      "minYear": 2016,
+      "maxYear": 2023,
+      "plate": "SUPERB",
+      "image": "ikinci-el/skoda/superb-b8.webp",
+      "tankL": {
+        "default": 66,
+        "benzin": 66,
+        "dizel": 66,
+        "phev": 53
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "tofas",
+      "brandName": "Tofaş",
+      "model": "kartal",
+      "modelName": "Kartal",
+      "generation": "SLX Station Wagon",
+      "slug": "kartal",
+      "minYear": 1993,
+      "maxYear": 2002,
+      "plate": "KARTAL",
+      "image": "ikinci-el/tofas/kartal.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "tofas",
+      "brandName": "Tofaş",
+      "model": "sahin",
+      "modelName": "Şahin",
+      "generation": "1.6 i.e.",
+      "slug": "sahin",
+      "minYear": 1990,
+      "maxYear": 2002,
+      "plate": "ŞAHİN",
+      "image": "ikinci-el/tofas/sahin.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "model": "auris",
+      "modelName": "Auris",
+      "generation": "E180 Facelift",
+      "slug": "auris",
+      "minYear": 2013,
+      "maxYear": 2018,
+      "plate": "AURIS",
+      "image": "ikinci-el/toyota/auris.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50,
+        "hibrit": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "model": "c-hr",
+      "modelName": "C-HR",
+      "generation": "Mk1 Facelift",
+      "slug": "c-hr-mk1",
+      "minYear": 2017,
+      "maxYear": 2023,
+      "plate": "C-HR",
+      "image": "ikinci-el/toyota/c-hr-mk1.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "hibrit": 43
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "model": "corolla",
+      "modelName": "Corolla",
+      "generation": "AE101 Efsane Kasa",
+      "slug": "corolla-ae101",
+      "minYear": 1993,
+      "maxYear": 1998,
+      "plate": "COROLLA",
+      "image": "ikinci-el/toyota/corolla-ae101.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "model": "corolla",
+      "modelName": "Corolla",
+      "generation": "E120 Facelift Sedan",
+      "slug": "corolla-e120",
+      "minYear": 2002,
+      "maxYear": 2007,
+      "plate": "COROLLA",
+      "image": "ikinci-el/toyota/corolla-e120.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "model": "corolla",
+      "modelName": "Corolla",
+      "generation": "E140/E150 Facelift",
+      "slug": "corolla-e140",
+      "minYear": 2007,
+      "maxYear": 2012,
+      "plate": "COROLLA",
+      "image": "ikinci-el/toyota/corolla-e140.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "model": "corolla",
+      "modelName": "Corolla",
+      "generation": "E170 Facelift",
+      "slug": "corolla-e170",
+      "minYear": 2013,
+      "maxYear": 2018,
+      "plate": "COROLLA",
+      "image": "ikinci-el/toyota/corolla-e170.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "model": "hilux",
+      "modelName": "Hilux",
+      "generation": "AN130 Facelift",
+      "slug": "hilux",
+      "minYear": 2016,
+      "maxYear": 2024,
+      "plate": "HILUX",
+      "image": "ikinci-el/toyota/hilux.webp",
+      "tankL": {
+        "default": 80,
+        "dizel": 80
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "model": "rav4",
+      "modelName": "RAV4",
+      "generation": "XA50 Hybrid",
+      "slug": "rav4-xa50",
+      "minYear": 2019,
+      "maxYear": 2024,
+      "plate": "RAV4",
+      "image": "ikinci-el/toyota/rav4-xa50.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "hibrit": 55,
+        "phev": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "model": "yaris",
+      "modelName": "Yaris",
+      "generation": "XP130 Facelift",
+      "slug": "yaris-xp130",
+      "minYear": 2012,
+      "maxYear": 2019,
+      "plate": "YARIS",
+      "image": "ikinci-el/toyota/yaris-xp130.webp",
+      "tankL": {
+        "default": 42,
+        "benzin": 42,
+        "hibrit": 36
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "bora",
+      "modelName": "Bora",
+      "generation": "Mk4 Sedan",
+      "slug": "bora",
+      "minYear": 1999,
+      "maxYear": 2005,
+      "plate": "BORA",
+      "image": "ikinci-el/volkswagen/bora.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "caddy",
+      "modelName": "Caddy",
+      "generation": "Mk4 (2K Facelift)",
+      "slug": "caddy-mk4",
+      "minYear": 2015,
+      "maxYear": 2020,
+      "plate": "CADDY",
+      "image": "ikinci-el/volkswagen/caddy-mk4.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "caddy",
+      "modelName": "Caddy",
+      "generation": "Mk5",
+      "slug": "caddy-mk5",
+      "minYear": 2021,
+      "maxYear": 2025,
+      "plate": "CADDY",
+      "image": "ikinci-el/volkswagen/caddy-mk5.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "cc",
+      "modelName": "CC",
+      "generation": "Passat CC Facelift",
+      "slug": "cc",
+      "minYear": 2012,
+      "maxYear": 2016,
+      "plate": "CC",
+      "image": "ikinci-el/volkswagen/cc.webp",
+      "tankL": {
+        "default": 70,
+        "benzin": 70,
+        "dizel": 70
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "golf",
+      "modelName": "Golf",
+      "generation": "Golf 4",
+      "slug": "golf-4",
+      "minYear": 1998,
+      "maxYear": 2003,
+      "plate": "GOLF",
+      "image": "ikinci-el/volkswagen/golf-4.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "golf",
+      "modelName": "Golf",
+      "generation": "Golf 5",
+      "slug": "golf-5",
+      "minYear": 2004,
+      "maxYear": 2008,
+      "plate": "GOLF",
+      "image": "ikinci-el/volkswagen/golf-5.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "golf",
+      "modelName": "Golf",
+      "generation": "Golf 6",
+      "slug": "golf-6",
+      "minYear": 2009,
+      "maxYear": 2012,
+      "plate": "GOLF",
+      "image": "ikinci-el/volkswagen/golf-6.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "golf",
+      "modelName": "Golf",
+      "generation": "Golf 7.5",
+      "slug": "golf-7",
+      "minYear": 2013,
+      "maxYear": 2020,
+      "plate": "GOLF",
+      "image": "ikinci-el/volkswagen/golf-7.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "jetta",
+      "modelName": "Jetta",
+      "generation": "Mk6 Facelift",
+      "slug": "jetta",
+      "minYear": 2011,
+      "maxYear": 2018,
+      "plate": "JETTA",
+      "image": "ikinci-el/volkswagen/jetta.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "passat",
+      "modelName": "Passat Variant",
+      "generation": "B3 Variant (Station Wagon)",
+      "slug": "passat-b3-variant",
+      "minYear": 1988,
+      "maxYear": 1993,
+      "plate": "PASSAT",
+      "image": "ikinci-el/volkswagen/passat-b3-variant.webp",
+      "tankL": {
+        "default": 70,
+        "dizel": 70,
+        "benzin": 70
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "passat",
+      "modelName": "Passat",
+      "generation": "B5.5 Sedan",
+      "slug": "passat-b5",
+      "minYear": 1997,
+      "maxYear": 2005,
+      "plate": "PASSAT",
+      "image": "ikinci-el/volkswagen/passat-b5.webp",
+      "tankL": {
+        "default": 62,
+        "benzin": 62,
+        "dizel": 62
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "passat",
+      "modelName": "Passat",
+      "generation": "B6 Sedan",
+      "slug": "passat-b6",
+      "minYear": 2006,
+      "maxYear": 2010,
+      "plate": "PASSAT",
+      "image": "ikinci-el/volkswagen/passat-b6.webp",
+      "tankL": {
+        "default": 70,
+        "benzin": 70,
+        "dizel": 70
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "passat",
+      "modelName": "Passat",
+      "generation": "B7 Sedan",
+      "slug": "passat-b7",
+      "minYear": 2011,
+      "maxYear": 2014,
+      "plate": "PASSAT",
+      "image": "ikinci-el/volkswagen/passat-b7.webp",
+      "tankL": {
+        "default": 70,
+        "benzin": 70,
+        "dizel": 70
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "passat",
+      "modelName": "Passat",
+      "generation": "B8.5 Sedan",
+      "slug": "passat-b8",
+      "minYear": 2015,
+      "maxYear": 2023,
+      "plate": "PASSAT",
+      "image": "ikinci-el/volkswagen/passat-b8.webp",
+      "tankL": {
+        "default": 66,
+        "benzin": 66,
+        "dizel": 66,
+        "phev": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "polo",
+      "modelName": "Polo",
+      "generation": "6R / 6C",
+      "slug": "polo-6r",
+      "minYear": 2010,
+      "maxYear": 2017,
+      "plate": "POLO",
+      "image": "ikinci-el/volkswagen/polo-6r.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "polo",
+      "modelName": "Polo",
+      "generation": "Mk6 (AW)",
+      "slug": "polo",
+      "minYear": 2018,
+      "maxYear": 2023,
+      "plate": "POLO",
+      "image": "ikinci-el/volkswagen/polo.webp",
+      "tankL": {
+        "default": 40,
+        "benzin": 40
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "scirocco",
+      "modelName": "Scirocco",
+      "generation": "Facelift Coupe",
+      "slug": "scirocco",
+      "minYear": 2009,
+      "maxYear": 2017,
+      "plate": "SCIROCCO",
+      "image": "ikinci-el/volkswagen/scirocco.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "tiguan",
+      "modelName": "Tiguan",
+      "generation": "Mk1 Facelift",
+      "slug": "tiguan-mk1",
+      "minYear": 2008,
+      "maxYear": 2016,
+      "plate": "TIGUAN",
+      "image": "ikinci-el/volkswagen/tiguan-mk1.webp",
+      "tankL": {
+        "default": 64,
+        "benzin": 64,
+        "dizel": 64
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "tiguan",
+      "modelName": "Tiguan",
+      "generation": "Mk2 Facelift",
+      "slug": "tiguan-mk2",
+      "minYear": 2016,
+      "maxYear": 2024,
+      "plate": "TIGUAN",
+      "image": "ikinci-el/volkswagen/tiguan-mk2.webp",
+      "tankL": {
+        "default": 58,
+        "benzin": 58,
+        "dizel": 58,
+        "phev": 45
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "model": "transporter",
+      "modelName": "Transporter",
+      "generation": "T6.1",
+      "slug": "transporter-t6",
+      "minYear": 2016,
+      "maxYear": 2024,
+      "plate": "TRANSPORTER",
+      "image": "ikinci-el/volkswagen/transporter-t6.webp",
+      "tankL": {
+        "default": 70,
+        "dizel": 70
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volvo",
+      "brandName": "Volvo",
+      "model": "s60",
+      "modelName": "S60",
+      "generation": "Mk2 Facelift",
+      "slug": "s60-mk2",
+      "minYear": 2014,
+      "maxYear": 2018,
+      "plate": "S60",
+      "image": "ikinci-el/volvo/s60-mk2.webp",
+      "tankL": {
+        "default": 67.5,
+        "benzin": 67.5,
+        "dizel": 67.5
+      },
+      "tankSource": "oem-verified"
+    }
+  ],
+  "zero": [
+    {
+      "brand": "alfa-romeo",
+      "brandName": "Alfa Romeo",
+      "slug": "junior-elettrica",
+      "modelName": "Junior Elettrica",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "alfa-romeo/junior-elettrica.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "alfa-romeo",
+      "brandName": "Alfa Romeo",
+      "slug": "junior-ibrida",
+      "modelName": "Junior Ibrida",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "alfa-romeo/junior-ibrida.webp",
+      "tankL": {
+        "default": 45,
+        "hibrit": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "alfa-romeo",
+      "brandName": "Alfa Romeo",
+      "slug": "tonale",
+      "modelName": "Tonale",
+      "fuels": [
+        "Dizel",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "alfa-romeo/tonale.webp",
+      "tankL": {
+        "default": 55,
+        "dizel": 55,
+        "hibrit": 55,
+        "phev": 42
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "alpine",
+      "brandName": "Alpine",
+      "slug": "a290",
+      "modelName": "A290",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "alpine/a290.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "a3-allstreet",
+      "modelName": "A3 allstreet",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/a3-allstreet.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "a3-sedan",
+      "modelName": "A3 Sedan",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/a3-sedan.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "a3-sportback",
+      "modelName": "A3 Sportback",
+      "fuels": [
+        "Benzin",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/a3-sportback.webp",
+      "tankL": {
+        "default": 45,
+        "phev": 40,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "a5-avant",
+      "modelName": "A5 Avant",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/a5-avant.webp",
+      "tankL": {
+        "default": 60,
+        "hibrit": 60,
+        "phev": 46
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "a5-sedan",
+      "modelName": "A5 Sedan",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/a5-sedan.webp",
+      "tankL": {
+        "default": 60,
+        "hibrit": 60,
+        "phev": 46
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "a6",
+      "modelName": "A6",
+      "fuels": [
+        "Dizel",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/a6.webp",
+      "tankL": {
+        "default": 63,
+        "hibrit": 63,
+        "dizel": 63
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "a6-avant",
+      "modelName": "A6 Avant",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/a6-avant.webp",
+      "tankL": {
+        "default": 63,
+        "hibrit": 63,
+        "dizel": 63
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "a6-avant-e-tron",
+      "modelName": "A6 Avant e-tron",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "audi/a6-avant-e-tron.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "a6-sedan",
+      "modelName": "A6 Sedan",
+      "fuels": [
+        "Benzin",
+        "Dizel",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/a6-sedan.webp",
+      "tankL": {
+        "default": 63,
+        "hibrit": 63,
+        "dizel": 63
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "a6-sportback-e-tron",
+      "modelName": "A6 Sportback e-tron",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "audi/a6-sportback-e-tron.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "a8-l",
+      "modelName": "A8 L",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/a8-l.webp",
+      "tankL": {
+        "default": 82,
+        "phev": 65,
+        "hibrit": 82
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "e-tron-gt",
+      "modelName": "e-tron GT",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "audi/e-tron-gt.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "q3",
+      "modelName": "Q3",
+      "fuels": [
+        "Benzin",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/q3.webp",
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 55,
+        "phev": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "q3-sportback",
+      "modelName": "Q3 Sportback",
+      "fuels": [
+        "Benzin",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/q3-sportback.webp",
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 55,
+        "phev": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "q4-e-tron",
+      "modelName": "Q4 e-tron",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "audi/q4-e-tron.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "q4-sportback-e-tron",
+      "modelName": "Q4 Sportback e-tron",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "audi/q4-sportback-e-tron.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "q5",
+      "modelName": "Q5",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/q5.webp",
+      "tankL": {
+        "default": 65,
+        "hibrit": 65,
+        "phev": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "q5-sportback",
+      "modelName": "Q5 Sportback",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/q5-sportback.webp",
+      "tankL": {
+        "default": 65,
+        "hibrit": 65,
+        "phev": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "q6-e-tron",
+      "modelName": "Q6 e-tron",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "audi/q6-e-tron.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "q6-sportback-e-tron",
+      "modelName": "Q6 Sportback e-tron",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "audi/q6-sportback-e-tron.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "q7",
+      "modelName": "Q7",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/q7.webp",
+      "tankL": {
+        "default": 85,
+        "phev": 75,
+        "benzin": 85,
+        "dizel": 75
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "q8",
+      "modelName": "Q8",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/q8.webp",
+      "tankL": {
+        "default": 85,
+        "hibrit": 85,
+        "phev": 75
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "rs-3-sedan",
+      "modelName": "RS 3 Sedan",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/rs-3-sedan.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "rs-3-sportback",
+      "modelName": "RS 3 Sportback",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/rs-3-sportback.webp",
+      "tankL": {
+        "default": 45,
+        "phev": 40,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "rs-5-avant",
+      "modelName": "RS 5 Avant",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/rs-5-avant.webp",
+      "tankL": {
+        "default": 60,
+        "hibrit": 60,
+        "phev": 46
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "rs-5-sedan",
+      "modelName": "RS 5 Sedan",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/rs-5-sedan.webp",
+      "tankL": {
+        "default": 60,
+        "hibrit": 60,
+        "phev": 46
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "rs-e-tron-gt",
+      "modelName": "RS e-tron GT",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "audi/rs-e-tron-gt.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "rs-q8",
+      "modelName": "RS Q8",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/rs-q8.webp",
+      "tankL": {
+        "default": 85,
+        "hibrit": 85,
+        "phev": 75
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "s-e-tron-gt",
+      "modelName": "S e-tron GT",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "audi/s-e-tron-gt.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "s3-sedan",
+      "modelName": "S3 Sedan",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/s3-sedan.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "s3-sportback",
+      "modelName": "S3 Sportback",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/s3-sportback.webp",
+      "tankL": {
+        "default": 45,
+        "phev": 40,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "s5-avant",
+      "modelName": "S5 Avant",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/s5-avant.webp",
+      "tankL": {
+        "default": 60,
+        "hibrit": 60,
+        "phev": 46
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "audi",
+      "brandName": "Audi",
+      "slug": "s5-sedan",
+      "modelName": "S5 Sedan",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "audi/s5-sedan.webp",
+      "tankL": {
+        "default": 60,
+        "hibrit": 60,
+        "phev": 46
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "1-serisi",
+      "modelName": "1 Serisi",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "bmw/1-serisi.webp",
+      "tankL": {
+        "default": 49,
+        "hibrit": 49,
+        "benzin": 49,
+        "dizel": 49
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "2-serisi-active-tourer",
+      "modelName": "2 Serisi Active Tourer",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "bmw/2-serisi-active-tourer.webp",
+      "tankL": {
+        "default": 51,
+        "benzin": 51,
+        "hibrit": 45,
+        "phev": 47
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "2-serisi-gran-coupe",
+      "modelName": "2 Serisi Gran Coupé",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "bmw/2-serisi-gran-coupe.webp",
+      "tankL": {
+        "default": 49,
+        "benzin": 49,
+        "hibrit": 49
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "3-serisi-sedan",
+      "modelName": "3 Serisi Sedan",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "bmw/3-serisi-sedan.webp",
+      "tankL": {
+        "default": 59,
+        "hibrit": 59
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "4-serisi-cabrio",
+      "modelName": "4 Serisi Cabrio",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "bmw/4-serisi-cabrio.webp",
+      "tankL": {
+        "default": 59,
+        "benzin": 59,
+        "dizel": 59
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "4-serisi-coupe",
+      "modelName": "4 Serisi Coupé",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "bmw/4-serisi-coupe.webp",
+      "tankL": {
+        "default": 59,
+        "benzin": 59,
+        "dizel": 59
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "4-serisi-gran-coupe",
+      "modelName": "4 Serisi Gran Coupé",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "bmw/4-serisi-gran-coupe.webp",
+      "tankL": {
+        "default": 59,
+        "benzin": 59,
+        "dizel": 59
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "5-serisi-sedan",
+      "modelName": "5 Serisi Sedan",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "bmw/5-serisi-sedan.webp",
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60,
+        "hibrit": 60,
+        "phev": 60
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "7-serisi-sedan",
+      "modelName": "7 Serisi Sedan",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "bmw/7-serisi-sedan.webp",
+      "tankL": {
+        "default": 74,
+        "phev": 65,
+        "hibrit": 74
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "i4",
+      "modelName": "i4",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "bmw/i4.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "i5-sedan",
+      "modelName": "i5 Sedan",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "bmw/i5-sedan.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "i5-touring",
+      "modelName": "i5 Touring",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "bmw/i5-touring.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "i7-sedan",
+      "modelName": "i7 Sedan",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "bmw/i7-sedan.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "ix",
+      "modelName": "iX",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "bmw/ix.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "ix1",
+      "modelName": "iX1",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "bmw/ix1.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "ix2",
+      "modelName": "iX2",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "bmw/ix2.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "m-modelleri",
+      "modelName": "M Modelleri",
+      "fuels": [
+        "Benzin",
+        "Elektrik",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "bmw/m-modelleri.webp",
+      "tankL": {
+        "default": 59,
+        "benzin": 59,
+        "phev": 60
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "x1",
+      "modelName": "X1",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "bmw/x1.webp",
+      "tankL": {
+        "default": 54,
+        "hibrit": 45,
+        "benzin": 54
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "x2",
+      "modelName": "X2",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "bmw/x2.webp",
+      "tankL": {
+        "default": 54,
+        "hibrit": 54
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "x3",
+      "modelName": "X3",
+      "fuels": [
+        "Elektrik",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "bmw/x3.webp",
+      "tankL": {
+        "default": 65,
+        "hibrit": 65
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "x5",
+      "modelName": "X5",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "bmw/x5.webp",
+      "tankL": {
+        "default": 83,
+        "hibrit": 83,
+        "phev": 63
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "x6",
+      "modelName": "X6",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "bmw/x6.webp",
+      "tankL": {
+        "default": 83,
+        "hibrit": 83
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "bmw",
+      "brandName": "BMW",
+      "slug": "x7",
+      "modelName": "X7",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "bmw/x7.webp",
+      "tankL": {
+        "default": 83,
+        "hibrit": 83
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "byd",
+      "brandName": "BYD",
+      "slug": "byd-seal",
+      "modelName": "BYD SEAL",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": null,
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "byd",
+      "brandName": "BYD",
+      "slug": "byd-tang",
+      "modelName": "BYD TANG",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": null,
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "chery",
+      "brandName": "Chery",
+      "slug": "tiggo-7",
+      "modelName": "TIGGO 7",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "chery/tiggo-7.webp",
+      "tankL": {
+        "default": 51,
+        "benzin": 51
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "chery",
+      "brandName": "Chery",
+      "slug": "tiggo-8",
+      "modelName": "TIGGO 8",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "chery/tiggo-8.webp",
+      "tankL": {
+        "default": 57,
+        "benzin": 57
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroën",
+      "slug": "ami",
+      "modelName": "Ami",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "citroen/ami.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroën",
+      "slug": "berlingo",
+      "modelName": "Berlingo",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 50,
+        "dizel": 50,
+        "phev": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroën",
+      "slug": "berlingo-van",
+      "modelName": "Berlingo Van",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 50,
+        "dizel": 50,
+        "phev": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroën",
+      "slug": "c3-aircross",
+      "modelName": "C3 Aircross",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "citroen/c3-aircross.webp",
+      "tankL": {
+        "default": 44,
+        "benzin": 44,
+        "hibrit": 44
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroën",
+      "slug": "c4",
+      "modelName": "C4",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "citroen/c4.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "hibrit": 44
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroën",
+      "slug": "c4-x",
+      "modelName": "C4 X",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "citroen/c4-x.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "hibrit": 44
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroën",
+      "slug": "c5-aircross",
+      "modelName": "C5 Aircross",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "citroen/c5-aircross.webp",
+      "tankL": {
+        "default": 55,
+        "hibrit": 55,
+        "phev": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroën",
+      "slug": "e-c3",
+      "modelName": "ë-C3",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "citroen/e-c3.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroën",
+      "slug": "e-c4",
+      "modelName": "ë-C4",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "citroen/e-c4.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroën",
+      "slug": "e-c4-x",
+      "modelName": "ë-C4 X",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "citroen/e-c4-x.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroën",
+      "slug": "jumper",
+      "modelName": "Jumper",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 90,
+        "dizel": 90
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroën",
+      "slug": "jumpy-kamyonet",
+      "modelName": "Jumpy Kamyonet",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 70,
+        "dizel": 70,
+        "phev": 70
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroën",
+      "slug": "jumpy-van",
+      "modelName": "Jumpy Van",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 70,
+        "dizel": 70,
+        "phev": 70
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "citroen",
+      "brandName": "Citroën",
+      "slug": "spacetourer",
+      "modelName": "Spacetourer",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 70,
+        "dizel": 70,
+        "phev": 70
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "cupra",
+      "brandName": "Cupra",
+      "slug": "formentor",
+      "modelName": "Formentor",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "cupra/formentor.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 50,
+        "hibrit": 50,
+        "phev": 40
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "cupra",
+      "brandName": "Cupra",
+      "slug": "leon",
+      "modelName": "Leon",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "cupra/leon.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "dizel": 50,
+        "hibrit": 45,
+        "phev": 40
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "cupra",
+      "brandName": "Cupra",
+      "slug": "terramar",
+      "modelName": "Terramar",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "cupra/terramar.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "hibrit": 55,
+        "phev": 45
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "dacia",
+      "brandName": "Dacia",
+      "slug": "striker",
+      "modelName": "STRIKER",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "dacia/striker.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "hibrit": 50,
+        "lpg": 51.2
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "dacia",
+      "brandName": "Dacia",
+      "slug": "yeni-jogger",
+      "modelName": "YENİ JOGGER",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "dacia/yeni-jogger.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "hibrit": 50,
+        "lpg": 40
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "dacia",
+      "brandName": "Dacia",
+      "slug": "yeni-logan",
+      "modelName": "YENİ LOGAN",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "dacia/yeni-logan.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "lpg": 40
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "dacia",
+      "brandName": "Dacia",
+      "slug": "yeni-sandero",
+      "modelName": "YENİ SANDERO",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "dacia/yeni-sandero.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "lpg": 40
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "dacia",
+      "brandName": "Dacia",
+      "slug": "yeni-sandero-stepway",
+      "modelName": "YENİ SANDERO STEPWAY",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "dacia/yeni-sandero-stepway.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "lpg": 40
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "ds-automobiles",
+      "brandName": "DS Automobiles",
+      "slug": "ds-7",
+      "modelName": "DS 7",
+      "fuels": [
+        "Dizel",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "ds-automobiles/ds-7.webp",
+      "tankL": {
+        "default": 55,
+        "phev": 43,
+        "dizel": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "ds-automobiles",
+      "brandName": "DS Automobiles",
+      "slug": "ds-9",
+      "modelName": "DS 9",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "ds-automobiles/ds-9.webp",
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "phev": 42
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "500e",
+      "modelName": "500e",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "fiat/500e.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "600",
+      "modelName": "600",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "fiat/600.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "doblo-cargo",
+      "modelName": "Doblo Cargo",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 53,
+        "dizel": 53
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "doblo-combi",
+      "modelName": "Doblo Combi",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 53,
+        "dizel": 53
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "ducato-kamyonet",
+      "modelName": "Ducato Kamyonet",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 90,
+        "dizel": 90
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "ducato-minibus",
+      "modelName": "Ducato Minibüs",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 90,
+        "dizel": 90
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "ducato-van",
+      "modelName": "Ducato Van",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 90,
+        "dizel": 90
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "e-doblo-cargo",
+      "modelName": "E-Doblo Cargo",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": null,
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "e-doblo-panorama-m1",
+      "modelName": "E-Doblo Panorama (M1)",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": null,
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "egea-cross",
+      "modelName": "Egea Cross",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "fiat/egea-cross.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50,
+        "hibrit": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "egea-sedan",
+      "modelName": "Egea Sedan",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "fiat/egea-sedan.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50,
+        "hibrit": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "fastback",
+      "modelName": "Fastback",
+      "fuels": [
+        "Benzin",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "fiat/fastback.webp",
+      "tankL": {
+        "default": 44,
+        "benzin": 44,
+        "hibrit": 44
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "grande-panda-elektrikli",
+      "modelName": "Grande Panda Elektrikli",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "fiat/grande-panda-elektrikli.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "grizzly",
+      "modelName": "Grizzly",
+      "fuels": [
+        "Benzin",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "fiat/grizzly.webp",
+      "tankL": {
+        "default": 44,
+        "benzin": 44,
+        "hibrit": 44
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "scudo-combi",
+      "modelName": "Scudo Combi",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 69,
+        "dizel": 69
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "scudo-kamyonet",
+      "modelName": "Scudo Kamyonet",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 69,
+        "dizel": 69
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "scudo-van",
+      "modelName": "Scudo Van",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 69,
+        "dizel": 69
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "topolino",
+      "modelName": "Topolino",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "fiat/topolino.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "fiat",
+      "brandName": "Fiat",
+      "slug": "ulysse-8-1",
+      "modelName": "Ulysse 8+1",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 69,
+        "phev": 69
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "slug": "capri",
+      "modelName": "Capri",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "ford/capri.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "slug": "explorer",
+      "modelName": "Explorer",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "ford/explorer.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "slug": "kuga",
+      "modelName": "Kuga",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "ford/kuga.webp",
+      "tankL": {
+        "default": 54,
+        "hibrit": 54,
+        "phev": 43
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "slug": "puma",
+      "modelName": "Puma",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "ford/puma.webp",
+      "tankL": {
+        "default": 42,
+        "hibrit": 42
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "slug": "puma-gen-e",
+      "modelName": "Puma Gen-E",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "ford/puma-gen-e.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "ford",
+      "brandName": "Ford",
+      "slug": "tourneo-courier-journey",
+      "modelName": "Tourneo Courier Journey",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "ford/tourneo-courier-journey.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "honda",
+      "brandName": "Honda",
+      "slug": "cr-v",
+      "modelName": "CR-V",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "honda/cr-v.webp",
+      "tankL": {
+        "default": 57,
+        "dizel": 58,
+        "benzin": 57,
+        "hibrit": 57
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "honda",
+      "brandName": "Honda",
+      "slug": "hr-v",
+      "modelName": "HR-V",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "honda/hr-v.webp",
+      "tankL": {
+        "default": 40,
+        "hibrit": 40
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "honda",
+      "brandName": "Honda",
+      "slug": "jazz",
+      "modelName": "Jazz",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "honda/jazz.webp",
+      "tankL": {
+        "default": 40,
+        "benzin": 40
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "honda",
+      "brandName": "Honda",
+      "slug": "prelude",
+      "modelName": "Prelude",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "honda/prelude.webp",
+      "tankL": {
+        "default": 40,
+        "hibrit": 40
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "slug": "bayon",
+      "modelName": "BAYON",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "hyundai/bayon.webp",
+      "tankL": {
+        "default": 40,
+        "benzin": 40
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "slug": "i20",
+      "modelName": "i20",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "hyundai/i20.webp",
+      "tankL": {
+        "default": 40,
+        "benzin": 40,
+        "hibrit": 40
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "slug": "i30",
+      "modelName": "i30",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "hyundai/i30.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "hibrit": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "slug": "inster",
+      "modelName": "INSTER",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "hyundai/inster.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "slug": "ioniq-3",
+      "modelName": "IONIQ 3",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "hyundai/ioniq-3.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "slug": "ioniq-5",
+      "modelName": "IONIQ 5",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "hyundai/ioniq-5.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "slug": "ioniq-6",
+      "modelName": "IONIQ 6",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "hyundai/ioniq-6.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "slug": "ioniq-9",
+      "modelName": "IONIQ 9",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "hyundai/ioniq-9.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "slug": "kona",
+      "modelName": "KONA",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "hyundai/kona.webp",
+      "tankL": {
+        "default": 50,
+        "hibrit": 50,
+        "benzin": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "slug": "kona-elektrik",
+      "modelName": "KONA Elektrik",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "hyundai/kona-elektrik.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "slug": "santa-fe-hibrit",
+      "modelName": "SANTA FE Hibrit",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "hyundai/santa-fe-hibrit.webp",
+      "tankL": {
+        "default": 71,
+        "benzin": 71,
+        "hibrit": 67,
+        "phev": 47
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "slug": "tucson",
+      "modelName": "TUCSON",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "hyundai/tucson.webp",
+      "tankL": {
+        "default": 54,
+        "benzin": 54,
+        "hibrit": 54,
+        "phev": 42
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "isuzu",
+      "brandName": "Isuzu",
+      "slug": "big-e",
+      "modelName": "BIG.e",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "isuzu/big-e.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "isuzu",
+      "brandName": "Isuzu",
+      "slug": "d-max",
+      "modelName": "D-Max",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "isuzu/d-max.webp",
+      "tankL": {
+        "default": 76,
+        "dizel": 76
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "jaecoo",
+      "brandName": "Jaecoo",
+      "slug": "jaecoo-7",
+      "modelName": "JAECOO 7",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 51,
+        "benzin": 51
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "jeep",
+      "brandName": "Jeep",
+      "slug": "avenger-4xe",
+      "modelName": "Avenger 4xe",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "jeep/avenger-4xe.webp",
+      "tankL": {
+        "default": 44,
+        "hibrit": 44,
+        "phev": 44
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "jeep",
+      "brandName": "Jeep",
+      "slug": "avenger-e-hybrid",
+      "modelName": "Avenger E-Hybrid",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "jeep/avenger-e-hybrid.webp",
+      "tankL": {
+        "default": 44,
+        "hibrit": 44,
+        "phev": 44
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "jeep",
+      "brandName": "Jeep",
+      "slug": "avenger-elektrikli",
+      "modelName": "Avenger Elektrikli",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": true,
+      "image": "jeep/avenger-elektrikli.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "jeep",
+      "brandName": "Jeep",
+      "slug": "compass-e-hybrid",
+      "modelName": "Compass E-Hybrid",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "jeep/compass-e-hybrid.webp",
+      "tankL": {
+        "default": 55,
+        "hibrit": 55
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "kgm",
+      "brandName": "KGM",
+      "slug": "actyon",
+      "modelName": "Actyon",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "kgm/actyon.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "kgm",
+      "brandName": "KGM",
+      "slug": "korando",
+      "modelName": "Korando",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "kgm/korando.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "kgm",
+      "brandName": "KGM",
+      "slug": "musso-ev",
+      "modelName": "Musso EV",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "kgm/musso-ev.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "kgm",
+      "brandName": "KGM",
+      "slug": "musso-grand",
+      "modelName": "Musso Grand",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "kgm/musso-grand.webp",
+      "tankL": {
+        "default": 75,
+        "dizel": 75
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "kgm",
+      "brandName": "KGM",
+      "slug": "torres",
+      "modelName": "Torres",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "kgm/torres.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "kgm",
+      "brandName": "KGM",
+      "slug": "torres-evx",
+      "modelName": "Torres EVX",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "kgm/torres-evx.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "kia",
+      "brandName": "Kia",
+      "slug": "ev2",
+      "modelName": "EV2",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "kia/ev2.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "kia",
+      "brandName": "Kia",
+      "slug": "ev3",
+      "modelName": "EV3",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "kia/ev3.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "kia",
+      "brandName": "Kia",
+      "slug": "ev6",
+      "modelName": "EV6",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "kia/ev6.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "kia",
+      "brandName": "Kia",
+      "slug": "ev9",
+      "modelName": "EV9",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "kia/ev9.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "kia",
+      "brandName": "Kia",
+      "slug": "niro-ev",
+      "modelName": "Niro EV",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "kia/niro-ev.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "kia",
+      "brandName": "Kia",
+      "slug": "picanto",
+      "modelName": "Picanto",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "kia/picanto.webp",
+      "tankL": {
+        "default": 35,
+        "benzin": 35
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "kia",
+      "brandName": "Kia",
+      "slug": "seltos",
+      "modelName": "Seltos",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "kia/seltos.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "kia",
+      "brandName": "Kia",
+      "slug": "sorento",
+      "modelName": "Sorento",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "kia/sorento.webp",
+      "tankL": {
+        "default": 67,
+        "hibrit": 67,
+        "phev": 47
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "kia",
+      "brandName": "Kia",
+      "slug": "sportage",
+      "modelName": "Sportage",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "kia/sportage.webp",
+      "tankL": {
+        "default": 54,
+        "benzin": 54,
+        "dizel": 54,
+        "hibrit": 52
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "kia",
+      "brandName": "Kia",
+      "slug": "stonic",
+      "modelName": "Stonic",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "kia/stonic.webp",
+      "tankL": {
+        "default": 45,
+        "benzin": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "kia",
+      "brandName": "Kia",
+      "slug": "xceed",
+      "modelName": "XCeed",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "kia/xceed.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "hibrit": 50,
+        "dizel": 50,
+        "phev": 37
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "land-rover",
+      "brandName": "Land Rover",
+      "slug": "defender-110",
+      "modelName": "Defender 110",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "land-rover/defender-110.webp",
+      "tankL": {
+        "default": 90,
+        "benzin": 90
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "land-rover",
+      "brandName": "Land Rover",
+      "slug": "defender-130",
+      "modelName": "Defender 130",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "land-rover/defender-130.webp",
+      "tankL": {
+        "default": 90,
+        "benzin": 90
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "land-rover",
+      "brandName": "Land Rover",
+      "slug": "discovery",
+      "modelName": "Discovery",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "land-rover/discovery.webp",
+      "tankL": {
+        "default": 90,
+        "benzin": 90,
+        "dizel": 89
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "land-rover",
+      "brandName": "Land Rover",
+      "slug": "discovery-sport",
+      "modelName": "Discovery Sport",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "land-rover/discovery-sport.webp",
+      "tankL": {
+        "default": 67,
+        "benzin": 67,
+        "phev": 57
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "land-rover",
+      "brandName": "Land Rover",
+      "slug": "range-rover",
+      "modelName": "Range Rover",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "land-rover/range-rover.webp",
+      "tankL": {
+        "default": 104,
+        "benzin": 104,
+        "dizel": 86
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "land-rover",
+      "brandName": "Land Rover",
+      "slug": "range-rover-evoque",
+      "modelName": "Range Rover Evoque",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "land-rover/range-rover-evoque.webp",
+      "tankL": {
+        "default": 67,
+        "benzin": 67,
+        "dizel": 65,
+        "phev": 57
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "land-rover",
+      "brandName": "Land Rover",
+      "slug": "range-rover-sport",
+      "modelName": "Range Rover Sport",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "land-rover/range-rover-sport.webp",
+      "tankL": {
+        "default": 104,
+        "benzin": 104,
+        "phev": 91
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "land-rover",
+      "brandName": "Land Rover",
+      "slug": "range-rover-velar",
+      "modelName": "Range Rover Velar",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "land-rover/range-rover-velar.webp",
+      "tankL": {
+        "default": 83,
+        "benzin": 83,
+        "dizel": 62,
+        "phev": 69
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "lexus",
+      "brandName": "Lexus",
+      "slug": "lbx-hybrid",
+      "modelName": "LBX Hybrid",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "lexus/lbx-hybrid.webp",
+      "tankL": {
+        "default": 36,
+        "hibrit": 36
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "lexus",
+      "brandName": "Lexus",
+      "slug": "lm-hybrid",
+      "modelName": "LM Hybrid",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "lexus/lm-hybrid.webp",
+      "tankL": {
+        "default": 60,
+        "hibrit": 60
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "lexus",
+      "brandName": "Lexus",
+      "slug": "nx-hybrid",
+      "modelName": "NX Hybrid",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "lexus/nx-hybrid.webp",
+      "tankL": {
+        "default": 55,
+        "hibrit": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "lexus",
+      "brandName": "Lexus",
+      "slug": "rx-hybrid",
+      "modelName": "RX Hybrid",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "lexus/rx-hybrid.webp",
+      "tankL": {
+        "default": 65,
+        "hibrit": 65,
+        "phev": 55
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "maxus",
+      "brandName": "Maxus",
+      "slug": "deliver-7",
+      "modelName": "Deliver 7",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "maxus/deliver-7.webp",
+      "tankL": {
+        "default": 80,
+        "dizel": 80
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "maxus",
+      "brandName": "Maxus",
+      "slug": "deliver-9",
+      "modelName": "Deliver 9",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "maxus/deliver-9.webp",
+      "tankL": {
+        "default": 80,
+        "dizel": 80
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "a-serisi",
+      "modelName": "A-Serisi",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/a-serisi.webp",
+      "tankL": {
+        "default": 43,
+        "hibrit": 43,
+        "benzin": 43
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "amg-gt",
+      "modelName": "AMG GT",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/amg-gt.webp",
+      "tankL": {
+        "default": 70,
+        "benzin": 70,
+        "hibrit": 70
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "amg-gt-4-kapi-coupe",
+      "modelName": "AMG GT 4-Kapı Coupe",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "mercedes-benz/amg-gt-4-kapi-coupe.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "amg-sl",
+      "modelName": "AMG SL",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/amg-sl.webp",
+      "tankL": {
+        "default": 70,
+        "benzin": 70
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "c-serisi-all-terrain",
+      "modelName": "C-Serisi All-Terrain",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/c-serisi-all-terrain.webp",
+      "tankL": {
+        "default": 66,
+        "benzin": 66
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "c-serisi-eq",
+      "modelName": "C-Serisi EQ",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "mercedes-benz/c-serisi-eq.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "cla",
+      "modelName": "CLA",
+      "fuels": [
+        "Benzin",
+        "Elektrik"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/cla.webp",
+      "tankL": {
+        "default": 43,
+        "hibrit": 43,
+        "benzin": 43
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "cla-shooting-brake",
+      "modelName": "CLA Shooting Brake",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/cla-shooting-brake.webp",
+      "tankL": {
+        "default": 43,
+        "hibrit": 43,
+        "benzin": 43
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "cle-cabriolet",
+      "modelName": "CLE Cabriolet",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/cle-cabriolet.webp",
+      "tankL": {
+        "default": 66,
+        "benzin": 66
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "cle-coupe",
+      "modelName": "CLE Coupe",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/cle-coupe.webp",
+      "tankL": {
+        "default": 66,
+        "benzin": 66
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "e-serisi",
+      "modelName": "E-Serisi",
+      "fuels": [
+        "Benzin",
+        "Dizel",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/e-serisi.webp",
+      "tankL": {
+        "default": 66,
+        "benzin": 66,
+        "dizel": 66,
+        "hibrit": 66,
+        "phev": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "eqe",
+      "modelName": "EQE",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "mercedes-benz/eqe.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "eqs",
+      "modelName": "EQS",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "mercedes-benz/eqs.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "g-serisi",
+      "modelName": "G-Serisi",
+      "fuels": [
+        "Benzin",
+        "Dizel",
+        "Elektrik"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/g-serisi.webp",
+      "tankL": {
+        "default": 96,
+        "benzin": 96
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "gla",
+      "modelName": "GLA",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "mercedes-benz/gla.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "glb",
+      "modelName": "GLB",
+      "fuels": [
+        "Benzin",
+        "Elektrik"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/glb.webp",
+      "tankL": {
+        "default": 52,
+        "hibrit": 52,
+        "benzin": 52
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "glc",
+      "modelName": "GLC",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/glc.webp",
+      "tankL": {
+        "default": 66,
+        "dizel": 66,
+        "phev": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "glc-coupe",
+      "modelName": "GLC Coupe",
+      "fuels": [
+        "Benzin",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/glc-coupe.webp",
+      "tankL": {
+        "default": 66,
+        "dizel": 66,
+        "phev": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "glc-eq",
+      "modelName": "GLC EQ",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "mercedes-benz/glc-eq.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "gle",
+      "modelName": "GLE",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/gle.webp",
+      "tankL": {
+        "default": 85,
+        "dizel": 85,
+        "benzin": 85,
+        "phev": 65
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "gle-coupe",
+      "modelName": "GLE Coupe",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/gle-coupe.webp",
+      "tankL": {
+        "default": 85,
+        "dizel": 85,
+        "benzin": 85,
+        "phev": 65
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "gls",
+      "modelName": "GLS",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/gls.webp",
+      "tankL": {
+        "default": 90,
+        "benzin": 90
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "maybach-gls",
+      "modelName": "Maybach GLS",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/maybach-gls.webp",
+      "tankL": {
+        "default": 90,
+        "benzin": 90
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "maybach-s-serisi",
+      "modelName": "Maybach S-Serisi",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/maybach-s-serisi.webp",
+      "tankL": {
+        "default": 76,
+        "dizel": 76,
+        "benzin": 76
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "maybach-sl",
+      "modelName": "Maybach SL",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/maybach-sl.webp",
+      "tankL": {
+        "default": 70,
+        "benzin": 70
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mercedes-benz",
+      "brandName": "Mercedes-Benz",
+      "slug": "s-serisi",
+      "modelName": "S-Serisi",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "mercedes-benz/s-serisi.webp",
+      "tankL": {
+        "default": 76,
+        "dizel": 76,
+        "benzin": 76
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mg",
+      "brandName": "MG",
+      "slug": "hs",
+      "modelName": "HS",
+      "fuels": [
+        "Benzin",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "mg/hs.webp",
+      "tankL": {
+        "default": 55,
+        "benzin": 55,
+        "hibrit": 55,
+        "phev": 37
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mg",
+      "brandName": "MG",
+      "slug": "mg7",
+      "modelName": "MG7",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mg/mg7.webp",
+      "tankL": {
+        "default": 65,
+        "benzin": 65
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mg",
+      "brandName": "MG",
+      "slug": "zs",
+      "modelName": "ZS",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "mg/zs.webp",
+      "tankL": {
+        "default": 41,
+        "hibrit": 41,
+        "benzin": 45
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "microlino",
+      "brandName": "Microlino",
+      "slug": "microlino",
+      "modelName": "Microlino",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "microlino/microlino.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "microlino",
+      "brandName": "Microlino",
+      "slug": "microlino-lite",
+      "modelName": "Microlino Lite",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": null,
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "mini",
+      "brandName": "Mini",
+      "slug": "cooper-3-kapi",
+      "modelName": "Cooper 3 Kapı",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mini/cooper-3-kapi.webp",
+      "tankL": {
+        "default": 44,
+        "benzin": 44
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mini",
+      "brandName": "Mini",
+      "slug": "cooper-5-kapi",
+      "modelName": "Cooper 5 Kapı",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mini/cooper-5-kapi.webp",
+      "tankL": {
+        "default": 44,
+        "benzin": 44
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mini",
+      "brandName": "Mini",
+      "slug": "cooper-s-3-kapi",
+      "modelName": "Cooper S 3 Kapı",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mini/cooper-s-3-kapi.webp",
+      "tankL": {
+        "default": 44,
+        "benzin": 44
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mini",
+      "brandName": "Mini",
+      "slug": "cooper-s-cabrio",
+      "modelName": "Cooper S Cabrio",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mini/cooper-s-cabrio.webp",
+      "tankL": {
+        "default": 44,
+        "benzin": 44
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mini",
+      "brandName": "Mini",
+      "slug": "countryman-c",
+      "modelName": "Countryman C",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "mini/countryman-c.webp",
+      "tankL": {
+        "default": 54,
+        "hibrit": 54
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mini",
+      "brandName": "Mini",
+      "slug": "countryman-e",
+      "modelName": "Countryman E",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "mini/countryman-e.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "mini",
+      "brandName": "Mini",
+      "slug": "countryman-s-all4",
+      "modelName": "Countryman S ALL4",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "mini/countryman-s-all4.webp",
+      "tankL": {
+        "default": 54,
+        "hibrit": 54
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mini",
+      "brandName": "Mini",
+      "slug": "countryman-se-all4",
+      "modelName": "Countryman SE ALL4",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "mini/countryman-se-all4.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "mini",
+      "brandName": "Mini",
+      "slug": "john-cooper-works",
+      "modelName": "John Cooper Works",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mini/john-cooper-works.webp",
+      "tankL": {
+        "default": 44,
+        "benzin": 44
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mini",
+      "brandName": "Mini",
+      "slug": "john-cooper-works-cabrio",
+      "modelName": "John Cooper Works Cabrio",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mini/john-cooper-works-cabrio.webp",
+      "tankL": {
+        "default": 44,
+        "benzin": 44
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mini",
+      "brandName": "Mini",
+      "slug": "john-cooper-works-countryman-all4",
+      "modelName": "John Cooper Works Countryman ALL4",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "mini/john-cooper-works-countryman-all4.webp",
+      "tankL": {
+        "default": 54,
+        "hibrit": 54
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "nissan",
+      "brandName": "Nissan",
+      "slug": "juke",
+      "modelName": "Juke",
+      "fuels": [
+        "Benzin",
+        "Dizel",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "nissan/juke.webp",
+      "tankL": {
+        "default": 46,
+        "benzin": 46,
+        "hibrit": 46
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "nissan",
+      "brandName": "Nissan",
+      "slug": "qashqai",
+      "modelName": "Qashqai",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "nissan/qashqai.webp",
+      "tankL": {
+        "default": 55,
+        "hibrit": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "nissan",
+      "brandName": "Nissan",
+      "slug": "qashqai-e-power",
+      "modelName": "Qashqai e-Power",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "nissan/qashqai-e-power.webp",
+      "tankL": {
+        "default": 55,
+        "hibrit": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "omoda",
+      "brandName": "Omoda",
+      "slug": "omoda-5",
+      "modelName": "OMODA 5",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 51,
+        "benzin": 51
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "omoda",
+      "brandName": "Omoda",
+      "slug": "omoda-7",
+      "modelName": "OMODA 7",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 51,
+        "benzin": 51
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "slug": "combo",
+      "modelName": "Combo",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "opel/combo.webp",
+      "tankL": {
+        "default": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "slug": "combo-elektrik",
+      "modelName": "Combo Elektrik",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "opel/combo-elektrik.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "slug": "corsa",
+      "modelName": "Corsa",
+      "fuels": [
+        "Benzin",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "opel/corsa.webp",
+      "tankL": {
+        "default": 44,
+        "benzin": 44,
+        "hibrit": 44
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "slug": "corsa-elektrik",
+      "modelName": "Corsa Elektrik",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "opel/corsa-elektrik.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "slug": "frontera",
+      "modelName": "Frontera",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "opel/frontera.webp",
+      "tankL": {
+        "default": 44,
+        "benzin": 44,
+        "hibrit": 44
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "slug": "frontera-elektrik",
+      "modelName": "Frontera Elektrik",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "opel/frontera-elektrik.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "slug": "grandland",
+      "modelName": "Grandland",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "opel/grandland.webp",
+      "tankL": {
+        "default": 55,
+        "hibrit": 55,
+        "phev": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "slug": "grandland-elektrik",
+      "modelName": "Grandland Elektrik",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "opel/grandland-elektrik.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "slug": "mokka",
+      "modelName": "Mokka",
+      "fuels": [
+        "Benzin",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "opel/mokka.webp",
+      "tankL": {
+        "default": 44,
+        "benzin": 44,
+        "hibrit": 44
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "slug": "mokka-gse",
+      "modelName": "Mokka GSE",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "opel/mokka-gse.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "slug": "yeni-astra",
+      "modelName": "Yeni Astra",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "opel/yeni-astra.webp",
+      "tankL": {
+        "default": 52,
+        "dizel": 52,
+        "phev": 42
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "opel",
+      "brandName": "Opel",
+      "slug": "zafira",
+      "modelName": "Zafira",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "opel/zafira.webp",
+      "tankL": {
+        "default": 70,
+        "dizel": 70
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "slug": "2008",
+      "modelName": "2008",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "peugeot/2008.webp",
+      "tankL": {
+        "default": 44,
+        "benzin": 44,
+        "hibrit": 44,
+        "phev": 44
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "slug": "3008",
+      "modelName": "3008",
+      "fuels": [],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 55,
+        "hibrit": 55,
+        "phev": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "slug": "308",
+      "modelName": "308",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "peugeot/308.webp",
+      "tankL": {
+        "default": 52,
+        "benzin": 52,
+        "dizel": 53,
+        "phev": 52
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "slug": "408",
+      "modelName": "408",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "peugeot/408.webp",
+      "tankL": {
+        "default": 52,
+        "hibrit": 52,
+        "phev": 52
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "slug": "5008",
+      "modelName": "5008",
+      "fuels": [],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 53,
+        "benzin": 53,
+        "dizel": 53,
+        "hibrit": 56
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "slug": "boxer-minibus",
+      "modelName": "BOXER Minibüs",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 90,
+        "dizel": 90
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "slug": "boxer-van",
+      "modelName": "BOXER VAN",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 90,
+        "dizel": 90
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "slug": "e-2008",
+      "modelName": "E-2008",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "peugeot/e-2008.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "slug": "e-208",
+      "modelName": "E-208",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "peugeot/e-208.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "slug": "e-3008",
+      "modelName": "E-3008",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "peugeot/e-3008.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "slug": "e-5008",
+      "modelName": "E-5008",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "peugeot/e-5008.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "slug": "expert-combi-van",
+      "modelName": "EXPERT COMBI VAN",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "peugeot/expert-combi-van.webp",
+      "tankL": {
+        "default": 69,
+        "dizel": 69
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "slug": "expert-traveller",
+      "modelName": "EXPERT TRAVELLER",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 69,
+        "dizel": 69
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "slug": "expert-van",
+      "modelName": "EXPERT VAN",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 69,
+        "dizel": 69
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "slug": "partner-van",
+      "modelName": "PARTNER VAN",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 53,
+        "dizel": 53
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "peugeot",
+      "brandName": "Peugeot",
+      "slug": "rifter",
+      "modelName": "RIFTER",
+      "fuels": [],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "porsche",
+      "brandName": "Porsche",
+      "slug": "911",
+      "modelName": "911",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "porsche/911.webp",
+      "tankL": {
+        "default": 64,
+        "benzin": 64,
+        "hibrit": 90
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "porsche",
+      "brandName": "Porsche",
+      "slug": "cayenne",
+      "modelName": "Cayenne",
+      "fuels": [
+        "Benzin",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "porsche/cayenne.webp",
+      "tankL": {
+        "default": 75,
+        "benzin": 75,
+        "phev": 75
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "porsche",
+      "brandName": "Porsche",
+      "slug": "cayenne-coupe",
+      "modelName": "Cayenne Coupé",
+      "fuels": [
+        "Benzin",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "porsche/cayenne-coupe.webp",
+      "tankL": {
+        "default": 75,
+        "benzin": 75,
+        "phev": 75
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "porsche",
+      "brandName": "Porsche",
+      "slug": "cayenne-coupe-electric",
+      "modelName": "Cayenne Coupé Electric",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "porsche/cayenne-coupe-electric.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "porsche",
+      "brandName": "Porsche",
+      "slug": "cayenne-electric",
+      "modelName": "Cayenne Electric",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "porsche/cayenne-electric.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "porsche",
+      "brandName": "Porsche",
+      "slug": "macan",
+      "modelName": "Macan",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "porsche/macan.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "porsche",
+      "brandName": "Porsche",
+      "slug": "panamera",
+      "modelName": "Panamera",
+      "fuels": [
+        "Benzin",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "porsche/panamera.webp",
+      "tankL": {
+        "default": 80,
+        "phev": 80
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "porsche",
+      "brandName": "Porsche",
+      "slug": "taycan",
+      "modelName": "Taycan",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "porsche/taycan.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "porsche",
+      "brandName": "Porsche",
+      "slug": "taycan-cross-turismo",
+      "modelName": "Taycan Cross Turismo",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "porsche/taycan-cross-turismo.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "slug": "austral",
+      "modelName": "Austral",
+      "fuels": [
+        "Benzin",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "renault/austral.webp",
+      "tankL": {
+        "default": 55,
+        "hibrit": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "slug": "boreal",
+      "modelName": "Boreal",
+      "fuels": [
+        "Benzin",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "renault/boreal.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "slug": "captur",
+      "modelName": "Captur",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "renault/captur.webp",
+      "tankL": {
+        "default": 48,
+        "hibrit": 48,
+        "lpg": 40
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "slug": "clio",
+      "modelName": "Clio",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "renault/clio.webp",
+      "tankL": {
+        "default": 42,
+        "benzin": 42,
+        "hibrit": 39,
+        "lpg": 32
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "slug": "duster",
+      "modelName": "Duster",
+      "fuels": [
+        "Benzin",
+        "Hybrid",
+        "LPG"
+      ],
+      "isElectricOnly": false,
+      "image": "renault/duster.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "hibrit": 50,
+        "lpg": 40
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "slug": "kangoo-multix",
+      "modelName": "Kangoo Multix",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 54,
+        "dizel": 54
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "slug": "kangoo-van",
+      "modelName": "Kangoo Van",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 54,
+        "dizel": 54
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "slug": "master-kamyonet",
+      "modelName": "Master Kamyonet",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 80,
+        "dizel": 80
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "slug": "master-minibus",
+      "modelName": "Master Minibüs",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 80,
+        "dizel": 80
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "slug": "master-panelvan",
+      "modelName": "Master Panelvan",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 80,
+        "dizel": 80
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "slug": "megane-sedan",
+      "modelName": "Megane Sedan",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "renault/megane-sedan.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 49
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "slug": "r5-e-tech",
+      "modelName": "R5 E-Tech",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "renault/r5-e-tech.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "slug": "rafale",
+      "modelName": "Rafale",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "renault/rafale.webp",
+      "tankL": {
+        "default": 55,
+        "hibrit": 55,
+        "phev": 55
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "slug": "scenic-e-tech",
+      "modelName": "Scenic E-Tech",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "renault/scenic-e-tech.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "slug": "trafic-combi",
+      "modelName": "Trafic Combi",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 80,
+        "dizel": 80
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "renault",
+      "brandName": "Renault",
+      "slug": "trafic-panelvan",
+      "modelName": "Trafic Panelvan",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 80,
+        "dizel": 80
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "seat",
+      "brandName": "Seat",
+      "slug": "arona",
+      "modelName": "Arona",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "seat/arona.webp",
+      "tankL": {
+        "default": 40,
+        "benzin": 40
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "seat",
+      "brandName": "Seat",
+      "slug": "ateca",
+      "modelName": "Ateca",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "seat/ateca.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "seat",
+      "brandName": "Seat",
+      "slug": "ibiza",
+      "modelName": "Ibiza",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "seat/ibiza.webp",
+      "tankL": {
+        "default": 40,
+        "benzin": 40
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "seat",
+      "brandName": "Seat",
+      "slug": "leon",
+      "modelName": "Leon",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "seat/leon.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "skoda",
+      "brandName": "Skoda",
+      "slug": "elroq",
+      "modelName": "Elroq",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "skoda/elroq.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "skoda",
+      "brandName": "Skoda",
+      "slug": "enyaq",
+      "modelName": "Enyaq",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "skoda/enyaq.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "skoda",
+      "brandName": "Skoda",
+      "slug": "enyaq-coupe",
+      "modelName": "Enyaq Coupé",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "skoda/enyaq-coupe.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "skoda",
+      "brandName": "Skoda",
+      "slug": "fabia",
+      "modelName": "Fabia",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "skoda/fabia.webp",
+      "tankL": {
+        "default": 40,
+        "benzin": 40
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "skoda",
+      "brandName": "Skoda",
+      "slug": "kamiq",
+      "modelName": "Kamiq",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "skoda/kamiq.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "skoda",
+      "brandName": "Skoda",
+      "slug": "karoq",
+      "modelName": "Karoq",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "skoda/karoq.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "dizel": 55
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "skoda",
+      "brandName": "Skoda",
+      "slug": "kodiaq",
+      "modelName": "Kodiaq",
+      "fuels": [
+        "Benzin",
+        "Dizel",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "skoda/kodiaq.webp",
+      "tankL": {
+        "default": 58,
+        "benzin": 58
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "skoda",
+      "brandName": "Skoda",
+      "slug": "octavia",
+      "modelName": "Octavia",
+      "fuels": [
+        "Benzin",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "skoda/octavia.webp",
+      "tankL": {
+        "default": 45,
+        "hibrit": 45,
+        "benzin": 45,
+        "dizel": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "skoda",
+      "brandName": "Skoda",
+      "slug": "scala",
+      "modelName": "Scala",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "skoda/scala.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "skoda",
+      "brandName": "Skoda",
+      "slug": "superb",
+      "modelName": "Superb",
+      "fuels": [
+        "Benzin",
+        "Dizel",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "skoda/superb.webp",
+      "tankL": {
+        "default": 66,
+        "benzin": 66,
+        "dizel": 66,
+        "phev": 53
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "subaru",
+      "brandName": "Subaru",
+      "slug": "crosstrek",
+      "modelName": "Crosstrek",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "subaru/crosstrek.webp",
+      "tankL": {
+        "default": 48,
+        "hibrit": 48
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "subaru",
+      "brandName": "Subaru",
+      "slug": "forester",
+      "modelName": "Forester",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "subaru/forester.webp",
+      "tankL": {
+        "default": 48,
+        "hibrit": 48
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "suzuki",
+      "brandName": "Suzuki",
+      "slug": "s-cross-hibrit",
+      "modelName": "S-CROSS HİBRİT",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "suzuki/s-cross-hibrit.webp",
+      "tankL": {
+        "default": 50,
+        "hibrit": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "suzuki",
+      "brandName": "Suzuki",
+      "slug": "swift-hibrit",
+      "modelName": "SWIFT HİBRİT",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "suzuki/swift-hibrit.webp",
+      "tankL": {
+        "default": 37,
+        "hibrit": 37
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "suzuki",
+      "brandName": "Suzuki",
+      "slug": "vitara-hibrit",
+      "modelName": "VITARA HİBRİT",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "suzuki/vitara-hibrit.webp",
+      "tankL": {
+        "default": 47,
+        "hibrit": 47
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "swm",
+      "brandName": "SWM",
+      "slug": "g01-pro",
+      "modelName": "G01 PRO",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "swm/g01-pro.webp",
+      "tankL": {
+        "default": 52,
+        "benzin": 52
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "tesla",
+      "brandName": "Tesla",
+      "slug": "model-y",
+      "modelName": "Model Y",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "tesla/model-y.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "togg",
+      "brandName": "Togg",
+      "slug": "t10f",
+      "modelName": "T10F",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "togg/t10f.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "togg",
+      "brandName": "Togg",
+      "slug": "t10x",
+      "modelName": "T10X",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "togg/t10x.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "slug": "c-hr",
+      "modelName": "C-HR",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "toyota/c-hr.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "hibrit": 43
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "slug": "corolla",
+      "modelName": "Corolla",
+      "fuels": [
+        "Benzin",
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "toyota/corolla.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "hibrit": 43
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "slug": "corolla-cross",
+      "modelName": "Corolla Cross",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "toyota/corolla-cross.webp",
+      "tankL": {
+        "default": 36,
+        "hibrit": 36
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "slug": "corolla-hatchback-hybrid",
+      "modelName": "Corolla Hatchback Hybrid",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "toyota/corolla-hatchback-hybrid.webp",
+      "tankL": {
+        "default": 43,
+        "hibrit": 43
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "slug": "gr-yaris",
+      "modelName": "GR Yaris",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "toyota/gr-yaris.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "slug": "hilux",
+      "modelName": "Hilux",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 80,
+        "dizel": 80
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "slug": "land-cruiser-prado",
+      "modelName": "Land Cruiser Prado",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "toyota/land-cruiser-prado.webp",
+      "tankL": {
+        "default": 80,
+        "dizel": 80
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "slug": "proace-cargo",
+      "modelName": "Proace Cargo",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 69,
+        "dizel": 69
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "slug": "proace-city",
+      "modelName": "Proace City",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 50,
+        "dizel": 50
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "slug": "proace-city-cargo",
+      "modelName": "Proace City Cargo",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 50,
+        "dizel": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "slug": "proace-max",
+      "modelName": "Proace Max",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 90,
+        "dizel": 90
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "slug": "proace-max-kamyonet",
+      "modelName": "Proace Max Kamyonet",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 90,
+        "dizel": 90
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "slug": "proace-verso",
+      "modelName": "Proace Verso",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": null,
+      "tankL": {
+        "default": 69,
+        "dizel": 69
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "slug": "yaris",
+      "modelName": "Yaris",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "toyota/yaris.webp",
+      "tankL": {
+        "default": 36,
+        "hibrit": 36
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "toyota",
+      "brandName": "Toyota",
+      "slug": "yaris-cross",
+      "modelName": "Yaris Cross",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "toyota/yaris-cross.webp",
+      "tankL": {
+        "default": 36,
+        "hibrit": 36
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "slug": "golf",
+      "modelName": "Golf",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "volkswagen/golf.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "phev": 40
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "slug": "golf-gti",
+      "modelName": "Golf GTI",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "volkswagen/golf-gti.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "phev": 40
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "slug": "golf-r",
+      "modelName": "Golf R",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "volkswagen/golf-r.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50,
+        "phev": 40
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "slug": "id-4",
+      "modelName": "ID.4",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "volkswagen/id-4.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "slug": "passat",
+      "modelName": "Passat",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "volkswagen/passat.webp",
+      "tankL": {
+        "default": 66,
+        "benzin": 66,
+        "dizel": 66,
+        "phev": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "slug": "t-cross",
+      "modelName": "T-Cross",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "volkswagen/t-cross.webp",
+      "tankL": {
+        "default": 40,
+        "benzin": 40
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "slug": "taigo",
+      "modelName": "Taigo",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "volkswagen/taigo.webp",
+      "tankL": {
+        "default": 40,
+        "benzin": 40
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "slug": "tayron",
+      "modelName": "Tayron",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "volkswagen/tayron.webp",
+      "tankL": {
+        "default": 58,
+        "benzin": 58,
+        "dizel": 58,
+        "phev": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "slug": "tiguan",
+      "modelName": "Tiguan",
+      "fuels": [
+        "Benzin",
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "volkswagen/tiguan.webp",
+      "tankL": {
+        "default": 58,
+        "benzin": 58,
+        "dizel": 58,
+        "phev": 45
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "slug": "touareg",
+      "modelName": "Touareg",
+      "fuels": [
+        "Dizel"
+      ],
+      "isElectricOnly": false,
+      "image": "volkswagen/touareg.webp",
+      "tankL": {
+        "default": 75,
+        "benzin": 75,
+        "phev": 75,
+        "dizel": 75
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volkswagen",
+      "brandName": "Volkswagen",
+      "slug": "yeni-t-roc",
+      "modelName": "Yeni T-Roc",
+      "fuels": [
+        "Benzin"
+      ],
+      "isElectricOnly": false,
+      "image": "volkswagen/yeni-t-roc.webp",
+      "tankL": {
+        "default": 50,
+        "benzin": 50
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volvo",
+      "brandName": "Volvo",
+      "slug": "ec40",
+      "modelName": "EC40",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "volvo/ec40.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "volvo",
+      "brandName": "Volvo",
+      "slug": "es90",
+      "modelName": "ES90",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "volvo/es90.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "volvo",
+      "brandName": "Volvo",
+      "slug": "ex30",
+      "modelName": "EX30",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "volvo/ex30.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "volvo",
+      "brandName": "Volvo",
+      "slug": "ex40",
+      "modelName": "EX40",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "volvo/ex40.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "volvo",
+      "brandName": "Volvo",
+      "slug": "ex60",
+      "modelName": "EX60",
+      "fuels": [
+        "Elektrik"
+      ],
+      "isElectricOnly": true,
+      "image": "volvo/ex60.webp",
+      "tankL": null,
+      "tankSource": "ev-only"
+    },
+    {
+      "brand": "volvo",
+      "brandName": "Volvo",
+      "slug": "v60",
+      "modelName": "V60",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "volvo/v60.webp",
+      "tankL": {
+        "default": 60,
+        "dizel": 60,
+        "hibrit": 71
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volvo",
+      "brandName": "Volvo",
+      "slug": "xc60",
+      "modelName": "XC60",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "volvo/xc60.webp",
+      "tankL": {
+        "default": 71,
+        "benzin": 71,
+        "phev": 71
+      },
+      "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "volvo",
+      "brandName": "Volvo",
+      "slug": "xc90",
+      "modelName": "XC90",
+      "fuels": [
+        "Hybrid"
+      ],
+      "isElectricOnly": false,
+      "image": "volvo/xc90.webp",
+      "tankL": {
+        "default": 71,
+        "benzin": 71,
+        "phev": 71
+      },
+      "tankSource": "ultimatespecs"
+    }
+  ]
+}
