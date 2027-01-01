@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 1,
-  "generatedAt": "2027-01-01",
+  "schemaVersion": 2,
+  "generatedAt": "2027-01-02",
   "lpgDefaults": {
     "aftermarketNetL": 35,
     "note": "Sonradan takılan simit/silindir LPG tankları için varsayılan %80 net dolum önerisi; kullanıcı kendi tank litresini düzenleyebilir."
@@ -2678,8 +2678,11 @@
     {
       "brand": "alfa-romeo",
       "brandName": "Alfa Romeo",
+      "model": "junior-elettrica",
       "slug": "junior-elettrica",
       "modelName": "Junior Elettrica",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -2691,8 +2694,11 @@
     {
       "brand": "alfa-romeo",
       "brandName": "Alfa Romeo",
+      "model": "junior-ibrida",
       "slug": "junior-ibrida",
       "modelName": "Junior Ibrida",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -2707,8 +2713,11 @@
     {
       "brand": "alfa-romeo",
       "brandName": "Alfa Romeo",
+      "model": "tonale",
       "slug": "tonale",
       "modelName": "Tonale",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Dizel",
         "Hybrid"
@@ -2726,8 +2735,11 @@
     {
       "brand": "alpine",
       "brandName": "Alpine",
+      "model": "a290",
       "slug": "a290",
       "modelName": "A290",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -2739,8 +2751,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "a3",
       "slug": "a3-allstreet",
       "modelName": "A3 allstreet",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -2756,8 +2771,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "a3",
       "slug": "a3-sedan",
       "modelName": "A3 Sedan",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -2773,8 +2791,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "a3",
       "slug": "a3-sportback",
       "modelName": "A3 Sportback",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid"
@@ -2792,8 +2813,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "a5-avant",
       "slug": "a5-avant",
       "modelName": "A5 Avant",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -2810,8 +2834,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "a5-sedan",
       "slug": "a5-sedan",
       "modelName": "A5 Sedan",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -2828,8 +2855,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "a6",
       "slug": "a6",
       "modelName": "A6",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Dizel",
         "Hybrid"
@@ -2846,8 +2876,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "a6",
       "slug": "a6-avant",
       "modelName": "A6 Avant",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -2864,8 +2897,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "a6-avant-e-tron",
       "slug": "a6-avant-e-tron",
       "modelName": "A6 Avant e-tron",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -2877,8 +2913,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "a6",
       "slug": "a6-sedan",
       "modelName": "A6 Sedan",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel",
@@ -2896,8 +2935,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "a6-sportback-e-tron",
       "slug": "a6-sportback-e-tron",
       "modelName": "A6 Sportback e-tron",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -2909,8 +2951,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "a8-l",
       "slug": "a8-l",
       "modelName": "A8 L",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -2927,8 +2972,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "e-tron-gt",
       "slug": "e-tron-gt",
       "modelName": "e-tron GT",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -2940,8 +2988,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "q3",
       "slug": "q3",
       "modelName": "Q3",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid"
@@ -2959,8 +3010,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "q3-sportback",
       "slug": "q3-sportback",
       "modelName": "Q3 Sportback",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid"
@@ -2978,8 +3032,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "q4-e-tron",
       "slug": "q4-e-tron",
       "modelName": "Q4 e-tron",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -2991,8 +3048,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "q4-sportback-e-tron",
       "slug": "q4-sportback-e-tron",
       "modelName": "Q4 Sportback e-tron",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3004,8 +3064,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "q5",
       "slug": "q5",
       "modelName": "Q5",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -3022,8 +3085,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "q5-sportback",
       "slug": "q5-sportback",
       "modelName": "Q5 Sportback",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -3040,8 +3106,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "q6-e-tron",
       "slug": "q6-e-tron",
       "modelName": "Q6 e-tron",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3053,8 +3122,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "q6-sportback-e-tron",
       "slug": "q6-sportback-e-tron",
       "modelName": "Q6 Sportback e-tron",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3066,8 +3138,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "q7",
       "slug": "q7",
       "modelName": "Q7",
+      "minYear": 2016,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -3085,8 +3160,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "q8",
       "slug": "q8",
       "modelName": "Q8",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -3103,8 +3181,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "rs-3-sedan",
       "slug": "rs-3-sedan",
       "modelName": "RS 3 Sedan",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -3120,8 +3201,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "rs-3-sportback",
       "slug": "rs-3-sportback",
       "modelName": "RS 3 Sportback",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -3138,8 +3222,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "rs-5-avant",
       "slug": "rs-5-avant",
       "modelName": "RS 5 Avant",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -3155,8 +3242,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "rs-5-sedan",
       "slug": "rs-5-sedan",
       "modelName": "RS 5 Sedan",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -3172,8 +3262,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "rs-e-tron-gt",
       "slug": "rs-e-tron-gt",
       "modelName": "RS e-tron GT",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3185,8 +3278,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "rs-q8",
       "slug": "rs-q8",
       "modelName": "RS Q8",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -3202,8 +3298,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "s-e-tron-gt",
       "slug": "s-e-tron-gt",
       "modelName": "S e-tron GT",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3215,8 +3314,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "s3-sedan",
       "slug": "s3-sedan",
       "modelName": "S3 Sedan",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -3232,8 +3334,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "s3-sportback",
       "slug": "s3-sportback",
       "modelName": "S3 Sportback",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -3250,8 +3355,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "s5-avant",
       "slug": "s5-avant",
       "modelName": "S5 Avant",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -3267,8 +3375,11 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "model": "s5-sedan",
       "slug": "s5-sedan",
       "modelName": "S5 Sedan",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -3284,8 +3395,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "1-serisi",
       "slug": "1-serisi",
       "modelName": "1 Serisi",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3302,8 +3416,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "2-serisi-active-tourer",
       "slug": "2-serisi-active-tourer",
       "modelName": "2 Serisi Active Tourer",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3320,8 +3437,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "2-serisi-gran-coupe",
       "slug": "2-serisi-gran-coupe",
       "modelName": "2 Serisi Gran Coupé",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3337,8 +3457,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "3-serisi",
       "slug": "3-serisi-sedan",
       "modelName": "3 Serisi Sedan",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -3353,8 +3476,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "4-serisi-cabrio",
       "slug": "4-serisi-cabrio",
       "modelName": "4 Serisi Cabrio",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -3370,8 +3496,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "4-serisi-coupe",
       "slug": "4-serisi-coupe",
       "modelName": "4 Serisi Coupé",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -3387,8 +3516,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "4-serisi-gran-coupe",
       "slug": "4-serisi-gran-coupe",
       "modelName": "4 Serisi Gran Coupé",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -3404,8 +3536,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "5-serisi",
       "slug": "5-serisi-sedan",
       "modelName": "5 Serisi Sedan",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3423,8 +3558,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "7-serisi",
       "slug": "7-serisi-sedan",
       "modelName": "7 Serisi Sedan",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3440,8 +3578,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "i4",
       "slug": "i4",
       "modelName": "i4",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3453,8 +3594,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "i5-sedan",
       "slug": "i5-sedan",
       "modelName": "i5 Sedan",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3466,8 +3610,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "i5-touring",
       "slug": "i5-touring",
       "modelName": "i5 Touring",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3479,8 +3626,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "i7-sedan",
       "slug": "i7-sedan",
       "modelName": "i7 Sedan",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3492,8 +3642,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "ix",
       "slug": "ix",
       "modelName": "iX",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3505,8 +3658,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "ix1",
       "slug": "ix1",
       "modelName": "iX1",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3518,8 +3674,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "ix2",
       "slug": "ix2",
       "modelName": "iX2",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3531,8 +3690,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "m-modelleri",
       "slug": "m-modelleri",
       "modelName": "M Modelleri",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Elektrik",
@@ -3550,8 +3712,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "x1",
       "slug": "x1",
       "modelName": "X1",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3567,8 +3732,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "x2",
       "slug": "x2",
       "modelName": "X2",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3583,8 +3751,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "x3",
       "slug": "x3",
       "modelName": "X3",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik",
         "Hybrid"
@@ -3600,8 +3771,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "x5",
       "slug": "x5",
       "modelName": "X5",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3617,8 +3791,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "x6",
       "slug": "x6",
       "modelName": "X6",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3633,8 +3810,11 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "model": "x7",
       "slug": "x7",
       "modelName": "X7",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3649,8 +3829,11 @@
     {
       "brand": "byd",
       "brandName": "BYD",
+      "model": "seal",
       "slug": "byd-seal",
       "modelName": "BYD SEAL",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3662,8 +3845,11 @@
     {
       "brand": "byd",
       "brandName": "BYD",
+      "model": "tang",
       "slug": "byd-tang",
       "modelName": "BYD TANG",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3675,8 +3861,11 @@
     {
       "brand": "chery",
       "brandName": "Chery",
+      "model": "tiggo-7",
       "slug": "tiggo-7",
       "modelName": "TIGGO 7",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -3691,8 +3880,11 @@
     {
       "brand": "chery",
       "brandName": "Chery",
+      "model": "tiggo-8",
       "slug": "tiggo-8",
       "modelName": "TIGGO 8",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -3707,8 +3899,11 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "model": "ami",
       "slug": "ami",
       "modelName": "Ami",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3720,8 +3915,11 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "model": "berlingo",
       "slug": "berlingo",
       "modelName": "Berlingo",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -3737,8 +3935,11 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "model": "berlingo-van",
       "slug": "berlingo-van",
       "modelName": "Berlingo Van",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -3754,8 +3955,11 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "model": "c3-aircross",
       "slug": "c3-aircross",
       "modelName": "C3 Aircross",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3771,8 +3975,11 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "model": "c4",
       "slug": "c4",
       "modelName": "C4",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3788,8 +3995,11 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "model": "c4-x",
       "slug": "c4-x",
       "modelName": "C4 X",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3805,8 +4015,11 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "model": "c5-aircross",
       "slug": "c5-aircross",
       "modelName": "C5 Aircross",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3822,8 +4035,11 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "model": "e-c3",
       "slug": "e-c3",
       "modelName": "ë-C3",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3835,8 +4051,11 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "model": "e-c4",
       "slug": "e-c4",
       "modelName": "ë-C4",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3848,8 +4067,11 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "model": "e-c4-x",
       "slug": "e-c4-x",
       "modelName": "ë-C4 X",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -3861,8 +4083,11 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "model": "jumper",
       "slug": "jumper",
       "modelName": "Jumper",
+      "minYear": 2015,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -3877,8 +4102,11 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "model": "jumpy-kamyonet",
       "slug": "jumpy-kamyonet",
       "modelName": "Jumpy Kamyonet",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -3894,8 +4122,11 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "model": "jumpy-van",
       "slug": "jumpy-van",
       "modelName": "Jumpy Van",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -3911,8 +4142,11 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "model": "spacetourer",
       "slug": "spacetourer",
       "modelName": "Spacetourer",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -3928,8 +4162,11 @@
     {
       "brand": "cupra",
       "brandName": "Cupra",
+      "model": "formentor",
       "slug": "formentor",
       "modelName": "Formentor",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3947,8 +4184,11 @@
     {
       "brand": "cupra",
       "brandName": "Cupra",
+      "model": "leon",
       "slug": "leon",
       "modelName": "Leon",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3966,8 +4206,11 @@
     {
       "brand": "cupra",
       "brandName": "Cupra",
+      "model": "terramar",
       "slug": "terramar",
       "modelName": "Terramar",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -3984,8 +4227,11 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "model": "striker",
       "slug": "striker",
       "modelName": "STRIKER",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -4002,8 +4248,11 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "model": "jogger",
       "slug": "yeni-jogger",
       "modelName": "YENİ JOGGER",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -4020,8 +4269,11 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "model": "logan",
       "slug": "yeni-logan",
       "modelName": "YENİ LOGAN",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -4037,8 +4289,11 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "model": "sandero",
       "slug": "yeni-sandero",
       "modelName": "YENİ SANDERO",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -4054,8 +4309,11 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "model": "sandero-stepway",
       "slug": "yeni-sandero-stepway",
       "modelName": "YENİ SANDERO STEPWAY",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -4071,8 +4329,11 @@
     {
       "brand": "ds-automobiles",
       "brandName": "DS Automobiles",
+      "model": "ds-7",
       "slug": "ds-7",
       "modelName": "DS 7",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Dizel",
         "Hybrid"
@@ -4089,8 +4350,11 @@
     {
       "brand": "ds-automobiles",
       "brandName": "DS Automobiles",
+      "model": "ds-9",
       "slug": "ds-9",
       "modelName": "DS 9",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -4106,8 +4370,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "500e",
       "slug": "500e",
       "modelName": "500e",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4119,8 +4386,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "600",
       "slug": "600",
       "modelName": "600",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4132,8 +4402,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "doblo-cargo",
       "slug": "doblo-cargo",
       "modelName": "Doblo Cargo",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -4148,8 +4421,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "doblo-combi",
       "slug": "doblo-combi",
       "modelName": "Doblo Combi",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -4165,8 +4441,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "ducato-kamyonet",
       "slug": "ducato-kamyonet",
       "modelName": "Ducato Kamyonet",
+      "minYear": 2015,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -4181,8 +4460,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "ducato-minibus",
       "slug": "ducato-minibus",
       "modelName": "Ducato Minibüs",
+      "minYear": 2015,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -4197,8 +4479,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "ducato-van",
       "slug": "ducato-van",
       "modelName": "Ducato Van",
+      "minYear": 2015,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -4213,8 +4498,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "e-doblo-cargo",
       "slug": "e-doblo-cargo",
       "modelName": "E-Doblo Cargo",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4226,8 +4514,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "e-doblo-panorama-m1",
       "slug": "e-doblo-panorama-m1",
       "modelName": "E-Doblo Panorama (M1)",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4239,8 +4530,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "egea-cross",
       "slug": "egea-cross",
       "modelName": "Egea Cross",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -4257,8 +4551,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "egea-sedan",
       "slug": "egea-sedan",
       "modelName": "Egea Sedan",
+      "minYear": 2016,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -4275,8 +4572,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "fastback",
       "slug": "fastback",
       "modelName": "Fastback",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid"
@@ -4293,8 +4593,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "grande-panda-elektrikli",
       "slug": "grande-panda-elektrikli",
       "modelName": "Grande Panda Elektrikli",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4306,8 +4609,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "grizzly",
       "slug": "grizzly",
       "modelName": "Grizzly",
+      "minYear": 2026,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid"
@@ -4324,8 +4630,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "scudo-combi",
       "slug": "scudo-combi",
       "modelName": "Scudo Combi",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -4340,8 +4649,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "scudo-kamyonet",
       "slug": "scudo-kamyonet",
       "modelName": "Scudo Kamyonet",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -4356,8 +4668,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "scudo-van",
       "slug": "scudo-van",
       "modelName": "Scudo Van",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -4372,8 +4687,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "topolino",
       "slug": "topolino",
       "modelName": "Topolino",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4385,8 +4703,11 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "model": "ulysse-8-1",
       "slug": "ulysse-8-1",
       "modelName": "Ulysse 8+1",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -4401,8 +4722,11 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "model": "capri",
       "slug": "capri",
       "modelName": "Capri",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4414,8 +4738,11 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "model": "explorer",
       "slug": "explorer",
       "modelName": "Explorer",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4427,8 +4754,11 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "model": "kuga",
       "slug": "kuga",
       "modelName": "Kuga",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -4444,8 +4774,11 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "model": "puma",
       "slug": "puma",
       "modelName": "Puma",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -4460,8 +4793,11 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "model": "puma-gen-e",
       "slug": "puma-gen-e",
       "modelName": "Puma Gen-E",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4473,8 +4809,11 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "model": "tourneo-courier-journey",
       "slug": "tourneo-courier-journey",
       "modelName": "Tourneo Courier Journey",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -4489,8 +4828,11 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "model": "cr-v",
       "slug": "cr-v",
       "modelName": "CR-V",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -4507,8 +4849,11 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "model": "hr-v",
       "slug": "hr-v",
       "modelName": "HR-V",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -4523,8 +4868,11 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "model": "jazz",
       "slug": "jazz",
       "modelName": "Jazz",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -4539,8 +4887,11 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "model": "prelude",
       "slug": "prelude",
       "modelName": "Prelude",
+      "minYear": 2026,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -4555,8 +4906,11 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "model": "bayon",
       "slug": "bayon",
       "modelName": "BAYON",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -4571,8 +4925,11 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "model": "i20",
       "slug": "i20",
       "modelName": "i20",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -4588,8 +4945,11 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "model": "i30",
       "slug": "i30",
       "modelName": "i30",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -4605,8 +4965,11 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "model": "inster",
       "slug": "inster",
       "modelName": "INSTER",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4618,8 +4981,11 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "model": "ioniq-3",
       "slug": "ioniq-3",
       "modelName": "IONIQ 3",
+      "minYear": 2026,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4631,8 +4997,11 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "model": "ioniq-5",
       "slug": "ioniq-5",
       "modelName": "IONIQ 5",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4644,8 +5013,11 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "model": "ioniq-6",
       "slug": "ioniq-6",
       "modelName": "IONIQ 6",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4657,8 +5029,11 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "model": "ioniq-9",
       "slug": "ioniq-9",
       "modelName": "IONIQ 9",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4670,8 +5045,11 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "model": "kona",
       "slug": "kona",
       "modelName": "KONA",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -4687,8 +5065,11 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "model": "kona-elektrik",
       "slug": "kona-elektrik",
       "modelName": "KONA Elektrik",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4700,8 +5081,11 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "model": "santa-fe",
       "slug": "santa-fe-hibrit",
       "modelName": "SANTA FE Hibrit",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -4718,8 +5102,11 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "model": "tucson",
       "slug": "tucson",
       "modelName": "TUCSON",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -4737,8 +5124,11 @@
     {
       "brand": "isuzu",
       "brandName": "Isuzu",
+      "model": "big-e",
       "slug": "big-e",
       "modelName": "BIG.e",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4750,8 +5140,11 @@
     {
       "brand": "isuzu",
       "brandName": "Isuzu",
+      "model": "d-max",
       "slug": "d-max",
       "modelName": "D-Max",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -4766,8 +5159,11 @@
     {
       "brand": "jaecoo",
       "brandName": "Jaecoo",
+      "model": "7",
       "slug": "jaecoo-7",
       "modelName": "JAECOO 7",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -4782,8 +5178,11 @@
     {
       "brand": "jeep",
       "brandName": "Jeep",
+      "model": "avenger-4xe",
       "slug": "avenger-4xe",
       "modelName": "Avenger 4xe",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -4799,8 +5198,11 @@
     {
       "brand": "jeep",
       "brandName": "Jeep",
+      "model": "avenger-e-hybrid",
       "slug": "avenger-e-hybrid",
       "modelName": "Avenger E-Hybrid",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -4816,8 +5218,11 @@
     {
       "brand": "jeep",
       "brandName": "Jeep",
+      "model": "avenger-elektrikli",
       "slug": "avenger-elektrikli",
       "modelName": "Avenger Elektrikli",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -4829,8 +5234,11 @@
     {
       "brand": "jeep",
       "brandName": "Jeep",
+      "model": "compass-e-hybrid",
       "slug": "compass-e-hybrid",
       "modelName": "Compass E-Hybrid",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -4845,8 +5253,11 @@
     {
       "brand": "kgm",
       "brandName": "KGM",
+      "model": "actyon",
       "slug": "actyon",
       "modelName": "Actyon",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -4861,8 +5272,11 @@
     {
       "brand": "kgm",
       "brandName": "KGM",
+      "model": "korando",
       "slug": "korando",
       "modelName": "Korando",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -4877,8 +5291,11 @@
     {
       "brand": "kgm",
       "brandName": "KGM",
+      "model": "musso-ev",
       "slug": "musso-ev",
       "modelName": "Musso EV",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4890,8 +5307,11 @@
     {
       "brand": "kgm",
       "brandName": "KGM",
+      "model": "musso-grand",
       "slug": "musso-grand",
       "modelName": "Musso Grand",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -4906,8 +5326,11 @@
     {
       "brand": "kgm",
       "brandName": "KGM",
+      "model": "torres",
       "slug": "torres",
       "modelName": "Torres",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -4922,8 +5345,11 @@
     {
       "brand": "kgm",
       "brandName": "KGM",
+      "model": "torres-evx",
       "slug": "torres-evx",
       "modelName": "Torres EVX",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4935,8 +5361,11 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "model": "ev2",
       "slug": "ev2",
       "modelName": "EV2",
+      "minYear": 2026,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4948,8 +5377,11 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "model": "ev3",
       "slug": "ev3",
       "modelName": "EV3",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4961,8 +5393,11 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "model": "ev6",
       "slug": "ev6",
       "modelName": "EV6",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4974,8 +5409,11 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "model": "ev9",
       "slug": "ev9",
       "modelName": "EV9",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -4987,8 +5425,11 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "model": "niro-ev",
       "slug": "niro-ev",
       "modelName": "Niro EV",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -5000,8 +5441,11 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "model": "picanto",
       "slug": "picanto",
       "modelName": "Picanto",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5016,8 +5460,11 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "model": "seltos",
       "slug": "seltos",
       "modelName": "Seltos",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5032,8 +5479,11 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "model": "sorento",
       "slug": "sorento",
       "modelName": "Sorento",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5049,8 +5499,11 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "model": "sportage",
       "slug": "sportage",
       "modelName": "Sportage",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5067,8 +5520,11 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "model": "stonic",
       "slug": "stonic",
       "modelName": "Stonic",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5083,8 +5539,11 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "model": "xceed",
       "slug": "xceed",
       "modelName": "XCeed",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5102,8 +5561,11 @@
     {
       "brand": "land-rover",
       "brandName": "Land Rover",
+      "model": "defender-110",
       "slug": "defender-110",
       "modelName": "Defender 110",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5118,8 +5580,11 @@
     {
       "brand": "land-rover",
       "brandName": "Land Rover",
+      "model": "defender-130",
       "slug": "defender-130",
       "modelName": "Defender 130",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5134,8 +5599,11 @@
     {
       "brand": "land-rover",
       "brandName": "Land Rover",
+      "model": "discovery",
       "slug": "discovery",
       "modelName": "Discovery",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5151,8 +5619,11 @@
     {
       "brand": "land-rover",
       "brandName": "Land Rover",
+      "model": "discovery-sport",
       "slug": "discovery-sport",
       "modelName": "Discovery Sport",
+      "minYear": 2015,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5168,8 +5639,11 @@
     {
       "brand": "land-rover",
       "brandName": "Land Rover",
+      "model": "range-rover",
       "slug": "range-rover",
       "modelName": "Range Rover",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5185,8 +5659,11 @@
     {
       "brand": "land-rover",
       "brandName": "Land Rover",
+      "model": "range-rover-evoque",
       "slug": "range-rover-evoque",
       "modelName": "Range Rover Evoque",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5203,8 +5680,11 @@
     {
       "brand": "land-rover",
       "brandName": "Land Rover",
+      "model": "range-rover-sport",
       "slug": "range-rover-sport",
       "modelName": "Range Rover Sport",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5220,8 +5700,11 @@
     {
       "brand": "land-rover",
       "brandName": "Land Rover",
+      "model": "range-rover-velar",
       "slug": "range-rover-velar",
       "modelName": "Range Rover Velar",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5238,8 +5721,11 @@
     {
       "brand": "lexus",
       "brandName": "Lexus",
+      "model": "lbx",
       "slug": "lbx-hybrid",
       "modelName": "LBX Hybrid",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5254,8 +5740,11 @@
     {
       "brand": "lexus",
       "brandName": "Lexus",
+      "model": "lm",
       "slug": "lm-hybrid",
       "modelName": "LM Hybrid",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5270,8 +5759,11 @@
     {
       "brand": "lexus",
       "brandName": "Lexus",
+      "model": "nx",
       "slug": "nx-hybrid",
       "modelName": "NX Hybrid",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5286,8 +5778,11 @@
     {
       "brand": "lexus",
       "brandName": "Lexus",
+      "model": "rx",
       "slug": "rx-hybrid",
       "modelName": "RX Hybrid",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5303,8 +5798,11 @@
     {
       "brand": "maxus",
       "brandName": "Maxus",
+      "model": "deliver-7",
       "slug": "deliver-7",
       "modelName": "Deliver 7",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -5319,8 +5817,11 @@
     {
       "brand": "maxus",
       "brandName": "Maxus",
+      "model": "deliver-9",
       "slug": "deliver-9",
       "modelName": "Deliver 9",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -5335,8 +5836,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "a-serisi",
       "slug": "a-serisi",
       "modelName": "A-Serisi",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5352,8 +5856,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "amg-gt",
       "slug": "amg-gt",
       "modelName": "AMG GT",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5369,8 +5876,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "amg-gt-4-kapi-coupe",
       "slug": "amg-gt-4-kapi-coupe",
       "modelName": "AMG GT 4-Kapı Coupe",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -5382,8 +5892,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "amg-sl",
       "slug": "amg-sl",
       "modelName": "AMG SL",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5398,8 +5911,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "c-serisi-all-terrain",
       "slug": "c-serisi-all-terrain",
       "modelName": "C-Serisi All-Terrain",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5414,8 +5930,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "c-serisi-eq",
       "slug": "c-serisi-eq",
       "modelName": "C-Serisi EQ",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -5427,8 +5946,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "cla",
       "slug": "cla",
       "modelName": "CLA",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Elektrik"
@@ -5445,8 +5967,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "cla-shooting-brake",
       "slug": "cla-shooting-brake",
       "modelName": "CLA Shooting Brake",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5462,8 +5987,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "cle-cabriolet",
       "slug": "cle-cabriolet",
       "modelName": "CLE Cabriolet",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5478,8 +6006,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "cle-coupe",
       "slug": "cle-coupe",
       "modelName": "CLE Coupe",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5494,8 +6025,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "e-serisi",
       "slug": "e-serisi",
       "modelName": "E-Serisi",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel",
@@ -5515,8 +6049,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "eqe",
       "slug": "eqe",
       "modelName": "EQE",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -5528,8 +6065,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "eqs",
       "slug": "eqs",
       "modelName": "EQS",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -5541,8 +6081,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "g-serisi",
       "slug": "g-serisi",
       "modelName": "G-Serisi",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel",
@@ -5559,8 +6102,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "gla",
       "slug": "gla",
       "modelName": "GLA",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -5572,8 +6118,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "glb",
       "slug": "glb",
       "modelName": "GLB",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Elektrik"
@@ -5590,8 +6139,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "glc",
       "slug": "glc",
       "modelName": "GLC",
+      "minYear": 2016,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -5608,8 +6160,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "glc-coupe",
       "slug": "glc-coupe",
       "modelName": "GLC Coupe",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid"
@@ -5626,8 +6181,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "glc-eq",
       "slug": "glc-eq",
       "modelName": "GLC EQ",
+      "minYear": 2026,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -5639,8 +6197,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "gle",
       "slug": "gle",
       "modelName": "GLE",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -5657,8 +6218,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "gle-coupe",
       "slug": "gle-coupe",
       "modelName": "GLE Coupe",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -5675,8 +6239,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "gls",
       "slug": "gls",
       "modelName": "GLS",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -5691,8 +6258,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "maybach-gls",
       "slug": "maybach-gls",
       "modelName": "Maybach GLS",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5707,8 +6277,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "maybach-s-serisi",
       "slug": "maybach-s-serisi",
       "modelName": "Maybach S-Serisi",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5724,8 +6297,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "maybach-sl",
       "slug": "maybach-sl",
       "modelName": "Maybach SL",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5740,8 +6316,11 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "model": "s-serisi",
       "slug": "s-serisi",
       "modelName": "S-Serisi",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -5758,8 +6337,11 @@
     {
       "brand": "mg",
       "brandName": "MG",
+      "model": "hs",
       "slug": "hs",
       "modelName": "HS",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid"
@@ -5777,8 +6359,11 @@
     {
       "brand": "mg",
       "brandName": "MG",
+      "model": "mg7",
       "slug": "mg7",
       "modelName": "MG7",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5793,8 +6378,11 @@
     {
       "brand": "mg",
       "brandName": "MG",
+      "model": "zs",
       "slug": "zs",
       "modelName": "ZS",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5810,8 +6398,11 @@
     {
       "brand": "microlino",
       "brandName": "Microlino",
+      "model": "microlino",
       "slug": "microlino",
       "modelName": "Microlino",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -5823,8 +6414,11 @@
     {
       "brand": "microlino",
       "brandName": "Microlino",
+      "model": "microlino-lite",
       "slug": "microlino-lite",
       "modelName": "Microlino Lite",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -5836,8 +6430,11 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "model": "cooper-3-kapi",
       "slug": "cooper-3-kapi",
       "modelName": "Cooper 3 Kapı",
+      "minYear": 2015,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5852,8 +6449,11 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "model": "cooper-5-kapi",
       "slug": "cooper-5-kapi",
       "modelName": "Cooper 5 Kapı",
+      "minYear": 2015,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5868,8 +6468,11 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "model": "cooper-s-3-kapi",
       "slug": "cooper-s-3-kapi",
       "modelName": "Cooper S 3 Kapı",
+      "minYear": 2015,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5884,8 +6487,11 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "model": "cooper-s-cabrio",
       "slug": "cooper-s-cabrio",
       "modelName": "Cooper S Cabrio",
+      "minYear": 2016,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5900,8 +6506,11 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "model": "countryman-c",
       "slug": "countryman-c",
       "modelName": "Countryman C",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5916,8 +6525,11 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "model": "countryman-e",
       "slug": "countryman-e",
       "modelName": "Countryman E",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -5929,8 +6541,11 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "model": "countryman-s-all4",
       "slug": "countryman-s-all4",
       "modelName": "Countryman S ALL4",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -5945,8 +6560,11 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "model": "countryman-se-all4",
       "slug": "countryman-se-all4",
       "modelName": "Countryman SE ALL4",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -5958,8 +6576,11 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "model": "john-cooper-works",
       "slug": "john-cooper-works",
       "modelName": "John Cooper Works",
+      "minYear": 2015,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5974,8 +6595,11 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "model": "john-cooper-works-cabrio",
       "slug": "john-cooper-works-cabrio",
       "modelName": "John Cooper Works Cabrio",
+      "minYear": 2016,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -5990,8 +6614,11 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "model": "john-cooper-works-countryman-all4",
       "slug": "john-cooper-works-countryman-all4",
       "modelName": "John Cooper Works Countryman ALL4",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -6006,8 +6633,11 @@
     {
       "brand": "nissan",
       "brandName": "Nissan",
+      "model": "juke",
       "slug": "juke",
       "modelName": "Juke",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel",
@@ -6025,8 +6655,11 @@
     {
       "brand": "nissan",
       "brandName": "Nissan",
+      "model": "qashqai",
       "slug": "qashqai",
       "modelName": "Qashqai",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -6041,8 +6674,11 @@
     {
       "brand": "nissan",
       "brandName": "Nissan",
+      "model": "qashqai-e-power",
       "slug": "qashqai-e-power",
       "modelName": "Qashqai e-Power",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -6057,8 +6693,11 @@
     {
       "brand": "omoda",
       "brandName": "Omoda",
+      "model": "5",
       "slug": "omoda-5",
       "modelName": "OMODA 5",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -6073,8 +6712,11 @@
     {
       "brand": "omoda",
       "brandName": "Omoda",
+      "model": "7",
       "slug": "omoda-7",
       "modelName": "OMODA 7",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -6089,8 +6731,11 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "model": "combo",
       "slug": "combo",
       "modelName": "Combo",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -6105,8 +6750,11 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "model": "combo-elektrik",
       "slug": "combo-elektrik",
       "modelName": "Combo Elektrik",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6118,8 +6766,11 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "model": "corsa",
       "slug": "corsa",
       "modelName": "Corsa",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid"
@@ -6136,8 +6787,11 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "model": "corsa-elektrik",
       "slug": "corsa-elektrik",
       "modelName": "Corsa Elektrik",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6149,8 +6803,11 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "model": "frontera",
       "slug": "frontera",
       "modelName": "Frontera",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -6166,8 +6823,11 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "model": "frontera-elektrik",
       "slug": "frontera-elektrik",
       "modelName": "Frontera Elektrik",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6179,8 +6839,11 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "model": "grandland",
       "slug": "grandland",
       "modelName": "Grandland",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -6196,8 +6859,11 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "model": "grandland-elektrik",
       "slug": "grandland-elektrik",
       "modelName": "Grandland Elektrik",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6209,8 +6875,11 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "model": "mokka",
       "slug": "mokka",
       "modelName": "Mokka",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid"
@@ -6227,8 +6896,11 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "model": "mokka-gse",
       "slug": "mokka-gse",
       "modelName": "Mokka GSE",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6240,8 +6912,11 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "model": "astra",
       "slug": "yeni-astra",
       "modelName": "Yeni Astra",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -6257,8 +6932,11 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "model": "zafira",
       "slug": "zafira",
       "modelName": "Zafira",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -6273,8 +6951,11 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "model": "2008",
       "slug": "2008",
       "modelName": "2008",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -6291,8 +6972,11 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "model": "3008",
       "slug": "3008",
       "modelName": "3008",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [],
       "isElectricOnly": false,
       "image": null,
@@ -6306,8 +6990,11 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "model": "308",
       "slug": "308",
       "modelName": "308",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -6324,8 +7011,11 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "model": "408",
       "slug": "408",
       "modelName": "408",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -6341,8 +7031,11 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "model": "5008",
       "slug": "5008",
       "modelName": "5008",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [],
       "isElectricOnly": false,
       "image": null,
@@ -6357,8 +7050,11 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "model": "boxer-minibus",
       "slug": "boxer-minibus",
       "modelName": "BOXER Minibüs",
+      "minYear": 2015,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -6373,8 +7069,11 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "model": "boxer-van",
       "slug": "boxer-van",
       "modelName": "BOXER VAN",
+      "minYear": 2015,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -6389,8 +7088,11 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "model": "e-2008",
       "slug": "e-2008",
       "modelName": "E-2008",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6402,8 +7104,11 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "model": "e-208",
       "slug": "e-208",
       "modelName": "E-208",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6415,8 +7120,11 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "model": "e-3008",
       "slug": "e-3008",
       "modelName": "E-3008",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6428,8 +7136,11 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "model": "e-5008",
       "slug": "e-5008",
       "modelName": "E-5008",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6441,8 +7152,11 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "model": "expert-combi-van",
       "slug": "expert-combi-van",
       "modelName": "EXPERT COMBI VAN",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -6457,8 +7171,11 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "model": "expert-traveller",
       "slug": "expert-traveller",
       "modelName": "EXPERT TRAVELLER",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -6473,8 +7190,11 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "model": "expert-van",
       "slug": "expert-van",
       "modelName": "EXPERT VAN",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -6489,8 +7209,11 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "model": "partner-van",
       "slug": "partner-van",
       "modelName": "PARTNER VAN",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -6505,8 +7228,11 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "model": "rifter",
       "slug": "rifter",
       "modelName": "RIFTER",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [],
       "isElectricOnly": false,
       "image": null,
@@ -6519,8 +7245,11 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "model": "911",
       "slug": "911",
       "modelName": "911",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -6536,8 +7265,11 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "model": "cayenne",
       "slug": "cayenne",
       "modelName": "Cayenne",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid"
@@ -6554,8 +7286,11 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "model": "cayenne-coupe",
       "slug": "cayenne-coupe",
       "modelName": "Cayenne Coupé",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid"
@@ -6572,8 +7307,11 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "model": "cayenne-coupe-electric",
       "slug": "cayenne-coupe-electric",
       "modelName": "Cayenne Coupé Electric",
+      "minYear": 2026,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6585,8 +7323,11 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "model": "cayenne-electric",
       "slug": "cayenne-electric",
       "modelName": "Cayenne Electric",
+      "minYear": 2026,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6598,8 +7339,11 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "model": "macan",
       "slug": "macan",
       "modelName": "Macan",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6611,8 +7355,11 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "model": "panamera",
       "slug": "panamera",
       "modelName": "Panamera",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid"
@@ -6628,8 +7375,11 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "model": "taycan",
       "slug": "taycan",
       "modelName": "Taycan",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6641,8 +7391,11 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "model": "taycan-cross-turismo",
       "slug": "taycan-cross-turismo",
       "modelName": "Taycan Cross Turismo",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6654,8 +7407,11 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "model": "austral",
       "slug": "austral",
       "modelName": "Austral",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid"
@@ -6671,8 +7427,11 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "model": "boreal",
       "slug": "boreal",
       "modelName": "Boreal",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid"
@@ -6688,8 +7447,11 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "model": "captur",
       "slug": "captur",
       "modelName": "Captur",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -6705,8 +7467,11 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "model": "clio",
       "slug": "clio",
       "modelName": "Clio",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -6723,8 +7488,11 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "model": "duster",
       "slug": "duster",
       "modelName": "Duster",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid",
@@ -6743,8 +7511,11 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "model": "kangoo-multix",
       "slug": "kangoo-multix",
       "modelName": "Kangoo Multix",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -6760,8 +7531,11 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "model": "kangoo-van",
       "slug": "kangoo-van",
       "modelName": "Kangoo Van",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -6776,8 +7550,11 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "model": "master-kamyonet",
       "slug": "master-kamyonet",
       "modelName": "Master Kamyonet",
+      "minYear": 2015,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -6792,8 +7569,11 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "model": "master-minibus",
       "slug": "master-minibus",
       "modelName": "Master Minibüs",
+      "minYear": 2015,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -6808,8 +7588,11 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "model": "master-panelvan",
       "slug": "master-panelvan",
       "modelName": "Master Panelvan",
+      "minYear": 2015,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -6824,8 +7607,11 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "model": "megane-sedan",
       "slug": "megane-sedan",
       "modelName": "Megane Sedan",
+      "minYear": 2016,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -6842,8 +7628,11 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "model": "r5-e-tech",
       "slug": "r5-e-tech",
       "modelName": "R5 E-Tech",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6855,8 +7644,11 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "model": "rafale",
       "slug": "rafale",
       "modelName": "Rafale",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -6872,8 +7664,11 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "model": "scenic-e-tech",
       "slug": "scenic-e-tech",
       "modelName": "Scenic E-Tech",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6885,8 +7680,11 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "model": "trafic-combi",
       "slug": "trafic-combi",
       "modelName": "Trafic Combi",
+      "minYear": 2015,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -6901,8 +7699,11 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "model": "trafic-panelvan",
       "slug": "trafic-panelvan",
       "modelName": "Trafic Panelvan",
+      "minYear": 2015,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -6917,8 +7718,11 @@
     {
       "brand": "seat",
       "brandName": "Seat",
+      "model": "arona",
       "slug": "arona",
       "modelName": "Arona",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -6933,8 +7737,11 @@
     {
       "brand": "seat",
       "brandName": "Seat",
+      "model": "ateca",
       "slug": "ateca",
       "modelName": "Ateca",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -6950,8 +7757,11 @@
     {
       "brand": "seat",
       "brandName": "Seat",
+      "model": "ibiza",
       "slug": "ibiza",
       "modelName": "Ibiza",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -6966,8 +7776,11 @@
     {
       "brand": "seat",
       "brandName": "Seat",
+      "model": "leon",
       "slug": "leon",
       "modelName": "Leon",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -6983,8 +7796,11 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "model": "elroq",
       "slug": "elroq",
       "modelName": "Elroq",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -6996,8 +7812,11 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "model": "enyaq",
       "slug": "enyaq",
       "modelName": "Enyaq",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -7009,8 +7828,11 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "model": "enyaq-coupe",
       "slug": "enyaq-coupe",
       "modelName": "Enyaq Coupé",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -7022,8 +7844,11 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "model": "fabia",
       "slug": "fabia",
       "modelName": "Fabia",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -7038,8 +7863,11 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "model": "kamiq",
       "slug": "kamiq",
       "modelName": "Kamiq",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -7054,8 +7882,11 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "model": "karoq",
       "slug": "karoq",
       "modelName": "Karoq",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -7071,8 +7902,11 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "model": "kodiaq",
       "slug": "kodiaq",
       "modelName": "Kodiaq",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel",
@@ -7089,8 +7923,11 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "model": "octavia",
       "slug": "octavia",
       "modelName": "Octavia",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid"
@@ -7108,8 +7945,11 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "model": "scala",
       "slug": "scala",
       "modelName": "Scala",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -7124,8 +7964,11 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "model": "superb",
       "slug": "superb",
       "modelName": "Superb",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel",
@@ -7144,8 +7987,11 @@
     {
       "brand": "subaru",
       "brandName": "Subaru",
+      "model": "crosstrek",
       "slug": "crosstrek",
       "modelName": "Crosstrek",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -7160,8 +8006,11 @@
     {
       "brand": "subaru",
       "brandName": "Subaru",
+      "model": "forester",
       "slug": "forester",
       "modelName": "Forester",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -7176,8 +8025,11 @@
     {
       "brand": "suzuki",
       "brandName": "Suzuki",
+      "model": "s-cross",
       "slug": "s-cross-hibrit",
       "modelName": "S-CROSS HİBRİT",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -7192,8 +8044,11 @@
     {
       "brand": "suzuki",
       "brandName": "Suzuki",
+      "model": "swift",
       "slug": "swift-hibrit",
       "modelName": "SWIFT HİBRİT",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -7208,8 +8063,11 @@
     {
       "brand": "suzuki",
       "brandName": "Suzuki",
+      "model": "vitara",
       "slug": "vitara-hibrit",
       "modelName": "VITARA HİBRİT",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -7224,8 +8082,11 @@
     {
       "brand": "swm",
       "brandName": "SWM",
+      "model": "g01-pro",
       "slug": "g01-pro",
       "modelName": "G01 PRO",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -7240,8 +8101,11 @@
     {
       "brand": "tesla",
       "brandName": "Tesla",
+      "model": "model-y",
       "slug": "model-y",
       "modelName": "Model Y",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -7253,8 +8117,11 @@
     {
       "brand": "togg",
       "brandName": "Togg",
+      "model": "t10f",
       "slug": "t10f",
       "modelName": "T10F",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -7266,8 +8133,11 @@
     {
       "brand": "togg",
       "brandName": "Togg",
+      "model": "t10x",
       "slug": "t10x",
       "modelName": "T10X",
+      "minYear": 2023,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -7279,8 +8149,11 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "model": "c-hr",
       "slug": "c-hr",
       "modelName": "C-HR",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -7296,8 +8169,11 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "model": "corolla",
       "slug": "corolla",
       "modelName": "Corolla",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Hybrid"
@@ -7314,8 +8190,11 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "model": "corolla-cross",
       "slug": "corolla-cross",
       "modelName": "Corolla Cross",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -7330,8 +8209,11 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "model": "corolla-hatchback-hybrid",
       "slug": "corolla-hatchback-hybrid",
       "modelName": "Corolla Hatchback Hybrid",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -7346,8 +8228,11 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "model": "gr-yaris",
       "slug": "gr-yaris",
       "modelName": "GR Yaris",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -7362,8 +8247,11 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "model": "hilux",
       "slug": "hilux",
       "modelName": "Hilux",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -7378,8 +8266,11 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "model": "land-cruiser-prado",
       "slug": "land-cruiser-prado",
       "modelName": "Land Cruiser Prado",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -7394,8 +8285,11 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "model": "proace-cargo",
       "slug": "proace-cargo",
       "modelName": "Proace Cargo",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -7410,8 +8304,11 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "model": "proace-city",
       "slug": "proace-city",
       "modelName": "Proace City",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -7426,8 +8323,11 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "model": "proace-city-cargo",
       "slug": "proace-city-cargo",
       "modelName": "Proace City Cargo",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -7443,8 +8343,11 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "model": "proace-max",
       "slug": "proace-max",
       "modelName": "Proace Max",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -7459,8 +8362,11 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "model": "proace-max-kamyonet",
       "slug": "proace-max-kamyonet",
       "modelName": "Proace Max Kamyonet",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -7475,8 +8381,11 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "model": "proace-verso",
       "slug": "proace-verso",
       "modelName": "Proace Verso",
+      "minYear": 2017,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -7491,8 +8400,11 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "model": "yaris",
       "slug": "yaris",
       "modelName": "Yaris",
+      "minYear": 2020,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -7507,8 +8419,11 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "model": "yaris-cross",
       "slug": "yaris-cross",
       "modelName": "Yaris Cross",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -7523,8 +8438,11 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "model": "golf",
       "slug": "golf",
       "modelName": "Golf",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -7540,8 +8458,11 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "model": "golf-gti",
       "slug": "golf-gti",
       "modelName": "Golf GTI",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -7557,8 +8478,11 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "model": "golf-r",
       "slug": "golf-r",
       "modelName": "Golf R",
+      "minYear": 2021,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -7574,8 +8498,11 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "model": "id-4",
       "slug": "id-4",
       "modelName": "ID.4",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -7587,8 +8514,11 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "model": "passat",
       "slug": "passat",
       "modelName": "Passat",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -7606,8 +8536,11 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "model": "t-cross",
       "slug": "t-cross",
       "modelName": "T-Cross",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -7622,8 +8555,11 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "model": "taigo",
       "slug": "taigo",
       "modelName": "Taigo",
+      "minYear": 2022,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -7638,8 +8574,11 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "model": "tayron",
       "slug": "tayron",
       "modelName": "Tayron",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -7656,8 +8595,11 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "model": "tiguan",
       "slug": "tiguan",
       "modelName": "Tiguan",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Benzin",
         "Dizel"
@@ -7675,8 +8617,11 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "model": "touareg",
       "slug": "touareg",
       "modelName": "Touareg",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Dizel"
       ],
@@ -7693,8 +8638,11 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "model": "t-roc",
       "slug": "yeni-t-roc",
       "modelName": "Yeni T-Roc",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Benzin"
       ],
@@ -7709,8 +8657,11 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "model": "ec40",
       "slug": "ec40",
       "modelName": "EC40",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -7722,8 +8673,11 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "model": "es90",
       "slug": "es90",
       "modelName": "ES90",
+      "minYear": 2025,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -7735,8 +8689,11 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "model": "ex30",
       "slug": "ex30",
       "modelName": "EX30",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -7748,8 +8705,11 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "model": "ex40",
       "slug": "ex40",
       "modelName": "EX40",
+      "minYear": 2024,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -7761,8 +8721,11 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "model": "ex60",
       "slug": "ex60",
       "modelName": "EX60",
+      "minYear": 2026,
+      "maxYear": 2026,
       "fuels": [
         "Elektrik"
       ],
@@ -7774,8 +8737,11 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "model": "v60",
       "slug": "v60",
       "modelName": "V60",
+      "minYear": 2019,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -7791,8 +8757,11 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "model": "xc60",
       "slug": "xc60",
       "modelName": "XC60",
+      "minYear": 2018,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
@@ -7808,8 +8777,11 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "model": "xc90",
       "slug": "xc90",
       "modelName": "XC90",
+      "minYear": 2016,
+      "maxYear": 2026,
       "fuels": [
         "Hybrid"
       ],
