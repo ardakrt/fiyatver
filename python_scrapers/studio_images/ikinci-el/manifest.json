@@ -7,8 +7,84 @@
   "format": "webp-rgba",
   "plateStyle": "model-name-eu",
   "orientation": "front-left-3q",
-  "totalImages": 148,
+  "totalImages": 171,
   "items": [
+    {
+      "brand": "alfa-romeo",
+      "brandName": "Alfa Romeo",
+      "model": "159",
+      "modelName": "159",
+      "generation": "939",
+      "slug": "159",
+      "minYear": 2006,
+      "maxYear": 2011,
+      "plate": "159",
+      "file": "alfa-romeo/159.webp",
+      "sizeKb": 82.6,
+      "tankL": {
+        "default": 70,
+        "benzin": 70,
+        "dizel": 70
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "alfa-romeo",
+      "brandName": "Alfa Romeo",
+      "model": "giulia",
+      "modelName": "Giulia",
+      "generation": "952",
+      "slug": "giulia",
+      "minYear": 2017,
+      "maxYear": 2025,
+      "plate": "GIULIA",
+      "file": "alfa-romeo/giulia.webp",
+      "sizeKb": 78.7,
+      "tankL": {
+        "default": 58,
+        "benzin": 58,
+        "dizel": 52
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "alfa-romeo",
+      "brandName": "Alfa Romeo",
+      "model": "giulietta",
+      "modelName": "Giulietta",
+      "generation": "940",
+      "slug": "giulietta",
+      "minYear": 2011,
+      "maxYear": 2020,
+      "plate": "GIULIETTA",
+      "file": "alfa-romeo/giulietta.webp",
+      "sizeKb": 90.6,
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "alfa-romeo",
+      "brandName": "Alfa Romeo",
+      "model": "stelvio",
+      "modelName": "Stelvio",
+      "generation": "949",
+      "slug": "stelvio",
+      "minYear": 2018,
+      "maxYear": 2025,
+      "plate": "STELVIO",
+      "file": "alfa-romeo/stelvio.webp",
+      "sizeKb": 97.6,
+      "tankL": {
+        "default": 64,
+        "benzin": 64,
+        "dizel": 58
+      },
+      "tankSource": "oem-verified"
+    },
     {
       "brand": "audi",
       "brandName": "Audi",
@@ -239,6 +315,64 @@
       "tankSource": "oem-verified"
     },
     {
+      "brand": "byd",
+      "brandName": "BYD",
+      "model": "seal-u-dm-i",
+      "modelName": "Seal U DM-i",
+      "generation": "DM-i PHEV",
+      "slug": "seal-u-dm-i",
+      "minYear": 2024,
+      "maxYear": 2026,
+      "plate": "SEAL U DM-I",
+      "file": "byd/seal-u-dm-i.webp",
+      "sizeKb": 87.5,
+      "tankL": {
+        "default": 60,
+        "phev": 60,
+        "hibrit": 60,
+        "benzin": 60
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "chevrolet",
+      "brandName": "Chevrolet",
+      "model": "aveo",
+      "modelName": "Aveo",
+      "generation": "T250 / T300",
+      "slug": "aveo",
+      "minYear": 2006,
+      "maxYear": 2014,
+      "plate": "AVEO",
+      "file": "chevrolet/aveo.webp",
+      "sizeKb": 89.3,
+      "tankL": {
+        "default": 46,
+        "benzin": 46,
+        "dizel": 46
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "chevrolet",
+      "brandName": "Chevrolet",
+      "model": "captiva",
+      "modelName": "Captiva",
+      "generation": "C100 / C140",
+      "slug": "captiva",
+      "minYear": 2007,
+      "maxYear": 2014,
+      "plate": "CAPTIVA",
+      "file": "chevrolet/captiva.webp",
+      "sizeKb": 102.4,
+      "tankL": {
+        "default": 65,
+        "dizel": 65,
+        "benzin": 65
+      },
+      "tankSource": "oem-verified"
+    },
+    {
       "brand": "chevrolet",
       "brandName": "Chevrolet",
       "model": "cruze",
@@ -254,6 +388,42 @@
         "default": 60,
         "benzin": 60,
         "dizel": 60
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "chevrolet",
+      "brandName": "Chevrolet",
+      "model": "lacetti",
+      "modelName": "Lacetti",
+      "generation": "J200",
+      "slug": "lacetti",
+      "minYear": 2004,
+      "maxYear": 2010,
+      "plate": "LACETTI",
+      "file": "chevrolet/lacetti.webp",
+      "sizeKb": 80.5,
+      "tankL": {
+        "default": 60,
+        "benzin": 60
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "chevrolet",
+      "brandName": "Chevrolet",
+      "model": "spark",
+      "modelName": "Spark",
+      "generation": "M300",
+      "slug": "spark",
+      "minYear": 2005,
+      "maxYear": 2014,
+      "plate": "SPARK",
+      "file": "chevrolet/spark.webp",
+      "sizeKb": 94.5,
+      "tankL": {
+        "default": 35,
+        "benzin": 35
       },
       "tankSource": "oem-verified"
     },
@@ -956,25 +1126,6 @@
       "brand": "hyundai",
       "brandName": "Hyundai",
       "model": "accent",
-      "modelName": "Accent Blue",
-      "generation": "RB Facelift",
-      "slug": "accent-blue",
-      "minYear": 2011,
-      "maxYear": 2018,
-      "plate": "ACCENT BLUE",
-      "file": "hyundai/accent-blue.webp",
-      "sizeKb": 83.9,
-      "tankL": {
-        "default": 43,
-        "benzin": 43,
-        "dizel": 43
-      },
-      "tankSource": "oem-verified"
-    },
-    {
-      "brand": "hyundai",
-      "brandName": "Hyundai",
-      "model": "accent",
       "modelName": "Accent Era",
       "generation": "MC Facelift",
       "slug": "accent-era",
@@ -987,6 +1138,25 @@
         "default": 45,
         "benzin": 45,
         "dizel": 45
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "hyundai",
+      "brandName": "Hyundai",
+      "model": "accent",
+      "modelName": "Accent Blue",
+      "generation": "RB Facelift",
+      "slug": "accent-blue",
+      "minYear": 2011,
+      "maxYear": 2018,
+      "plate": "ACCENT BLUE",
+      "file": "hyundai/accent-blue.webp",
+      "sizeKb": 83.9,
+      "tankL": {
+        "default": 43,
+        "benzin": 43,
+        "dizel": 43
       },
       "tankSource": "oem-verified"
     },
@@ -1123,6 +1293,27 @@
       "tankSource": "oem-verified"
     },
     {
+      "brand": "jeep",
+      "brandName": "Jeep",
+      "model": "renegade",
+      "modelName": "Renegade",
+      "generation": "BU",
+      "slug": "renegade",
+      "minYear": 2015,
+      "maxYear": 2024,
+      "plate": "RENEGADE",
+      "file": "jeep/renegade.webp",
+      "sizeKb": 87.0,
+      "tankL": {
+        "default": 48,
+        "benzin": 48,
+        "dizel": 48,
+        "hibrit": 48,
+        "phev": 36.5
+      },
+      "tankSource": "oem-verified"
+    },
+    {
       "brand": "kia",
       "brandName": "Kia",
       "model": "ceed",
@@ -1178,6 +1369,136 @@
         "default": 62,
         "benzin": 62,
         "dizel": 62
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "lada",
+      "brandName": "Lada",
+      "model": "niva",
+      "modelName": "Niva",
+      "generation": "2121 (4x4)",
+      "slug": "niva",
+      "minYear": 1980,
+      "maxYear": 2022,
+      "plate": "NIVA",
+      "file": "lada/niva.webp",
+      "sizeKb": 91.0,
+      "tankL": {
+        "default": 42,
+        "benzin": 42
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "lada",
+      "brandName": "Lada",
+      "model": "samara",
+      "modelName": "Samara",
+      "generation": "2108 / 2109 / 21099",
+      "slug": "samara",
+      "minYear": 1987,
+      "maxYear": 2004,
+      "plate": "SAMARA",
+      "file": "lada/samara.webp",
+      "sizeKb": 80.0,
+      "tankL": {
+        "default": 43,
+        "benzin": 43
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "lada",
+      "brandName": "Lada",
+      "model": "vega",
+      "modelName": "Vega",
+      "generation": "2110 / 2111 / 2112",
+      "slug": "vega",
+      "minYear": 1999,
+      "maxYear": 2007,
+      "plate": "VEGA",
+      "file": "lada/vega.webp",
+      "sizeKb": 79.0,
+      "tankL": {
+        "default": 43,
+        "benzin": 43
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mazda",
+      "brandName": "Mazda",
+      "model": "3",
+      "modelName": "Mazda 3",
+      "generation": "BK / BL / BM / BP",
+      "slug": "mazda-3",
+      "minYear": 2004,
+      "maxYear": 2023,
+      "plate": "MAZDA 3",
+      "file": "mazda/mazda-3.webp",
+      "sizeKb": 72.8,
+      "tankL": {
+        "default": 51,
+        "benzin": 51,
+        "dizel": 51
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mazda",
+      "brandName": "Mazda",
+      "model": "6",
+      "modelName": "Mazda 6",
+      "generation": "GG / GH / GJ",
+      "slug": "mazda-6",
+      "minYear": 2003,
+      "maxYear": 2020,
+      "plate": "MAZDA 6",
+      "file": "mazda/mazda-6.webp",
+      "sizeKb": 74.1,
+      "tankL": {
+        "default": 62,
+        "benzin": 62,
+        "dizel": 62
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mazda",
+      "brandName": "Mazda",
+      "model": "cx-3",
+      "modelName": "CX-3",
+      "generation": "DK",
+      "slug": "cx-3",
+      "minYear": 2016,
+      "maxYear": 2021,
+      "plate": "CX-3",
+      "file": "mazda/cx-3.webp",
+      "sizeKb": 90.1,
+      "tankL": {
+        "default": 48,
+        "benzin": 48,
+        "dizel": 44
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mazda",
+      "brandName": "Mazda",
+      "model": "cx-5",
+      "modelName": "CX-5",
+      "generation": "KE / KF",
+      "slug": "cx-5",
+      "minYear": 2012,
+      "maxYear": 2024,
+      "plate": "CX-5",
+      "file": "mazda/cx-5.webp",
+      "sizeKb": 77.6,
+      "tankL": {
+        "default": 56,
+        "benzin": 56,
+        "dizel": 56
       },
       "tankSource": "oem-verified"
     },
@@ -1372,6 +1693,25 @@
     {
       "brand": "mitsubishi",
       "brandName": "Mitsubishi",
+      "model": "asx",
+      "modelName": "ASX",
+      "generation": "GA",
+      "slug": "asx",
+      "minYear": 2011,
+      "maxYear": 2020,
+      "plate": "ASX",
+      "file": "mitsubishi/asx.webp",
+      "sizeKb": 100.1,
+      "tankL": {
+        "default": 63,
+        "benzin": 63,
+        "dizel": 63
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mitsubishi",
+      "brandName": "Mitsubishi",
       "model": "l200",
       "modelName": "L200",
       "generation": "Series 6 Facelift",
@@ -1386,6 +1726,42 @@
         "dizel": 75
       },
       "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "mitsubishi",
+      "brandName": "Mitsubishi",
+      "model": "lancer",
+      "modelName": "Lancer",
+      "generation": "CS / CY (Shark)",
+      "slug": "lancer",
+      "minYear": 2004,
+      "maxYear": 2016,
+      "plate": "LANCER",
+      "file": "mitsubishi/lancer.webp",
+      "sizeKb": 84.6,
+      "tankL": {
+        "default": 59,
+        "benzin": 59
+      },
+      "tankSource": "oem-verified"
+    },
+    {
+      "brand": "mitsubishi",
+      "brandName": "Mitsubishi",
+      "model": "space-star",
+      "modelName": "Space Star",
+      "generation": "A00",
+      "slug": "space-star",
+      "minYear": 2014,
+      "maxYear": 2023,
+      "plate": "SPACE STAR",
+      "file": "mitsubishi/space-star.webp",
+      "sizeKb": 86.4,
+      "tankL": {
+        "default": 35,
+        "benzin": 35
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "nissan",
@@ -1404,6 +1780,24 @@
         "benzin": 41
       },
       "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "nissan",
+      "brandName": "Nissan",
+      "model": "navara",
+      "modelName": "Navara",
+      "generation": "D40 / D23",
+      "slug": "navara",
+      "minYear": 2006,
+      "maxYear": 2021,
+      "plate": "NAVARA",
+      "file": "nissan/navara.webp",
+      "sizeKb": 89.6,
+      "tankL": {
+        "default": 73,
+        "dizel": 73
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "nissan",
@@ -1442,6 +1836,25 @@
         "hibrit": 55
       },
       "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "nissan",
+      "brandName": "Nissan",
+      "model": "x-trail",
+      "modelName": "X-Trail",
+      "generation": "T32 (Mk3)",
+      "slug": "x-trail-t32",
+      "minYear": 2014,
+      "maxYear": 2022,
+      "plate": "X-TRAIL",
+      "file": "nissan/x-trail-t32.webp",
+      "sizeKb": 92.4,
+      "tankL": {
+        "default": 60,
+        "benzin": 60,
+        "dizel": 60
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "opel",
@@ -2204,6 +2617,24 @@
         "phev": 53
       },
       "tankSource": "ultimatespecs"
+    },
+    {
+      "brand": "subaru",
+      "brandName": "Subaru",
+      "model": "impreza",
+      "modelName": "Impreza",
+      "generation": "GD / GH / GP",
+      "slug": "impreza",
+      "minYear": 2001,
+      "maxYear": 2017,
+      "plate": "IMPREZA",
+      "file": "subaru/impreza.webp",
+      "sizeKb": 78.9,
+      "tankL": {
+        "default": 60,
+        "benzin": 60
+      },
+      "tankSource": "oem-verified"
     },
     {
       "brand": "tofas",

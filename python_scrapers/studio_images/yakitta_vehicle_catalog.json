@@ -8,10 +8,11 @@
   "summary": {
     "totalVehicles": 636,
     "totalBrands": 47,
+    "brandLogosVerifiedCount": 47,
     "distinctModels": 436,
     "usedCount": 312,
-    "usedStudioImagedCount": 148,
-    "usedExtraGenerationsCount": 164,
+    "usedStudioImagedCount": 171,
+    "usedExtraGenerationsCount": 141,
     "usedFromUltimateSpecs": 71,
     "usedFromOemVerified": 241,
     "zeroCount": 324,
@@ -26,6 +27,7 @@
     {
       "brand": "alfa-romeo",
       "brandName": "Alfa Romeo",
+      "brandLogo": "logos/alfa-romeo.webp",
       "model": "159",
       "modelName": "159",
       "generation": "939",
@@ -36,9 +38,9 @@
       "aliases": [
         "159"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "159",
+      "image": "ikinci-el/alfa-romeo/159.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 70,
@@ -57,6 +59,7 @@
     {
       "brand": "alfa-romeo",
       "brandName": "Alfa Romeo",
+      "brandLogo": "logos/alfa-romeo.webp",
       "model": "giulia",
       "modelName": "Giulia",
       "generation": "952",
@@ -67,9 +70,9 @@
       "aliases": [
         "giulia"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "GIULIA",
+      "image": "ikinci-el/alfa-romeo/giulia.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 58,
@@ -93,6 +96,7 @@
     {
       "brand": "alfa-romeo",
       "brandName": "Alfa Romeo",
+      "brandLogo": "logos/alfa-romeo.webp",
       "model": "giulietta",
       "modelName": "Giulietta",
       "generation": "940",
@@ -103,9 +107,9 @@
       "aliases": [
         "giulietta"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "GIULIETTA",
+      "image": "ikinci-el/alfa-romeo/giulietta.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 60,
@@ -124,6 +128,7 @@
     {
       "brand": "alfa-romeo",
       "brandName": "Alfa Romeo",
+      "brandLogo": "logos/alfa-romeo.webp",
       "model": "stelvio",
       "modelName": "Stelvio",
       "generation": "949",
@@ -134,9 +139,9 @@
       "aliases": [
         "stelvio"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "STELVIO",
+      "image": "ikinci-el/alfa-romeo/stelvio.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 64,
@@ -160,6 +165,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a3",
       "modelName": "A3",
       "generation": "8L / 8P",
@@ -195,6 +201,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a3",
       "modelName": "A3",
       "generation": "8V Facelift Sedan",
@@ -232,6 +239,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a4",
       "modelName": "A4",
       "generation": "B5 / B6 / B7",
@@ -272,6 +280,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a4",
       "modelName": "A4",
       "generation": "B8.5 Facelift",
@@ -309,6 +318,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a4",
       "modelName": "A4",
       "generation": "B9 Facelift",
@@ -346,6 +356,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a5",
       "modelName": "A5",
       "generation": "8T / F5",
@@ -385,6 +396,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a6",
       "modelName": "A6",
       "generation": "C5 / C6",
@@ -419,6 +431,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a6",
       "modelName": "A6",
       "generation": "C7 Facelift",
@@ -456,6 +469,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "q3",
       "modelName": "Q3",
       "generation": "8U (Mk1)",
@@ -489,6 +503,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "q5",
       "modelName": "Q5",
       "generation": "8R (Mk1)",
@@ -522,6 +537,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "1-serisi",
       "modelName": "1 Serisi",
       "generation": "E87 / F20 Pre-LCI",
@@ -564,6 +580,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "1-serisi",
       "modelName": "1 Serisi",
       "generation": "F20 LCI",
@@ -602,6 +619,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "3-serisi",
       "modelName": "3 Serisi",
       "generation": "E36",
@@ -637,6 +655,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "3-serisi",
       "modelName": "3 Serisi",
       "generation": "E46 LCI",
@@ -669,6 +688,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "3-serisi",
       "modelName": "3 Serisi",
       "generation": "E90 LCI",
@@ -707,6 +727,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "3-serisi",
       "modelName": "3 Serisi",
       "generation": "F30 LCI",
@@ -751,6 +772,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "5-serisi",
       "modelName": "5 Serisi",
       "generation": "E39",
@@ -786,6 +808,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "5-serisi",
       "modelName": "5 Serisi",
       "generation": "E60 LCI",
@@ -824,6 +847,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "5-serisi",
       "modelName": "5 Serisi",
       "generation": "F10 LCI",
@@ -862,6 +886,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "5-serisi",
       "modelName": "5 Serisi",
       "generation": "G30 LCI",
@@ -906,6 +931,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "x1",
       "modelName": "X1",
       "generation": "E84 (Mk1)",
@@ -944,6 +970,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "x1",
       "modelName": "X1",
       "generation": "F48 LCI",
@@ -981,6 +1008,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "x3",
       "modelName": "X3",
       "generation": "E83 / F25",
@@ -1014,6 +1042,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "x5",
       "modelName": "X5",
       "generation": "E53 / E70 / F15",
@@ -1048,6 +1077,7 @@
     {
       "brand": "byd",
       "brandName": "BYD",
+      "brandLogo": "logos/byd.webp",
       "model": "seal-u-dm-i",
       "modelName": "Seal U DM-i",
       "generation": "DM-i PHEV",
@@ -1062,9 +1092,9 @@
         "seal u",
         "seal-u-dmi"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "SEAL U DM-I",
+      "image": "ikinci-el/byd/seal-u-dm-i.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 60,
@@ -1084,6 +1114,7 @@
     {
       "brand": "chevrolet",
       "brandName": "Chevrolet",
+      "brandLogo": "logos/chevrolet.webp",
       "model": "aveo",
       "modelName": "Aveo",
       "generation": "T250 / T300",
@@ -1095,9 +1126,9 @@
         "aveo",
         "kalos"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "AVEO",
+      "image": "ikinci-el/chevrolet/aveo.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 46,
@@ -1121,6 +1152,7 @@
     {
       "brand": "chevrolet",
       "brandName": "Chevrolet",
+      "brandLogo": "logos/chevrolet.webp",
       "model": "captiva",
       "modelName": "Captiva",
       "generation": "C100 / C140",
@@ -1131,9 +1163,9 @@
       "aliases": [
         "captiva"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "CAPTIVA",
+      "image": "ikinci-el/chevrolet/captiva.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 65,
@@ -1152,6 +1184,7 @@
     {
       "brand": "chevrolet",
       "brandName": "Chevrolet",
+      "brandLogo": "logos/chevrolet.webp",
       "model": "cruze",
       "modelName": "Cruze",
       "generation": "Facelift Sedan",
@@ -1188,6 +1221,7 @@
     {
       "brand": "chevrolet",
       "brandName": "Chevrolet",
+      "brandLogo": "logos/chevrolet.webp",
       "model": "lacetti",
       "modelName": "Lacetti",
       "generation": "J200",
@@ -1198,9 +1232,9 @@
       "aliases": [
         "lacetti"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "LACETTI",
+      "image": "ikinci-el/chevrolet/lacetti.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 60,
@@ -1218,6 +1252,7 @@
     {
       "brand": "chevrolet",
       "brandName": "Chevrolet",
+      "brandLogo": "logos/chevrolet.webp",
       "model": "spark",
       "modelName": "Spark",
       "generation": "M300",
@@ -1228,9 +1263,9 @@
       "aliases": [
         "spark"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "SPARK",
+      "image": "ikinci-el/chevrolet/spark.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 35,
@@ -1248,6 +1283,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroen",
+      "brandLogo": "logos/citroen.webp",
       "model": "berlingo",
       "modelName": "Berlingo",
       "generation": "Mk1",
@@ -1286,6 +1322,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroen",
+      "brandLogo": "logos/citroen.webp",
       "model": "berlingo",
       "modelName": "Berlingo",
       "generation": "Mk2 Facelift Multispace",
@@ -1323,6 +1360,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroen",
+      "brandLogo": "logos/citroen.webp",
       "model": "berlingo",
       "modelName": "Berlingo",
       "generation": "Mk3 (K9)",
@@ -1360,6 +1398,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroen",
+      "brandLogo": "logos/citroen.webp",
       "model": "c-elysee",
       "modelName": "C-Elysée",
       "generation": "Facelift",
@@ -1397,6 +1436,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroen",
+      "brandLogo": "logos/citroen.webp",
       "model": "c3",
       "modelName": "C3",
       "generation": "Mk1",
@@ -1430,6 +1470,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroen",
+      "brandLogo": "logos/citroen.webp",
       "model": "c3",
       "modelName": "C3",
       "generation": "Mk2",
@@ -1468,6 +1509,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroen",
+      "brandLogo": "logos/citroen.webp",
       "model": "c3",
       "modelName": "C3",
       "generation": "Mk3 Facelift",
@@ -1505,6 +1547,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroen",
+      "brandLogo": "logos/citroen.webp",
       "model": "c3",
       "modelName": "C3",
       "generation": "Mk4 (CC21)",
@@ -1538,6 +1581,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroen",
+      "brandLogo": "logos/citroen.webp",
       "model": "c4",
       "modelName": "C4",
       "generation": "Mk1 / Mk2",
@@ -1572,6 +1616,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroen",
+      "brandLogo": "logos/citroen.webp",
       "model": "c5",
       "modelName": "C5",
       "generation": "Mk1 / Mk2 (X7)",
@@ -1608,6 +1653,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroen",
+      "brandLogo": "logos/citroen.webp",
       "model": "nemo",
       "modelName": "Nemo",
       "generation": "Combi / Van",
@@ -1638,6 +1684,7 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "brandLogo": "logos/dacia.webp",
       "model": "dokker",
       "modelName": "Dokker",
       "generation": "K67",
@@ -1671,6 +1718,7 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "brandLogo": "logos/dacia.webp",
       "model": "duster",
       "modelName": "Duster",
       "generation": "Mk1 Phase 2 Facelift",
@@ -1708,6 +1756,7 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "brandLogo": "logos/dacia.webp",
       "model": "duster",
       "modelName": "Duster",
       "generation": "Mk2 Phase 2 Facelift",
@@ -1751,6 +1800,7 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "brandLogo": "logos/dacia.webp",
       "model": "duster",
       "modelName": "Duster",
       "generation": "Mk3 (P1310)",
@@ -1797,6 +1847,7 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "brandLogo": "logos/dacia.webp",
       "model": "lodgy",
       "modelName": "Lodgy",
       "generation": "J92",
@@ -1828,6 +1879,7 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "brandLogo": "logos/dacia.webp",
       "model": "logan",
       "modelName": "Logan",
       "generation": "Mk1 / Mk2",
@@ -1867,6 +1919,7 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "brandLogo": "logos/dacia.webp",
       "model": "sandero",
       "modelName": "Sandero",
       "generation": "Mk1 / Mk2",
@@ -1900,6 +1953,7 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "brandLogo": "logos/dacia.webp",
       "model": "sandero-stepway",
       "modelName": "Sandero Stepway",
       "generation": "Mk2 Phase 2",
@@ -1944,6 +1998,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "500",
       "modelName": "500",
       "generation": "312 (Benzin / Hybrid)",
@@ -1976,6 +2031,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "500l",
       "modelName": "500L",
       "generation": "330",
@@ -2007,6 +2063,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "500x",
       "modelName": "500X",
       "generation": "334",
@@ -2039,6 +2096,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "albea",
       "modelName": "Albea",
       "generation": "Sole Facelift",
@@ -2075,6 +2133,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "bravo",
       "modelName": "Bravo",
       "generation": "198 (Mk2)",
@@ -2107,6 +2166,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "doblo",
       "modelName": "Doblo",
       "generation": "D1 / D2 / D3 (Mk1 & Mk2 Pre-FL)",
@@ -2142,6 +2202,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "doblo",
       "modelName": "Doblo",
       "generation": "D4 Combi Facelift",
@@ -2179,6 +2240,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "doblo",
       "modelName": "Doblo",
       "generation": "D5 (K9)",
@@ -2210,6 +2272,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "ducato",
       "modelName": "Ducato",
       "generation": "Series 7",
@@ -2240,6 +2303,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "egea",
       "modelName": "Egea Hatchback",
       "generation": "Facelift HB",
@@ -2273,6 +2337,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "fiorino",
       "modelName": "Fiorino",
       "generation": "Combi Facelift",
@@ -2309,6 +2374,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "linea",
       "modelName": "Linea",
       "generation": "Facelift (Yeni Linea)",
@@ -2345,6 +2411,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "marea",
       "modelName": "Marea",
       "generation": "185",
@@ -2376,6 +2443,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "palio",
       "modelName": "Palio",
       "generation": "Sole Mk3 Facelift",
@@ -2412,6 +2480,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "panda",
       "modelName": "Panda",
       "generation": "Mk2 / Mk3 (169 / 319)",
@@ -2448,6 +2517,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "punto",
       "modelName": "Punto",
       "generation": "Mk2 (188)",
@@ -2481,6 +2551,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "punto",
       "modelName": "Punto",
       "generation": "Grande Punto (199)",
@@ -2514,6 +2585,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "punto",
       "modelName": "Punto",
       "generation": "Evo / Facelift",
@@ -2550,6 +2622,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "tempra",
       "modelName": "Tempra",
       "generation": "SX Sedan",
@@ -2580,6 +2653,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "tipo",
       "modelName": "Tipo",
       "generation": "160 (Klasik)",
@@ -2616,6 +2690,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "uno",
       "modelName": "Uno",
       "generation": "70S (Mk2 Facelift)",
@@ -2652,6 +2727,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "c-max",
       "modelName": "C-MAX",
       "generation": "Mk1 / Mk2",
@@ -2690,6 +2766,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "ecosport",
       "modelName": "EcoSport",
       "generation": "Mk2 FL",
@@ -2721,6 +2798,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "fiesta",
       "modelName": "Fiesta",
       "generation": "Mk5 / Mk6 (2002-2012)",
@@ -2760,6 +2838,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "fiesta",
       "modelName": "Fiesta",
       "generation": "Mk7.5 Facelift",
@@ -2797,6 +2876,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "fiesta",
       "modelName": "Fiesta",
       "generation": "Mk8",
@@ -2827,6 +2907,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "focus",
       "modelName": "Focus",
       "generation": "Mk1",
@@ -2865,6 +2946,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "focus",
       "modelName": "Focus",
       "generation": "Mk2.5 Facelift Sedan",
@@ -2902,6 +2984,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "focus",
       "modelName": "Focus",
       "generation": "Mk3.5 Sedan",
@@ -2939,6 +3022,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "focus",
       "modelName": "Focus",
       "generation": "Mk4.5 Hatchback",
@@ -2976,6 +3060,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "fusion",
       "modelName": "Fusion",
       "generation": "Mk1",
@@ -3007,6 +3092,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "kuga",
       "modelName": "Kuga",
       "generation": "Mk1 / Mk2",
@@ -3041,6 +3127,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "mondeo",
       "modelName": "Mondeo",
       "generation": "Mk3",
@@ -3074,6 +3161,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "mondeo",
       "modelName": "Mondeo",
       "generation": "Mk4",
@@ -3107,6 +3195,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "mondeo",
       "modelName": "Mondeo",
       "generation": "Mk5 Facelift",
@@ -3150,6 +3239,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "ranger",
       "modelName": "Ranger",
       "generation": "T6 Wildtrak",
@@ -3186,6 +3276,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "tourneo-courier",
       "modelName": "Tourneo Courier",
       "generation": "Mk1 Facelift",
@@ -3218,6 +3309,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "tourneo-custom",
       "modelName": "Tourneo Custom",
       "generation": "Mk1 Facelift",
@@ -3255,6 +3347,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "tourneo-custom",
       "modelName": "Tourneo Custom",
       "generation": "Mk2 (V710)",
@@ -3300,6 +3393,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "transit",
       "modelName": "Transit",
       "generation": "Mk8 Facelift",
@@ -3330,6 +3424,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "transit-connect",
       "modelName": "Transit Connect",
       "generation": "Mk1 Facelift",
@@ -3367,6 +3462,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "accord",
       "modelName": "Accord",
       "generation": "CL / CU / CV",
@@ -3403,6 +3499,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "city",
       "modelName": "City",
       "generation": "Mk4 / Mk5",
@@ -3434,6 +3531,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "city",
       "modelName": "City",
       "generation": "GN Sedan",
@@ -3464,6 +3562,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "civic",
       "modelName": "Civic",
       "generation": "EG / EK (5.-6. Nesil)",
@@ -3498,6 +3597,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "civic",
       "modelName": "Civic",
       "generation": "ES7 Facelift Sedan",
@@ -3529,6 +3629,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "civic",
       "modelName": "Civic",
       "generation": "FD6 Facelift Sedan",
@@ -3560,6 +3661,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "civic",
       "modelName": "Civic",
       "generation": "FB7 Facelift Sedan",
@@ -3591,6 +3693,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "civic",
       "modelName": "Civic",
       "generation": "FC5 Sedan",
@@ -3628,6 +3731,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "civic",
       "modelName": "Civic",
       "generation": "FE Sedan (11. Nesil)",
@@ -3665,6 +3769,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "cr-v",
       "modelName": "CR-V",
       "generation": "Mk3 / Mk4",
@@ -3698,6 +3803,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "hr-v",
       "modelName": "HR-V",
       "generation": "Mk2 (RU)",
@@ -3731,6 +3837,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "jazz",
       "modelName": "Jazz",
       "generation": "GD / GE (1.-2. Nesil)",
@@ -3764,6 +3871,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "jazz",
       "modelName": "Jazz",
       "generation": "GK Facelift",
@@ -3795,6 +3903,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "accent",
       "modelName": "Accent",
       "generation": "X3 (Yumurta Kasa)",
@@ -3828,6 +3937,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "accent",
       "modelName": "Accent",
       "generation": "Admire (LC2 Facelift)",
@@ -3865,6 +3975,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "accent",
       "modelName": "Accent Era",
       "generation": "MC Facelift",
@@ -3903,6 +4014,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "accent",
       "modelName": "Accent Blue",
       "generation": "RB Facelift",
@@ -3941,6 +4053,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "elantra",
       "modelName": "Elantra",
       "generation": "MD (5. Nesil)",
@@ -3974,6 +4087,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "elantra",
       "modelName": "Elantra",
       "generation": "AD Facelift",
@@ -4010,6 +4124,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "elantra",
       "modelName": "Elantra",
       "generation": "CN7 (7. Nesil)",
@@ -4048,6 +4163,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "getz",
       "modelName": "Getz",
       "generation": "Facelift Hatchback",
@@ -4084,6 +4200,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "i10",
       "modelName": "i10",
       "generation": "PA (1. Nesil)",
@@ -4116,6 +4233,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "i10",
       "modelName": "i10",
       "generation": "IA Facelift",
@@ -4147,6 +4265,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "i10",
       "modelName": "i10",
       "generation": "AC3 (3. Nesil)",
@@ -4179,6 +4298,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "i20",
       "modelName": "i20",
       "generation": "PB (Troy / 1. Nesil)",
@@ -4213,6 +4333,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "i20",
       "modelName": "i20",
       "generation": "GB Facelift",
@@ -4250,6 +4371,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "i30",
       "modelName": "i30",
       "generation": "FD (1. Nesil)",
@@ -4283,6 +4405,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "i30",
       "modelName": "i30",
       "generation": "GD Facelift",
@@ -4320,6 +4443,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "ix35",
       "modelName": "ix35",
       "generation": "LM Facelift",
@@ -4356,6 +4480,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "matrix",
       "modelName": "Matrix",
       "generation": "FC",
@@ -4387,6 +4512,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "tucson",
       "modelName": "Tucson",
       "generation": "JM (1. Nesil)",
@@ -4420,6 +4546,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "tucson",
       "modelName": "Tucson",
       "generation": "TL Facelift",
@@ -4457,6 +4584,7 @@
     {
       "brand": "jeep",
       "brandName": "Jeep",
+      "brandLogo": "logos/jeep.webp",
       "model": "compass",
       "modelName": "Compass",
       "generation": "MP (Pre-eHybrid)",
@@ -4495,6 +4623,7 @@
     {
       "brand": "jeep",
       "brandName": "Jeep",
+      "brandLogo": "logos/jeep.webp",
       "model": "renegade",
       "modelName": "Renegade",
       "generation": "BU",
@@ -4505,9 +4634,9 @@
       "aliases": [
         "renegade"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "RENEGADE",
+      "image": "ikinci-el/jeep/renegade.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 48,
@@ -4533,6 +4662,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "ceed",
       "modelName": "Ceed",
       "generation": "ED / JD",
@@ -4566,6 +4696,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "ceed",
       "modelName": "Ceed",
       "generation": "CD Hatchback",
@@ -4614,6 +4745,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "cerato",
       "modelName": "Cerato",
       "generation": "LD / TD / YD",
@@ -4650,6 +4782,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "picanto",
       "modelName": "Picanto",
       "generation": "SA / TA",
@@ -4682,6 +4815,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "rio",
       "modelName": "Rio",
       "generation": "JB / UB",
@@ -4721,6 +4855,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "rio",
       "modelName": "Rio",
       "generation": "YB Facelift",
@@ -4757,6 +4892,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "sportage",
       "modelName": "Sportage",
       "generation": "SL (3. Nesil)",
@@ -4790,6 +4926,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "sportage",
       "modelName": "Sportage",
       "generation": "QL Facelift",
@@ -4827,6 +4964,7 @@
     {
       "brand": "lada",
       "brandName": "Lada",
+      "brandLogo": "logos/lada.webp",
       "model": "niva",
       "modelName": "Niva",
       "generation": "2121 (4x4)",
@@ -4838,9 +4976,9 @@
         "niva",
         "lada 4x4"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "NIVA",
+      "image": "ikinci-el/lada/niva.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 42,
@@ -4863,6 +5001,7 @@
     {
       "brand": "lada",
       "brandName": "Lada",
+      "brandLogo": "logos/lada.webp",
       "model": "samara",
       "modelName": "Samara",
       "generation": "2108 / 2109 / 21099",
@@ -4873,9 +5012,9 @@
       "aliases": [
         "samara"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "SAMARA",
+      "image": "ikinci-el/lada/samara.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 43,
@@ -4893,6 +5032,7 @@
     {
       "brand": "lada",
       "brandName": "Lada",
+      "brandLogo": "logos/lada.webp",
       "model": "vega",
       "modelName": "Vega",
       "generation": "2110 / 2111 / 2112",
@@ -4903,9 +5043,9 @@
       "aliases": [
         "vega"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "VEGA",
+      "image": "ikinci-el/lada/vega.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 43,
@@ -4923,6 +5063,7 @@
     {
       "brand": "mazda",
       "brandName": "Mazda",
+      "brandLogo": "logos/mazda.webp",
       "model": "3",
       "modelName": "Mazda 3",
       "generation": "BK / BL / BM / BP",
@@ -4935,9 +5076,9 @@
         "mazda-3",
         "mazda 3"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "MAZDA 3",
+      "image": "ikinci-el/mazda/mazda-3.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 51,
@@ -4961,6 +5102,7 @@
     {
       "brand": "mazda",
       "brandName": "Mazda",
+      "brandLogo": "logos/mazda.webp",
       "model": "6",
       "modelName": "Mazda 6",
       "generation": "GG / GH / GJ",
@@ -4973,9 +5115,9 @@
         "mazda-6",
         "mazda 6"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "MAZDA 6",
+      "image": "ikinci-el/mazda/mazda-6.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 62,
@@ -4994,6 +5136,7 @@
     {
       "brand": "mazda",
       "brandName": "Mazda",
+      "brandLogo": "logos/mazda.webp",
       "model": "cx-3",
       "modelName": "CX-3",
       "generation": "DK",
@@ -5005,9 +5148,9 @@
         "cx-3",
         "cx3"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "CX-3",
+      "image": "ikinci-el/mazda/cx-3.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 48,
@@ -5033,6 +5176,7 @@
     {
       "brand": "mazda",
       "brandName": "Mazda",
+      "brandLogo": "logos/mazda.webp",
       "model": "cx-5",
       "modelName": "CX-5",
       "generation": "KE / KF",
@@ -5044,9 +5188,9 @@
         "cx-5",
         "cx5"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "CX-5",
+      "image": "ikinci-el/mazda/cx-5.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 56,
@@ -5072,6 +5216,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "a-serisi",
       "modelName": "A-Serisi",
       "generation": "W169",
@@ -5106,6 +5251,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "a-serisi",
       "modelName": "A-Serisi",
       "generation": "W176 Facelift",
@@ -5143,6 +5289,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "b-serisi",
       "modelName": "B-Serisi",
       "generation": "W245 / W246 / W247",
@@ -5186,6 +5333,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "c-serisi",
       "modelName": "C-Serisi",
       "generation": "W202",
@@ -5222,6 +5370,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "c-serisi",
       "modelName": "C-Serisi",
       "generation": "W203 Facelift",
@@ -5259,6 +5408,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "c-serisi",
       "modelName": "C-Serisi",
       "generation": "W204 Facelift",
@@ -5296,6 +5446,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "c-serisi",
       "modelName": "C-Serisi",
       "generation": "W205 Facelift",
@@ -5333,6 +5484,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "c-serisi",
       "modelName": "C-Serisi",
       "generation": "W206",
@@ -5381,6 +5533,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "cla",
       "modelName": "CLA",
       "generation": "C117 Facelift",
@@ -5418,6 +5571,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "e-serisi",
       "modelName": "E-Serisi",
       "generation": "W124",
@@ -5454,6 +5608,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "e-serisi",
       "modelName": "E-Serisi",
       "generation": "W210",
@@ -5489,6 +5644,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "e-serisi",
       "modelName": "E-Serisi",
       "generation": "W211 Facelift",
@@ -5526,6 +5682,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "e-serisi",
       "modelName": "E-Serisi",
       "generation": "W212 Facelift",
@@ -5563,6 +5720,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "e-serisi",
       "modelName": "E-Serisi",
       "generation": "W213",
@@ -5600,6 +5758,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "gla",
       "modelName": "GLA",
       "generation": "X156 (Mk1)",
@@ -5634,6 +5793,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "sprinter",
       "modelName": "Sprinter",
       "generation": "W906 (Mk2)",
@@ -5666,6 +5826,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "sprinter",
       "modelName": "Sprinter",
       "generation": "W907 Tourer",
@@ -5696,6 +5857,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "vito",
       "modelName": "Vito",
       "generation": "W639 (Mk2)",
@@ -5729,6 +5891,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "vito",
       "modelName": "Vito",
       "generation": "W447 Facelift",
@@ -5760,6 +5923,7 @@
     {
       "brand": "mitsubishi",
       "brandName": "Mitsubishi",
+      "brandLogo": "logos/mitsubishi.webp",
       "model": "asx",
       "modelName": "ASX",
       "generation": "GA",
@@ -5770,9 +5934,9 @@
       "aliases": [
         "asx"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "ASX",
+      "image": "ikinci-el/mitsubishi/asx.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 63,
@@ -5791,6 +5955,7 @@
     {
       "brand": "mitsubishi",
       "brandName": "Mitsubishi",
+      "brandLogo": "logos/mitsubishi.webp",
       "model": "l200",
       "modelName": "L200",
       "generation": "Series 6 Facelift",
@@ -5821,6 +5986,7 @@
     {
       "brand": "mitsubishi",
       "brandName": "Mitsubishi",
+      "brandLogo": "logos/mitsubishi.webp",
       "model": "lancer",
       "modelName": "Lancer",
       "generation": "CS / CY (Shark)",
@@ -5832,9 +5998,9 @@
         "lancer",
         "lancer shark"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "LANCER",
+      "image": "ikinci-el/mitsubishi/lancer.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 59,
@@ -5857,6 +6023,7 @@
     {
       "brand": "mitsubishi",
       "brandName": "Mitsubishi",
+      "brandLogo": "logos/mitsubishi.webp",
       "model": "space-star",
       "modelName": "Space Star",
       "generation": "A00",
@@ -5868,9 +6035,9 @@
         "space-star",
         "space star"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "SPACE STAR",
+      "image": "ikinci-el/mitsubishi/space-star.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 35,
@@ -5888,6 +6055,7 @@
     {
       "brand": "nissan",
       "brandName": "Nissan",
+      "brandLogo": "logos/nissan.webp",
       "model": "juke",
       "modelName": "Juke",
       "generation": "F15 (Mk1)",
@@ -5921,6 +6089,7 @@
     {
       "brand": "nissan",
       "brandName": "Nissan",
+      "brandLogo": "logos/nissan.webp",
       "model": "micra",
       "modelName": "Micra",
       "generation": "K12 (Mk3)",
@@ -5954,6 +6123,7 @@
     {
       "brand": "nissan",
       "brandName": "Nissan",
+      "brandLogo": "logos/nissan.webp",
       "model": "micra",
       "modelName": "Micra",
       "generation": "K13 Facelift",
@@ -5985,6 +6155,7 @@
     {
       "brand": "nissan",
       "brandName": "Nissan",
+      "brandLogo": "logos/nissan.webp",
       "model": "navara",
       "modelName": "Navara",
       "generation": "D40 / D23",
@@ -5995,9 +6166,9 @@
       "aliases": [
         "navara"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "NAVARA",
+      "image": "ikinci-el/nissan/navara.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 73,
@@ -6020,6 +6191,7 @@
     {
       "brand": "nissan",
       "brandName": "Nissan",
+      "brandLogo": "logos/nissan.webp",
       "model": "qashqai",
       "modelName": "Qashqai",
       "generation": "J10 Facelift",
@@ -6057,6 +6229,7 @@
     {
       "brand": "nissan",
       "brandName": "Nissan",
+      "brandLogo": "logos/nissan.webp",
       "model": "qashqai",
       "modelName": "Qashqai",
       "generation": "J11 Facelift",
@@ -6094,6 +6267,7 @@
     {
       "brand": "nissan",
       "brandName": "Nissan",
+      "brandLogo": "logos/nissan.webp",
       "model": "x-trail",
       "modelName": "X-Trail",
       "generation": "T32 (Mk3)",
@@ -6106,9 +6280,9 @@
         "x-trail-t32",
         "xtrail"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "X-TRAIL",
+      "image": "ikinci-el/nissan/x-trail-t32.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 60,
@@ -6127,6 +6301,7 @@
     {
       "brand": "nissan",
       "brandName": "Nissan",
+      "brandLogo": "logos/nissan.webp",
       "model": "x-trail",
       "modelName": "X-Trail",
       "generation": "T33 (Mk4)",
@@ -6161,6 +6336,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "astra",
       "modelName": "Astra",
       "generation": "F",
@@ -6194,6 +6370,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "astra",
       "modelName": "Astra",
       "generation": "G Classic Sedan",
@@ -6231,6 +6408,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "astra",
       "modelName": "Astra",
       "generation": "Astra H Hatchback",
@@ -6268,6 +6446,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "astra",
       "modelName": "Astra",
       "generation": "Astra J Sedan",
@@ -6305,6 +6484,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "astra",
       "modelName": "Astra",
       "generation": "Astra K Facelift",
@@ -6342,6 +6522,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "combo",
       "modelName": "Combo",
       "generation": "C / D",
@@ -6381,6 +6562,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "corsa",
       "modelName": "Corsa",
       "generation": "B",
@@ -6414,6 +6596,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "corsa",
       "modelName": "Corsa",
       "generation": "C Facelift",
@@ -6451,6 +6634,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "corsa",
       "modelName": "Corsa",
       "generation": "Corsa D Facelift",
@@ -6488,6 +6672,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "corsa",
       "modelName": "Corsa",
       "generation": "Corsa E",
@@ -6525,6 +6710,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "crossland",
       "modelName": "Crossland",
       "generation": "P17 Vizor Facelift",
@@ -6561,6 +6747,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "insignia",
       "modelName": "Insignia",
       "generation": "Insignia A Facelift",
@@ -6598,6 +6785,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "insignia",
       "modelName": "Insignia",
       "generation": "Insignia B Grand Sport FL",
@@ -6635,6 +6823,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "meriva",
       "modelName": "Meriva",
       "generation": "A / B",
@@ -6666,6 +6855,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "mokka",
       "modelName": "Mokka",
       "generation": "A / Mokka X",
@@ -6700,6 +6890,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "vectra",
       "modelName": "Vectra",
       "generation": "A",
@@ -6732,6 +6923,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "vectra",
       "modelName": "Vectra",
       "generation": "B",
@@ -6765,6 +6957,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "vectra",
       "modelName": "Vectra",
       "generation": "Vectra C Facelift",
@@ -6802,6 +6995,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "106",
       "modelName": "106",
       "generation": "Phase 1/2",
@@ -6832,6 +7026,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "2008",
       "modelName": "2008",
       "generation": "Mk1 Facelift",
@@ -6869,6 +7064,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "206",
       "modelName": "206",
       "generation": "5-Door Hatchback",
@@ -6905,6 +7101,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "207",
       "modelName": "207",
       "generation": "Facelift Hatchback",
@@ -6941,6 +7138,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "208",
       "modelName": "208",
       "generation": "Mk1 Facelift",
@@ -6978,6 +7176,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "208",
       "modelName": "208",
       "generation": "Mk2 (P21)",
@@ -7018,6 +7217,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "3008",
       "modelName": "3008",
       "generation": "Mk1 (T84)",
@@ -7051,6 +7251,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "3008",
       "modelName": "3008",
       "generation": "Mk2 Facelift",
@@ -7094,6 +7295,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "301",
       "modelName": "301",
       "generation": "Facelift",
@@ -7130,6 +7332,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "306",
       "modelName": "306",
       "generation": "Phase 1/2",
@@ -7161,6 +7364,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "307",
       "modelName": "307",
       "generation": "Phase 2 Facelift",
@@ -7197,6 +7401,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "308",
       "modelName": "308",
       "generation": "Mk1 (T7)",
@@ -7230,6 +7435,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "308",
       "modelName": "308",
       "generation": "T9 Mk2 Facelift",
@@ -7267,6 +7473,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "406",
       "modelName": "406",
       "generation": "D8 / D9",
@@ -7298,6 +7505,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "407",
       "modelName": "407",
       "generation": "D2",
@@ -7329,6 +7537,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "508",
       "modelName": "508",
       "generation": "Mk1 (W23)",
@@ -7362,6 +7571,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "508",
       "modelName": "508",
       "generation": "Mk2 Fastback",
@@ -7405,6 +7615,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "bipper",
       "modelName": "Bipper",
       "generation": "Tepee / Van",
@@ -7437,6 +7648,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "partner",
       "modelName": "Partner",
       "generation": "Mk1",
@@ -7475,6 +7687,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "partner",
       "modelName": "Partner Tepee",
       "generation": "Mk2 Facelift",
@@ -7513,6 +7726,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "rifter",
       "modelName": "Rifter",
       "generation": "Mk1 (K9)",
@@ -7549,6 +7763,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "19-europa",
       "modelName": "19 Europa",
       "generation": "Phase 1/2",
@@ -7585,6 +7800,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "broadway",
       "modelName": "9 Broadway",
       "generation": "RNi Facelift",
@@ -7616,6 +7832,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "captur",
       "modelName": "Captur",
       "generation": "Mk1",
@@ -7649,6 +7866,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "clio",
       "modelName": "Clio",
       "generation": "Mk1",
@@ -7682,6 +7900,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "clio",
       "modelName": "Clio",
       "generation": "Clio 2 Phase 2",
@@ -7719,6 +7938,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "clio",
       "modelName": "Clio",
       "generation": "Clio 3 Phase 2",
@@ -7756,6 +7976,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "clio",
       "modelName": "Clio",
       "generation": "Clio 4 Phase 2",
@@ -7793,6 +8014,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "fluence",
       "modelName": "Fluence",
       "generation": "Phase 2 Facelift",
@@ -7829,6 +8051,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "kadjar",
       "modelName": "Kadjar",
       "generation": "Phase 2 Facelift",
@@ -7865,6 +8088,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "kangoo",
       "modelName": "Kangoo",
       "generation": "Mk1",
@@ -7898,6 +8122,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "kangoo",
       "modelName": "Kangoo Multix",
       "generation": "Mk2 Phase 2",
@@ -7936,6 +8161,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "laguna",
       "modelName": "Laguna",
       "generation": "Mk1",
@@ -7969,6 +8195,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "laguna",
       "modelName": "Laguna",
       "generation": "Mk2",
@@ -8002,6 +8229,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "laguna",
       "modelName": "Laguna",
       "generation": "Mk3",
@@ -8035,6 +8263,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "megane",
       "modelName": "Megane",
       "generation": "Mk1",
@@ -8068,6 +8297,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "megane",
       "modelName": "Megane",
       "generation": "Megane 2 Phase 2 Sedan",
@@ -8105,6 +8335,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "megane",
       "modelName": "Megane",
       "generation": "Megane 3 Phase 3 HB",
@@ -8142,6 +8373,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "megane",
       "modelName": "Megane",
       "generation": "Megane 4 Phase 2 HB",
@@ -8185,6 +8417,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "scenic",
       "modelName": "Scenic",
       "generation": "Mk2 / Mk3",
@@ -8217,6 +8450,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "symbol",
       "modelName": "Symbol",
       "generation": "Mk1 / Mk2 (Clio Symbol)",
@@ -8251,6 +8485,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "symbol",
       "modelName": "Symbol",
       "generation": "Phase 2 Facelift",
@@ -8287,6 +8522,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "talisman",
       "modelName": "Talisman",
       "generation": "Phase 2 Facelift",
@@ -8323,6 +8559,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "toros",
       "modelName": "12 Toros",
       "generation": "SW (Station Wagon)",
@@ -8354,6 +8591,7 @@
     {
       "brand": "seat",
       "brandName": "Seat",
+      "brandLogo": "logos/seat.webp",
       "model": "cordoba",
       "modelName": "Cordoba",
       "generation": "6K / 6L",
@@ -8385,6 +8623,7 @@
     {
       "brand": "seat",
       "brandName": "Seat",
+      "brandLogo": "logos/seat.webp",
       "model": "ibiza",
       "modelName": "Ibiza",
       "generation": "Mk3 (6L)",
@@ -8418,6 +8657,7 @@
     {
       "brand": "seat",
       "brandName": "Seat",
+      "brandLogo": "logos/seat.webp",
       "model": "ibiza",
       "modelName": "Ibiza",
       "generation": "Mk4 (6J Facelift)",
@@ -8455,6 +8695,7 @@
     {
       "brand": "seat",
       "brandName": "Seat",
+      "brandLogo": "logos/seat.webp",
       "model": "leon",
       "modelName": "Leon",
       "generation": "Mk1 / Mk2 (1M / 1P)",
@@ -8489,6 +8730,7 @@
     {
       "brand": "seat",
       "brandName": "Seat",
+      "brandLogo": "logos/seat.webp",
       "model": "leon",
       "modelName": "Leon",
       "generation": "Mk3 5F Facelift",
@@ -8526,6 +8768,7 @@
     {
       "brand": "seat",
       "brandName": "Seat",
+      "brandLogo": "logos/seat.webp",
       "model": "toledo",
       "modelName": "Toledo",
       "generation": "Mk2 / Mk4",
@@ -8557,6 +8800,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "fabia",
       "modelName": "Fabia",
       "generation": "Mk1 / Mk2",
@@ -8591,6 +8835,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "fabia",
       "modelName": "Fabia",
       "generation": "Mk3 Facelift",
@@ -8628,6 +8873,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "octavia",
       "modelName": "Octavia",
       "generation": "A4 / A5 (Mk1 & Mk2)",
@@ -8662,6 +8908,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "octavia",
       "modelName": "Octavia",
       "generation": "A7 Mk3 Facelift",
@@ -8699,6 +8946,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "rapid",
       "modelName": "Rapid",
       "generation": "NH",
@@ -8731,6 +8979,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "superb",
       "modelName": "Superb",
       "generation": "B6 (Mk2)",
@@ -8764,6 +9013,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "superb",
       "modelName": "Superb",
       "generation": "B8 Facelift",
@@ -8807,6 +9057,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "yeti",
       "modelName": "Yeti",
       "generation": "5L",
@@ -8845,6 +9096,7 @@
     {
       "brand": "subaru",
       "brandName": "Subaru",
+      "brandLogo": "logos/subaru.webp",
       "model": "impreza",
       "modelName": "Impreza",
       "generation": "GD / GH / GP",
@@ -8855,9 +9107,9 @@
       "aliases": [
         "impreza"
       ],
-      "plate": null,
-      "image": null,
-      "hasStudioImage": false,
+      "plate": "IMPREZA",
+      "image": "ikinci-el/subaru/impreza.webp",
+      "hasStudioImage": true,
       "isElectricOnly": false,
       "tankL": {
         "default": 60,
@@ -8875,6 +9127,7 @@
     {
       "brand": "subaru",
       "brandName": "Subaru",
+      "brandLogo": "logos/subaru.webp",
       "model": "xv",
       "modelName": "XV",
       "generation": "GP / GT",
@@ -8912,6 +9165,7 @@
     {
       "brand": "suzuki",
       "brandName": "Suzuki",
+      "brandLogo": "logos/suzuki.webp",
       "model": "swift",
       "modelName": "Swift",
       "generation": "Mk3 / Mk4",
@@ -8948,6 +9202,7 @@
     {
       "brand": "suzuki",
       "brandName": "Suzuki",
+      "brandLogo": "logos/suzuki.webp",
       "model": "vitara",
       "modelName": "Vitara",
       "generation": "LY (Pre-Hybrid)",
@@ -8979,6 +9234,7 @@
     {
       "brand": "tofas",
       "brandName": "Tofaş",
+      "brandLogo": "logos/tofas.webp",
       "model": "dogan",
       "modelName": "Doğan",
       "generation": "SL / SLX",
@@ -9012,6 +9268,7 @@
     {
       "brand": "tofas",
       "brandName": "Tofaş",
+      "brandLogo": "logos/tofas.webp",
       "model": "kartal",
       "modelName": "Kartal",
       "generation": "SLX Station Wagon",
@@ -9042,6 +9299,7 @@
     {
       "brand": "tofas",
       "brandName": "Tofaş",
+      "brandLogo": "logos/tofas.webp",
       "model": "sahin",
       "modelName": "Şahin",
       "generation": "1.6 i.e.",
@@ -9073,6 +9331,7 @@
     {
       "brand": "tofas",
       "brandName": "Tofaş",
+      "brandLogo": "logos/tofas.webp",
       "model": "serce",
       "modelName": "Serçe / Murat 131",
       "generation": "Klasik",
@@ -9107,6 +9366,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "auris",
       "modelName": "Auris",
       "generation": "E150 (Mk1)",
@@ -9146,6 +9406,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "auris",
       "modelName": "Auris",
       "generation": "E180 Facelift",
@@ -9188,6 +9449,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "avensis",
       "modelName": "Avensis",
       "generation": "T25 / T27",
@@ -9219,6 +9481,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "c-hr",
       "modelName": "C-HR",
       "generation": "Mk1 Facelift",
@@ -9256,6 +9519,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "corolla",
       "modelName": "Corolla",
       "generation": "AE101 Efsane Kasa",
@@ -9287,6 +9551,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "corolla",
       "modelName": "Corolla",
       "generation": "E110 (Terra / Luna)",
@@ -9320,6 +9585,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "corolla",
       "modelName": "Corolla",
       "generation": "E120 Facelift Sedan",
@@ -9357,6 +9623,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "corolla",
       "modelName": "Corolla",
       "generation": "E140/E150 Facelift",
@@ -9394,6 +9661,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "corolla",
       "modelName": "Corolla",
       "generation": "E170 Facelift",
@@ -9431,6 +9699,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "hilux",
       "modelName": "Hilux",
       "generation": "AN130 Facelift",
@@ -9461,6 +9730,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "rav4",
       "modelName": "RAV4",
       "generation": "XA30 / XA40",
@@ -9499,6 +9769,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "rav4",
       "modelName": "RAV4",
       "generation": "XA50 Hybrid",
@@ -9542,6 +9813,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "yaris",
       "modelName": "Yaris",
       "generation": "XP10 (Mk1)",
@@ -9575,6 +9847,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "yaris",
       "modelName": "Yaris",
       "generation": "XP90 (Mk2)",
@@ -9608,6 +9881,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "yaris",
       "modelName": "Yaris",
       "generation": "XP130 Facelift",
@@ -9645,6 +9919,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "amarok",
       "modelName": "Amarok",
       "generation": "Mk1 (2H)",
@@ -9676,6 +9951,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "amarok",
       "modelName": "Amarok",
       "generation": "Mk2 (T6.2)",
@@ -9708,6 +9984,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "arteon",
       "modelName": "Arteon",
       "generation": "3H",
@@ -9745,6 +10022,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "bora",
       "modelName": "Bora",
       "generation": "Mk4 Sedan",
@@ -9781,6 +10059,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "caddy",
       "modelName": "Caddy",
       "generation": "Mk3 (2K)",
@@ -9814,6 +10093,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "caddy",
       "modelName": "Caddy",
       "generation": "Mk4 (2K Facelift)",
@@ -9851,6 +10131,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "caddy",
       "modelName": "Caddy",
       "generation": "Mk5",
@@ -9888,6 +10169,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "cc",
       "modelName": "CC",
       "generation": "Passat CC Facelift",
@@ -9924,6 +10206,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "golf",
       "modelName": "Golf",
       "generation": "Mk3",
@@ -9958,6 +10241,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "golf",
       "modelName": "Golf",
       "generation": "Golf 4",
@@ -9995,6 +10279,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "golf",
       "modelName": "Golf",
       "generation": "Golf 5",
@@ -10032,6 +10317,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "golf",
       "modelName": "Golf",
       "generation": "Golf 6",
@@ -10069,6 +10355,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "golf",
       "modelName": "Golf",
       "generation": "Golf 7.5",
@@ -10106,6 +10393,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "jetta",
       "modelName": "Jetta",
       "generation": "Mk5 (1K)",
@@ -10139,6 +10427,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "jetta",
       "modelName": "Jetta",
       "generation": "Mk6 Facelift",
@@ -10175,6 +10464,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "passat",
       "modelName": "Passat Variant",
       "generation": "B3 Variant (Station Wagon)",
@@ -10213,6 +10503,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "passat",
       "modelName": "Passat",
       "generation": "B4",
@@ -10246,6 +10537,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "passat",
       "modelName": "Passat",
       "generation": "B5.5 Sedan",
@@ -10283,6 +10575,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "passat",
       "modelName": "Passat",
       "generation": "B6 Sedan",
@@ -10320,6 +10613,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "passat",
       "modelName": "Passat",
       "generation": "B7 Sedan",
@@ -10357,6 +10651,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "passat",
       "modelName": "Passat",
       "generation": "B8.5 Sedan",
@@ -10395,6 +10690,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "polo",
       "modelName": "Polo",
       "generation": "Mk3 (6N / 6N2)",
@@ -10429,6 +10725,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "polo",
       "modelName": "Polo",
       "generation": "Mk4 (9N / 9N3)",
@@ -10462,6 +10759,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "polo",
       "modelName": "Polo",
       "generation": "6R / 6C",
@@ -10499,6 +10797,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "polo",
       "modelName": "Polo",
       "generation": "Mk6 (AW)",
@@ -10529,6 +10828,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "scirocco",
       "modelName": "Scirocco",
       "generation": "Facelift Coupe",
@@ -10565,6 +10865,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "tiguan",
       "modelName": "Tiguan",
       "generation": "Mk1 Facelift",
@@ -10602,6 +10903,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "tiguan",
       "modelName": "Tiguan",
       "generation": "Mk2 Facelift",
@@ -10645,6 +10947,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "transporter",
       "modelName": "Transporter",
       "generation": "T4",
@@ -10679,6 +10982,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "transporter",
       "modelName": "Transporter",
       "generation": "T5",
@@ -10712,6 +11016,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "transporter",
       "modelName": "Transporter",
       "generation": "T6.1",
@@ -10743,6 +11048,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "transporter",
       "modelName": "Transporter",
       "generation": "T7 (Yeni Nesil)",
@@ -10783,6 +11089,7 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "brandLogo": "logos/volvo.webp",
       "model": "s40",
       "modelName": "S40",
       "generation": "Mk2 (P1)",
@@ -10819,6 +11126,7 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "brandLogo": "logos/volvo.webp",
       "model": "s60",
       "modelName": "S60",
       "generation": "Mk2 Facelift",
@@ -10856,6 +11164,7 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "brandLogo": "logos/volvo.webp",
       "model": "s60",
       "modelName": "S60",
       "generation": "Mk3 (SPA)",
@@ -10889,6 +11198,7 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "brandLogo": "logos/volvo.webp",
       "model": "s90",
       "modelName": "S90",
       "generation": "SPA",
@@ -10927,6 +11237,7 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "brandLogo": "logos/volvo.webp",
       "model": "v40",
       "modelName": "V40",
       "generation": "P1",
@@ -10964,6 +11275,7 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "brandLogo": "logos/volvo.webp",
       "model": "xc40",
       "modelName": "XC40",
       "generation": "CMA",
@@ -11002,6 +11314,7 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "brandLogo": "logos/volvo.webp",
       "model": "xc60",
       "modelName": "XC60",
       "generation": "Mk1",
@@ -11037,6 +11350,7 @@
     {
       "brand": "alfa-romeo",
       "brandName": "Alfa Romeo",
+      "brandLogo": "logos/alfa-romeo.webp",
       "model": "junior-elettrica",
       "slug": "junior-elettrica",
       "modelName": "Junior Elettrica",
@@ -11060,6 +11374,7 @@
     {
       "brand": "alfa-romeo",
       "brandName": "Alfa Romeo",
+      "brandLogo": "logos/alfa-romeo.webp",
       "model": "junior-ibrida",
       "slug": "junior-ibrida",
       "modelName": "Junior Ibrida",
@@ -11092,6 +11407,7 @@
     {
       "brand": "alfa-romeo",
       "brandName": "Alfa Romeo",
+      "brandLogo": "logos/alfa-romeo.webp",
       "model": "tonale",
       "slug": "tonale",
       "modelName": "Tonale",
@@ -11136,6 +11452,7 @@
     {
       "brand": "alpine",
       "brandName": "Alpine",
+      "brandLogo": "logos/alpine.webp",
       "model": "a290",
       "slug": "a290",
       "modelName": "A290",
@@ -11158,6 +11475,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a3",
       "slug": "a3-allstreet",
       "modelName": "A3 allstreet",
@@ -11197,6 +11515,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a3",
       "slug": "a3-sedan",
       "modelName": "A3 Sedan",
@@ -11236,6 +11555,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a3",
       "slug": "a3-sportback",
       "modelName": "A3 Sportback",
@@ -11282,6 +11602,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a5",
       "slug": "a5-avant",
       "modelName": "A5 Avant",
@@ -11322,6 +11643,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a5",
       "slug": "a5-sedan",
       "modelName": "A5 Sedan",
@@ -11362,6 +11684,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a6",
       "slug": "a6",
       "modelName": "A6",
@@ -11400,6 +11723,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a6",
       "slug": "a6-avant",
       "modelName": "A6 Avant",
@@ -11440,6 +11764,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a6-avant-e-tron",
       "slug": "a6-avant-e-tron",
       "modelName": "A6 Avant e-tron",
@@ -11463,6 +11788,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a6",
       "slug": "a6-sedan",
       "modelName": "A6 Sedan",
@@ -11504,6 +11830,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a6-sportback-e-tron",
       "slug": "a6-sportback-e-tron",
       "modelName": "A6 Sportback e-tron",
@@ -11527,6 +11854,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "a8-l",
       "slug": "a8-l",
       "modelName": "A8 L",
@@ -11566,6 +11894,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "e-tron-gt",
       "slug": "e-tron-gt",
       "modelName": "e-tron GT",
@@ -11589,6 +11918,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "q3",
       "slug": "q3",
       "modelName": "Q3",
@@ -11633,6 +11963,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "q3-sportback",
       "slug": "q3-sportback",
       "modelName": "Q3 Sportback",
@@ -11678,6 +12009,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "q4-e-tron",
       "slug": "q4-e-tron",
       "modelName": "Q4 e-tron",
@@ -11701,6 +12033,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "q4-sportback-e-tron",
       "slug": "q4-sportback-e-tron",
       "modelName": "Q4 Sportback e-tron",
@@ -11724,6 +12057,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "q5",
       "slug": "q5",
       "modelName": "Q5",
@@ -11762,6 +12096,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "q5-sportback",
       "slug": "q5-sportback",
       "modelName": "Q5 Sportback",
@@ -11801,6 +12136,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "q6-e-tron",
       "slug": "q6-e-tron",
       "modelName": "Q6 e-tron",
@@ -11824,6 +12160,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "q6-sportback-e-tron",
       "slug": "q6-sportback-e-tron",
       "modelName": "Q6 Sportback e-tron",
@@ -11847,6 +12184,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "q7",
       "slug": "q7",
       "modelName": "Q7",
@@ -11891,6 +12229,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "q8",
       "slug": "q8",
       "modelName": "Q8",
@@ -11929,6 +12268,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "rs-3-sedan",
       "slug": "rs-3-sedan",
       "modelName": "RS 3 Sedan",
@@ -11967,6 +12307,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "rs-3-sportback",
       "slug": "rs-3-sportback",
       "modelName": "RS 3 Sportback",
@@ -12011,6 +12352,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "rs-5-avant",
       "slug": "rs-5-avant",
       "modelName": "RS 5 Avant",
@@ -12049,6 +12391,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "rs-5-sedan",
       "slug": "rs-5-sedan",
       "modelName": "RS 5 Sedan",
@@ -12087,6 +12430,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "rs-e-tron-gt",
       "slug": "rs-e-tron-gt",
       "modelName": "RS e-tron GT",
@@ -12110,6 +12454,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "rs-q8",
       "slug": "rs-q8",
       "modelName": "RS Q8",
@@ -12148,6 +12493,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "s-e-tron-gt",
       "slug": "s-e-tron-gt",
       "modelName": "S e-tron GT",
@@ -12171,6 +12517,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "s3-sedan",
       "slug": "s3-sedan",
       "modelName": "S3 Sedan",
@@ -12209,6 +12556,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "s3-sportback",
       "slug": "s3-sportback",
       "modelName": "S3 Sportback",
@@ -12253,6 +12601,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "s5-avant",
       "slug": "s5-avant",
       "modelName": "S5 Avant",
@@ -12291,6 +12640,7 @@
     {
       "brand": "audi",
       "brandName": "Audi",
+      "brandLogo": "logos/audi.webp",
       "model": "s5-sedan",
       "slug": "s5-sedan",
       "modelName": "S5 Sedan",
@@ -12329,6 +12679,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "1-serisi",
       "slug": "1-serisi",
       "modelName": "1 Serisi",
@@ -12373,6 +12724,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "2-serisi-active-tourer",
       "slug": "2-serisi-active-tourer",
       "modelName": "2 Serisi Active Tourer",
@@ -12417,6 +12769,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "2-serisi-gran-coupe",
       "slug": "2-serisi-gran-coupe",
       "modelName": "2 Serisi Gran Coupé",
@@ -12455,6 +12808,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "3-serisi",
       "slug": "3-serisi-sedan",
       "modelName": "3 Serisi Sedan",
@@ -12488,6 +12842,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "4-serisi-cabrio",
       "slug": "4-serisi-cabrio",
       "modelName": "4 Serisi Cabrio",
@@ -12526,6 +12881,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "4-serisi-coupe",
       "slug": "4-serisi-coupe",
       "modelName": "4 Serisi Coupé",
@@ -12564,6 +12920,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "4-serisi-gran-coupe",
       "slug": "4-serisi-gran-coupe",
       "modelName": "4 Serisi Gran Coupé",
@@ -12602,6 +12959,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "5-serisi",
       "slug": "5-serisi-sedan",
       "modelName": "5 Serisi Sedan",
@@ -12653,6 +13011,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "7-serisi",
       "slug": "7-serisi-sedan",
       "modelName": "7 Serisi Sedan",
@@ -12692,6 +13051,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "i4",
       "slug": "i4",
       "modelName": "i4",
@@ -12714,6 +13074,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "i5-sedan",
       "slug": "i5-sedan",
       "modelName": "i5 Sedan",
@@ -12737,6 +13098,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "i5-touring",
       "slug": "i5-touring",
       "modelName": "i5 Touring",
@@ -12760,6 +13122,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "i7-sedan",
       "slug": "i7-sedan",
       "modelName": "i7 Sedan",
@@ -12783,6 +13146,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "ix",
       "slug": "ix",
       "modelName": "iX",
@@ -12805,6 +13169,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "ix1",
       "slug": "ix1",
       "modelName": "iX1",
@@ -12827,6 +13192,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "ix2",
       "slug": "ix2",
       "modelName": "iX2",
@@ -12849,6 +13215,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "m-modelleri",
       "slug": "m-modelleri",
       "modelName": "M Modelleri",
@@ -12889,6 +13256,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "x1",
       "slug": "x1",
       "modelName": "X1",
@@ -12926,6 +13294,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "x2",
       "slug": "x2",
       "modelName": "X2",
@@ -12957,6 +13326,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "x3",
       "slug": "x3",
       "modelName": "X3",
@@ -12989,6 +13359,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "x5",
       "slug": "x5",
       "modelName": "X5",
@@ -13026,6 +13397,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "x6",
       "slug": "x6",
       "modelName": "X6",
@@ -13057,6 +13429,7 @@
     {
       "brand": "bmw",
       "brandName": "BMW",
+      "brandLogo": "logos/bmw.webp",
       "model": "x7",
       "slug": "x7",
       "modelName": "X7",
@@ -13088,6 +13461,7 @@
     {
       "brand": "byd",
       "brandName": "BYD",
+      "brandLogo": "logos/byd.webp",
       "model": "seal",
       "slug": "byd-seal",
       "modelName": "BYD SEAL",
@@ -13112,6 +13486,7 @@
     {
       "brand": "byd",
       "brandName": "BYD",
+      "brandLogo": "logos/byd.webp",
       "model": "tang",
       "slug": "byd-tang",
       "modelName": "BYD TANG",
@@ -13136,6 +13511,7 @@
     {
       "brand": "chery",
       "brandName": "Chery",
+      "brandLogo": "logos/chery.webp",
       "model": "tiggo-7",
       "slug": "tiggo-7",
       "modelName": "TIGGO 7",
@@ -13168,6 +13544,7 @@
     {
       "brand": "chery",
       "brandName": "Chery",
+      "brandLogo": "logos/chery.webp",
       "model": "tiggo-8",
       "slug": "tiggo-8",
       "modelName": "TIGGO 8",
@@ -13200,6 +13577,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "brandLogo": "logos/citroen.webp",
       "model": "ami",
       "slug": "ami",
       "modelName": "Ami",
@@ -13222,6 +13600,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "brandLogo": "logos/citroen.webp",
       "model": "berlingo",
       "slug": "berlingo",
       "modelName": "Berlingo",
@@ -13259,6 +13638,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "brandLogo": "logos/citroen.webp",
       "model": "berlingo",
       "slug": "berlingo-van",
       "modelName": "Berlingo Van",
@@ -13298,6 +13678,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "brandLogo": "logos/citroen.webp",
       "model": "c3-aircross",
       "slug": "c3-aircross",
       "modelName": "C3 Aircross",
@@ -13336,6 +13717,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "brandLogo": "logos/citroen.webp",
       "model": "c4",
       "slug": "c4",
       "modelName": "C4",
@@ -13373,6 +13755,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "brandLogo": "logos/citroen.webp",
       "model": "c4-x",
       "slug": "c4-x",
       "modelName": "C4 X",
@@ -13411,6 +13794,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "brandLogo": "logos/citroen.webp",
       "model": "c5-aircross",
       "slug": "c5-aircross",
       "modelName": "C5 Aircross",
@@ -13449,6 +13833,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "brandLogo": "logos/citroen.webp",
       "model": "e-c3",
       "slug": "e-c3",
       "modelName": "ë-C3",
@@ -13472,6 +13857,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "brandLogo": "logos/citroen.webp",
       "model": "e-c4",
       "slug": "e-c4",
       "modelName": "ë-C4",
@@ -13495,6 +13881,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "brandLogo": "logos/citroen.webp",
       "model": "e-c4-x",
       "slug": "e-c4-x",
       "modelName": "ë-C4 X",
@@ -13518,6 +13905,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "brandLogo": "logos/citroen.webp",
       "model": "jumper",
       "slug": "jumper",
       "modelName": "Jumper",
@@ -13549,6 +13937,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "brandLogo": "logos/citroen.webp",
       "model": "jumpy-kamyonet",
       "slug": "jumpy-kamyonet",
       "modelName": "Jumpy Kamyonet",
@@ -13587,6 +13976,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "brandLogo": "logos/citroen.webp",
       "model": "jumpy-van",
       "slug": "jumpy-van",
       "modelName": "Jumpy Van",
@@ -13625,6 +14015,7 @@
     {
       "brand": "citroen",
       "brandName": "Citroën",
+      "brandLogo": "logos/citroen.webp",
       "model": "spacetourer",
       "slug": "spacetourer",
       "modelName": "Spacetourer",
@@ -13662,6 +14053,7 @@
     {
       "brand": "cupra",
       "brandName": "Cupra",
+      "brandLogo": "logos/cupra.webp",
       "model": "formentor",
       "slug": "formentor",
       "modelName": "Formentor",
@@ -13711,6 +14103,7 @@
     {
       "brand": "cupra",
       "brandName": "Cupra",
+      "brandLogo": "logos/cupra.webp",
       "model": "leon",
       "slug": "leon",
       "modelName": "Leon",
@@ -13760,6 +14153,7 @@
     {
       "brand": "cupra",
       "brandName": "Cupra",
+      "brandLogo": "logos/cupra.webp",
       "model": "terramar",
       "slug": "terramar",
       "modelName": "Terramar",
@@ -13805,6 +14199,7 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "brandLogo": "logos/dacia.webp",
       "model": "striker",
       "slug": "striker",
       "modelName": "STRIKER",
@@ -13848,6 +14243,7 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "brandLogo": "logos/dacia.webp",
       "model": "jogger",
       "slug": "yeni-jogger",
       "modelName": "YENİ JOGGER",
@@ -13893,6 +14289,7 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "brandLogo": "logos/dacia.webp",
       "model": "logan",
       "slug": "yeni-logan",
       "modelName": "YENİ LOGAN",
@@ -13932,6 +14329,7 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "brandLogo": "logos/dacia.webp",
       "model": "sandero",
       "slug": "yeni-sandero",
       "modelName": "YENİ SANDERO",
@@ -13971,6 +14369,7 @@
     {
       "brand": "dacia",
       "brandName": "Dacia",
+      "brandLogo": "logos/dacia.webp",
       "model": "sandero-stepway",
       "slug": "yeni-sandero-stepway",
       "modelName": "YENİ SANDERO STEPWAY",
@@ -14010,6 +14409,7 @@
     {
       "brand": "ds-automobiles",
       "brandName": "DS Automobiles",
+      "brandLogo": "logos/ds-automobiles.webp",
       "model": "ds-7",
       "slug": "ds-7",
       "modelName": "DS 7",
@@ -14049,6 +14449,7 @@
     {
       "brand": "ds-automobiles",
       "brandName": "DS Automobiles",
+      "brandLogo": "logos/ds-automobiles.webp",
       "model": "ds-9",
       "slug": "ds-9",
       "modelName": "DS 9",
@@ -14087,6 +14488,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "500e",
       "slug": "500e",
       "modelName": "500e",
@@ -14109,6 +14511,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "600",
       "slug": "600",
       "modelName": "600",
@@ -14131,6 +14534,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "doblo",
       "slug": "doblo-cargo",
       "modelName": "Doblo Cargo",
@@ -14164,6 +14568,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "doblo",
       "slug": "doblo-combi",
       "modelName": "Doblo Combi",
@@ -14198,6 +14603,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "ducato",
       "slug": "ducato-kamyonet",
       "modelName": "Ducato Kamyonet",
@@ -14231,6 +14637,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "ducato",
       "slug": "ducato-minibus",
       "modelName": "Ducato Minibüs",
@@ -14264,6 +14671,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "ducato",
       "slug": "ducato-van",
       "modelName": "Ducato Van",
@@ -14297,6 +14705,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "e-doblo-cargo",
       "slug": "e-doblo-cargo",
       "modelName": "E-Doblo Cargo",
@@ -14320,6 +14729,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "e-doblo-panorama-m1",
       "slug": "e-doblo-panorama-m1",
       "modelName": "E-Doblo Panorama (M1)",
@@ -14343,6 +14753,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "egea",
       "slug": "egea-cross",
       "modelName": "Egea Cross",
@@ -14378,6 +14789,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "egea",
       "slug": "egea-sedan",
       "modelName": "Egea Sedan",
@@ -14413,6 +14825,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "fastback",
       "slug": "fastback",
       "modelName": "Fastback",
@@ -14451,6 +14864,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "grande-panda-elektrikli",
       "slug": "grande-panda-elektrikli",
       "modelName": "Grande Panda Elektrikli",
@@ -14474,6 +14888,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "grizzly",
       "slug": "grizzly",
       "modelName": "Grizzly",
@@ -14512,6 +14927,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "scudo-combi",
       "slug": "scudo-combi",
       "modelName": "Scudo Combi",
@@ -14544,6 +14960,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "scudo-kamyonet",
       "slug": "scudo-kamyonet",
       "modelName": "Scudo Kamyonet",
@@ -14576,6 +14993,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "scudo-van",
       "slug": "scudo-van",
       "modelName": "Scudo Van",
@@ -14608,6 +15026,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "topolino",
       "slug": "topolino",
       "modelName": "Topolino",
@@ -14630,6 +15049,7 @@
     {
       "brand": "fiat",
       "brandName": "Fiat",
+      "brandLogo": "logos/fiat.webp",
       "model": "ulysse-8-1",
       "slug": "ulysse-8-1",
       "modelName": "Ulysse 8+1",
@@ -14662,6 +15082,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "capri",
       "slug": "capri",
       "modelName": "Capri",
@@ -14684,6 +15105,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "explorer",
       "slug": "explorer",
       "modelName": "Explorer",
@@ -14706,6 +15128,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "kuga",
       "slug": "kuga",
       "modelName": "Kuga",
@@ -14743,6 +15166,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "puma",
       "slug": "puma",
       "modelName": "Puma",
@@ -14774,6 +15198,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "puma-gen-e",
       "slug": "puma-gen-e",
       "modelName": "Puma Gen-E",
@@ -14797,6 +15222,7 @@
     {
       "brand": "ford",
       "brandName": "Ford",
+      "brandLogo": "logos/ford.webp",
       "model": "tourneo-courier",
       "slug": "tourneo-courier-journey",
       "modelName": "Tourneo Courier Journey",
@@ -14830,6 +15256,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "cr-v",
       "slug": "cr-v",
       "modelName": "CR-V",
@@ -14873,6 +15300,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "hr-v",
       "slug": "hr-v",
       "modelName": "HR-V",
@@ -14904,6 +15332,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "jazz",
       "slug": "jazz",
       "modelName": "Jazz",
@@ -14935,6 +15364,7 @@
     {
       "brand": "honda",
       "brandName": "Honda",
+      "brandLogo": "logos/honda.webp",
       "model": "prelude",
       "slug": "prelude",
       "modelName": "Prelude",
@@ -14966,6 +15396,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "bayon",
       "slug": "bayon",
       "modelName": "BAYON",
@@ -14997,6 +15428,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "i20",
       "slug": "i20",
       "modelName": "i20",
@@ -15034,6 +15466,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "i30",
       "slug": "i30",
       "modelName": "i30",
@@ -15071,6 +15504,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "inster",
       "slug": "inster",
       "modelName": "INSTER",
@@ -15093,6 +15527,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "ioniq-3",
       "slug": "ioniq-3",
       "modelName": "IONIQ 3",
@@ -15116,6 +15551,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "ioniq-5",
       "slug": "ioniq-5",
       "modelName": "IONIQ 5",
@@ -15139,6 +15575,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "ioniq-6",
       "slug": "ioniq-6",
       "modelName": "IONIQ 6",
@@ -15162,6 +15599,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "ioniq-9",
       "slug": "ioniq-9",
       "modelName": "IONIQ 9",
@@ -15185,6 +15623,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "kona",
       "slug": "kona",
       "modelName": "KONA",
@@ -15222,6 +15661,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "kona-elektrik",
       "slug": "kona-elektrik",
       "modelName": "KONA Elektrik",
@@ -15245,6 +15685,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "santa-fe",
       "slug": "santa-fe-hibrit",
       "modelName": "SANTA FE Hibrit",
@@ -15290,6 +15731,7 @@
     {
       "brand": "hyundai",
       "brandName": "Hyundai",
+      "brandLogo": "logos/hyundai.webp",
       "model": "tucson",
       "slug": "tucson",
       "modelName": "TUCSON",
@@ -15334,6 +15776,7 @@
     {
       "brand": "isuzu",
       "brandName": "Isuzu",
+      "brandLogo": "logos/isuzu.webp",
       "model": "big-e",
       "slug": "big-e",
       "modelName": "BIG.e",
@@ -15357,6 +15800,7 @@
     {
       "brand": "isuzu",
       "brandName": "Isuzu",
+      "brandLogo": "logos/isuzu.webp",
       "model": "d-max",
       "slug": "d-max",
       "modelName": "D-Max",
@@ -15388,6 +15832,7 @@
     {
       "brand": "jaecoo",
       "brandName": "Jaecoo",
+      "brandLogo": "logos/jaecoo.webp",
       "model": "7",
       "slug": "jaecoo-7",
       "modelName": "JAECOO 7",
@@ -15428,6 +15873,7 @@
     {
       "brand": "jeep",
       "brandName": "Jeep",
+      "brandLogo": "logos/jeep.webp",
       "model": "avenger-4xe",
       "slug": "avenger-4xe",
       "modelName": "Avenger 4xe",
@@ -15466,6 +15912,7 @@
     {
       "brand": "jeep",
       "brandName": "Jeep",
+      "brandLogo": "logos/jeep.webp",
       "model": "avenger-e-hybrid",
       "slug": "avenger-e-hybrid",
       "modelName": "Avenger E-Hybrid",
@@ -15504,6 +15951,7 @@
     {
       "brand": "jeep",
       "brandName": "Jeep",
+      "brandLogo": "logos/jeep.webp",
       "model": "avenger-elektrikli",
       "slug": "avenger-elektrikli",
       "modelName": "Avenger Elektrikli",
@@ -15527,6 +15975,7 @@
     {
       "brand": "jeep",
       "brandName": "Jeep",
+      "brandLogo": "logos/jeep.webp",
       "model": "compass",
       "slug": "compass-e-hybrid",
       "modelName": "Compass E-Hybrid",
@@ -15560,6 +16009,7 @@
     {
       "brand": "kgm",
       "brandName": "KGM",
+      "brandLogo": "logos/kgm.webp",
       "model": "actyon",
       "slug": "actyon",
       "modelName": "Actyon",
@@ -15591,6 +16041,7 @@
     {
       "brand": "kgm",
       "brandName": "KGM",
+      "brandLogo": "logos/kgm.webp",
       "model": "korando",
       "slug": "korando",
       "modelName": "Korando",
@@ -15622,6 +16073,7 @@
     {
       "brand": "kgm",
       "brandName": "KGM",
+      "brandLogo": "logos/kgm.webp",
       "model": "musso-ev",
       "slug": "musso-ev",
       "modelName": "Musso EV",
@@ -15645,6 +16097,7 @@
     {
       "brand": "kgm",
       "brandName": "KGM",
+      "brandLogo": "logos/kgm.webp",
       "model": "musso-grand",
       "slug": "musso-grand",
       "modelName": "Musso Grand",
@@ -15677,6 +16130,7 @@
     {
       "brand": "kgm",
       "brandName": "KGM",
+      "brandLogo": "logos/kgm.webp",
       "model": "torres",
       "slug": "torres",
       "modelName": "Torres",
@@ -15708,6 +16162,7 @@
     {
       "brand": "kgm",
       "brandName": "KGM",
+      "brandLogo": "logos/kgm.webp",
       "model": "torres-evx",
       "slug": "torres-evx",
       "modelName": "Torres EVX",
@@ -15731,6 +16186,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "ev2",
       "slug": "ev2",
       "modelName": "EV2",
@@ -15753,6 +16209,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "ev3",
       "slug": "ev3",
       "modelName": "EV3",
@@ -15775,6 +16232,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "ev6",
       "slug": "ev6",
       "modelName": "EV6",
@@ -15797,6 +16255,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "ev9",
       "slug": "ev9",
       "modelName": "EV9",
@@ -15819,6 +16278,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "niro-ev",
       "slug": "niro-ev",
       "modelName": "Niro EV",
@@ -15842,6 +16302,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "picanto",
       "slug": "picanto",
       "modelName": "Picanto",
@@ -15873,6 +16334,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "seltos",
       "slug": "seltos",
       "modelName": "Seltos",
@@ -15904,6 +16366,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "sorento",
       "slug": "sorento",
       "modelName": "Sorento",
@@ -15941,6 +16404,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "sportage",
       "slug": "sportage",
       "modelName": "Sportage",
@@ -15984,6 +16448,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "stonic",
       "slug": "stonic",
       "modelName": "Stonic",
@@ -16015,6 +16480,7 @@
     {
       "brand": "kia",
       "brandName": "Kia",
+      "brandLogo": "logos/kia.webp",
       "model": "xceed",
       "slug": "xceed",
       "modelName": "XCeed",
@@ -16064,6 +16530,7 @@
     {
       "brand": "land-rover",
       "brandName": "Land Rover",
+      "brandLogo": "logos/land-rover.webp",
       "model": "defender-110",
       "slug": "defender-110",
       "modelName": "Defender 110",
@@ -16096,6 +16563,7 @@
     {
       "brand": "land-rover",
       "brandName": "Land Rover",
+      "brandLogo": "logos/land-rover.webp",
       "model": "defender-130",
       "slug": "defender-130",
       "modelName": "Defender 130",
@@ -16128,6 +16596,7 @@
     {
       "brand": "land-rover",
       "brandName": "Land Rover",
+      "brandLogo": "logos/land-rover.webp",
       "model": "discovery",
       "slug": "discovery",
       "modelName": "Discovery",
@@ -16165,6 +16634,7 @@
     {
       "brand": "land-rover",
       "brandName": "Land Rover",
+      "brandLogo": "logos/land-rover.webp",
       "model": "discovery-sport",
       "slug": "discovery-sport",
       "modelName": "Discovery Sport",
@@ -16203,6 +16673,7 @@
     {
       "brand": "land-rover",
       "brandName": "Land Rover",
+      "brandLogo": "logos/land-rover.webp",
       "model": "range-rover",
       "slug": "range-rover",
       "modelName": "Range Rover",
@@ -16241,6 +16712,7 @@
     {
       "brand": "land-rover",
       "brandName": "Land Rover",
+      "brandLogo": "logos/land-rover.webp",
       "model": "range-rover-evoque",
       "slug": "range-rover-evoque",
       "modelName": "Range Rover Evoque",
@@ -16285,6 +16757,7 @@
     {
       "brand": "land-rover",
       "brandName": "Land Rover",
+      "brandLogo": "logos/land-rover.webp",
       "model": "range-rover-sport",
       "slug": "range-rover-sport",
       "modelName": "Range Rover Sport",
@@ -16323,6 +16796,7 @@
     {
       "brand": "land-rover",
       "brandName": "Land Rover",
+      "brandLogo": "logos/land-rover.webp",
       "model": "range-rover-velar",
       "slug": "range-rover-velar",
       "modelName": "Range Rover Velar",
@@ -16367,6 +16841,7 @@
     {
       "brand": "lexus",
       "brandName": "Lexus",
+      "brandLogo": "logos/lexus.webp",
       "model": "lbx",
       "slug": "lbx-hybrid",
       "modelName": "LBX Hybrid",
@@ -16400,6 +16875,7 @@
     {
       "brand": "lexus",
       "brandName": "Lexus",
+      "brandLogo": "logos/lexus.webp",
       "model": "lm",
       "slug": "lm-hybrid",
       "modelName": "LM Hybrid",
@@ -16433,6 +16909,7 @@
     {
       "brand": "lexus",
       "brandName": "Lexus",
+      "brandLogo": "logos/lexus.webp",
       "model": "nx",
       "slug": "nx-hybrid",
       "modelName": "NX Hybrid",
@@ -16466,6 +16943,7 @@
     {
       "brand": "lexus",
       "brandName": "Lexus",
+      "brandLogo": "logos/lexus.webp",
       "model": "rx",
       "slug": "rx-hybrid",
       "modelName": "RX Hybrid",
@@ -16505,6 +16983,7 @@
     {
       "brand": "maxus",
       "brandName": "Maxus",
+      "brandLogo": "logos/maxus.webp",
       "model": "deliver-7",
       "slug": "deliver-7",
       "modelName": "Deliver 7",
@@ -16537,6 +17016,7 @@
     {
       "brand": "maxus",
       "brandName": "Maxus",
+      "brandLogo": "logos/maxus.webp",
       "model": "deliver-9",
       "slug": "deliver-9",
       "modelName": "Deliver 9",
@@ -16569,6 +17049,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "a-serisi",
       "slug": "a-serisi",
       "modelName": "A-Serisi",
@@ -16606,6 +17087,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "amg-gt",
       "slug": "amg-gt",
       "modelName": "AMG GT",
@@ -16644,6 +17126,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "amg-gt-4-kapi-coupe",
       "slug": "amg-gt-4-kapi-coupe",
       "modelName": "AMG GT 4-Kapı Coupe",
@@ -16667,6 +17150,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "amg-sl",
       "slug": "amg-sl",
       "modelName": "AMG SL",
@@ -16699,6 +17183,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "c-serisi",
       "slug": "c-serisi-all-terrain",
       "modelName": "C-Serisi All-Terrain",
@@ -16732,6 +17217,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "c-serisi-eq",
       "slug": "c-serisi-eq",
       "modelName": "C-Serisi EQ",
@@ -16755,6 +17241,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "cla",
       "slug": "cla",
       "modelName": "CLA",
@@ -16793,6 +17280,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "cla-shooting-brake",
       "slug": "cla-shooting-brake",
       "modelName": "CLA Shooting Brake",
@@ -16831,6 +17319,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "cle-cabriolet",
       "slug": "cle-cabriolet",
       "modelName": "CLE Cabriolet",
@@ -16863,6 +17352,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "cle-coupe",
       "slug": "cle-coupe",
       "modelName": "CLE Coupe",
@@ -16895,6 +17385,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "e-serisi",
       "slug": "e-serisi",
       "modelName": "E-Serisi",
@@ -16946,6 +17437,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "eqe",
       "slug": "eqe",
       "modelName": "EQE",
@@ -16968,6 +17460,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "eqs",
       "slug": "eqs",
       "modelName": "EQS",
@@ -16990,6 +17483,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "g-serisi",
       "slug": "g-serisi",
       "modelName": "G-Serisi",
@@ -17023,6 +17517,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "gla",
       "slug": "gla",
       "modelName": "GLA",
@@ -17045,6 +17540,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "glb",
       "slug": "glb",
       "modelName": "GLB",
@@ -17083,6 +17579,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "glc",
       "slug": "glc",
       "modelName": "GLC",
@@ -17121,6 +17618,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "glc-coupe",
       "slug": "glc-coupe",
       "modelName": "GLC Coupe",
@@ -17160,6 +17658,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "glc-eq",
       "slug": "glc-eq",
       "modelName": "GLC EQ",
@@ -17183,6 +17682,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "gle",
       "slug": "gle",
       "modelName": "GLE",
@@ -17226,6 +17726,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "gle-coupe",
       "slug": "gle-coupe",
       "modelName": "GLE Coupe",
@@ -17270,6 +17771,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "gls",
       "slug": "gls",
       "modelName": "GLS",
@@ -17301,6 +17803,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "maybach-gls",
       "slug": "maybach-gls",
       "modelName": "Maybach GLS",
@@ -17333,6 +17836,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "maybach-s-serisi",
       "slug": "maybach-s-serisi",
       "modelName": "Maybach S-Serisi",
@@ -17371,6 +17875,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "maybach-sl",
       "slug": "maybach-sl",
       "modelName": "Maybach SL",
@@ -17403,6 +17908,7 @@
     {
       "brand": "mercedes-benz",
       "brandName": "Mercedes-Benz",
+      "brandLogo": "logos/mercedes-benz.webp",
       "model": "s-serisi",
       "slug": "s-serisi",
       "modelName": "S-Serisi",
@@ -17441,6 +17947,7 @@
     {
       "brand": "mg",
       "brandName": "MG",
+      "brandLogo": "logos/mg.webp",
       "model": "hs",
       "slug": "hs",
       "modelName": "HS",
@@ -17480,6 +17987,7 @@
     {
       "brand": "mg",
       "brandName": "MG",
+      "brandLogo": "logos/mg.webp",
       "model": "mg7",
       "slug": "mg7",
       "modelName": "MG7",
@@ -17511,6 +18019,7 @@
     {
       "brand": "mg",
       "brandName": "MG",
+      "brandLogo": "logos/mg.webp",
       "model": "zs",
       "slug": "zs",
       "modelName": "ZS",
@@ -17548,6 +18057,7 @@
     {
       "brand": "microlino",
       "brandName": "Microlino",
+      "brandLogo": "logos/microlino.webp",
       "model": "microlino",
       "slug": "microlino",
       "modelName": "Microlino",
@@ -17570,6 +18080,7 @@
     {
       "brand": "microlino",
       "brandName": "Microlino",
+      "brandLogo": "logos/microlino.webp",
       "model": "microlino-lite",
       "slug": "microlino-lite",
       "modelName": "Microlino Lite",
@@ -17593,6 +18104,7 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "brandLogo": "logos/mini.webp",
       "model": "cooper-3-kapi",
       "slug": "cooper-3-kapi",
       "modelName": "Cooper 3 Kapı",
@@ -17625,6 +18137,7 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "brandLogo": "logos/mini.webp",
       "model": "cooper-5-kapi",
       "slug": "cooper-5-kapi",
       "modelName": "Cooper 5 Kapı",
@@ -17657,6 +18170,7 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "brandLogo": "logos/mini.webp",
       "model": "cooper-s-3-kapi",
       "slug": "cooper-s-3-kapi",
       "modelName": "Cooper S 3 Kapı",
@@ -17689,6 +18203,7 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "brandLogo": "logos/mini.webp",
       "model": "cooper-s-cabrio",
       "slug": "cooper-s-cabrio",
       "modelName": "Cooper S Cabrio",
@@ -17721,6 +18236,7 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "brandLogo": "logos/mini.webp",
       "model": "countryman-c",
       "slug": "countryman-c",
       "modelName": "Countryman C",
@@ -17753,6 +18269,7 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "brandLogo": "logos/mini.webp",
       "model": "countryman-e",
       "slug": "countryman-e",
       "modelName": "Countryman E",
@@ -17776,6 +18293,7 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "brandLogo": "logos/mini.webp",
       "model": "countryman-s-all4",
       "slug": "countryman-s-all4",
       "modelName": "Countryman S ALL4",
@@ -17808,6 +18326,7 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "brandLogo": "logos/mini.webp",
       "model": "countryman-se-all4",
       "slug": "countryman-se-all4",
       "modelName": "Countryman SE ALL4",
@@ -17831,6 +18350,7 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "brandLogo": "logos/mini.webp",
       "model": "john-cooper-works",
       "slug": "john-cooper-works",
       "modelName": "John Cooper Works",
@@ -17863,6 +18383,7 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "brandLogo": "logos/mini.webp",
       "model": "john-cooper-works-cabrio",
       "slug": "john-cooper-works-cabrio",
       "modelName": "John Cooper Works Cabrio",
@@ -17895,6 +18416,7 @@
     {
       "brand": "mini",
       "brandName": "Mini",
+      "brandLogo": "logos/mini.webp",
       "model": "john-cooper-works-countryman-all4",
       "slug": "john-cooper-works-countryman-all4",
       "modelName": "John Cooper Works Countryman ALL4",
@@ -17927,6 +18449,7 @@
     {
       "brand": "nissan",
       "brandName": "Nissan",
+      "brandLogo": "logos/nissan.webp",
       "model": "juke",
       "slug": "juke",
       "modelName": "Juke",
@@ -17966,6 +18489,7 @@
     {
       "brand": "nissan",
       "brandName": "Nissan",
+      "brandLogo": "logos/nissan.webp",
       "model": "qashqai",
       "slug": "qashqai",
       "modelName": "Qashqai",
@@ -17997,6 +18521,7 @@
     {
       "brand": "nissan",
       "brandName": "Nissan",
+      "brandLogo": "logos/nissan.webp",
       "model": "qashqai-e-power",
       "slug": "qashqai-e-power",
       "modelName": "Qashqai e-Power",
@@ -18029,6 +18554,7 @@
     {
       "brand": "omoda",
       "brandName": "Omoda",
+      "brandLogo": "logos/omoda.webp",
       "model": "5",
       "slug": "omoda-5",
       "modelName": "OMODA 5",
@@ -18062,6 +18588,7 @@
     {
       "brand": "omoda",
       "brandName": "Omoda",
+      "brandLogo": "logos/omoda.webp",
       "model": "7",
       "slug": "omoda-7",
       "modelName": "OMODA 7",
@@ -18095,6 +18622,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "combo",
       "slug": "combo",
       "modelName": "Combo",
@@ -18126,6 +18654,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "combo-elektrik",
       "slug": "combo-elektrik",
       "modelName": "Combo Elektrik",
@@ -18149,6 +18678,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "corsa",
       "slug": "corsa",
       "modelName": "Corsa",
@@ -18187,6 +18717,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "corsa-elektrik",
       "slug": "corsa-elektrik",
       "modelName": "Corsa Elektrik",
@@ -18210,6 +18741,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "frontera",
       "slug": "frontera",
       "modelName": "Frontera",
@@ -18247,6 +18779,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "frontera-elektrik",
       "slug": "frontera-elektrik",
       "modelName": "Frontera Elektrik",
@@ -18270,6 +18803,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "grandland",
       "slug": "grandland",
       "modelName": "Grandland",
@@ -18307,6 +18841,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "grandland-elektrik",
       "slug": "grandland-elektrik",
       "modelName": "Grandland Elektrik",
@@ -18330,6 +18865,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "mokka",
       "slug": "mokka",
       "modelName": "Mokka",
@@ -18368,6 +18904,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "mokka-gse",
       "slug": "mokka-gse",
       "modelName": "Mokka GSE",
@@ -18391,6 +18928,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "astra",
       "slug": "yeni-astra",
       "modelName": "Yeni Astra",
@@ -18430,6 +18968,7 @@
     {
       "brand": "opel",
       "brandName": "Opel",
+      "brandLogo": "logos/opel.webp",
       "model": "zafira",
       "slug": "zafira",
       "modelName": "Zafira",
@@ -18461,6 +19000,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "2008",
       "slug": "2008",
       "modelName": "2008",
@@ -18504,6 +19044,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "3008",
       "slug": "3008",
       "modelName": "3008",
@@ -18539,6 +19080,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "308",
       "slug": "308",
       "modelName": "308",
@@ -18582,6 +19124,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "408",
       "slug": "408",
       "modelName": "408",
@@ -18619,6 +19162,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "5008",
       "slug": "5008",
       "modelName": "5008",
@@ -18660,6 +19204,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "boxer-minibus",
       "slug": "boxer-minibus",
       "modelName": "BOXER Minibüs",
@@ -18692,6 +19237,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "boxer-van",
       "slug": "boxer-van",
       "modelName": "BOXER VAN",
@@ -18724,6 +19270,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "e-2008",
       "slug": "e-2008",
       "modelName": "E-2008",
@@ -18746,6 +19293,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "e-208",
       "slug": "e-208",
       "modelName": "E-208",
@@ -18768,6 +19316,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "e-3008",
       "slug": "e-3008",
       "modelName": "E-3008",
@@ -18790,6 +19339,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "e-5008",
       "slug": "e-5008",
       "modelName": "E-5008",
@@ -18812,6 +19362,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "expert-combi-van",
       "slug": "expert-combi-van",
       "modelName": "EXPERT COMBI VAN",
@@ -18844,6 +19395,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "expert-traveller",
       "slug": "expert-traveller",
       "modelName": "EXPERT TRAVELLER",
@@ -18876,6 +19428,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "expert-van",
       "slug": "expert-van",
       "modelName": "EXPERT VAN",
@@ -18908,6 +19461,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "partner",
       "slug": "partner-van",
       "modelName": "PARTNER VAN",
@@ -18941,6 +19495,7 @@
     {
       "brand": "peugeot",
       "brandName": "Peugeot",
+      "brandLogo": "logos/peugeot.webp",
       "model": "rifter",
       "slug": "rifter",
       "modelName": "RIFTER",
@@ -18970,6 +19525,7 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "brandLogo": "logos/porsche.webp",
       "model": "911",
       "slug": "911",
       "modelName": "911",
@@ -19007,6 +19563,7 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "brandLogo": "logos/porsche.webp",
       "model": "cayenne",
       "slug": "cayenne",
       "modelName": "Cayenne",
@@ -19045,6 +19602,7 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "brandLogo": "logos/porsche.webp",
       "model": "cayenne-coupe",
       "slug": "cayenne-coupe",
       "modelName": "Cayenne Coupé",
@@ -19084,6 +19642,7 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "brandLogo": "logos/porsche.webp",
       "model": "cayenne-coupe-electric",
       "slug": "cayenne-coupe-electric",
       "modelName": "Cayenne Coupé Electric",
@@ -19107,6 +19666,7 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "brandLogo": "logos/porsche.webp",
       "model": "cayenne-electric",
       "slug": "cayenne-electric",
       "modelName": "Cayenne Electric",
@@ -19130,6 +19690,7 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "brandLogo": "logos/porsche.webp",
       "model": "macan",
       "slug": "macan",
       "modelName": "Macan",
@@ -19152,6 +19713,7 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "brandLogo": "logos/porsche.webp",
       "model": "panamera",
       "slug": "panamera",
       "modelName": "Panamera",
@@ -19184,6 +19746,7 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "brandLogo": "logos/porsche.webp",
       "model": "taycan",
       "slug": "taycan",
       "modelName": "Taycan",
@@ -19206,6 +19769,7 @@
     {
       "brand": "porsche",
       "brandName": "Porsche",
+      "brandLogo": "logos/porsche.webp",
       "model": "taycan-cross-turismo",
       "slug": "taycan-cross-turismo",
       "modelName": "Taycan Cross Turismo",
@@ -19229,6 +19793,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "austral",
       "slug": "austral",
       "modelName": "Austral",
@@ -19261,6 +19826,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "boreal",
       "slug": "boreal",
       "modelName": "Boreal",
@@ -19293,6 +19859,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "captur",
       "slug": "captur",
       "modelName": "Captur",
@@ -19330,6 +19897,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "clio",
       "slug": "clio",
       "modelName": "Clio",
@@ -19373,6 +19941,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "duster",
       "slug": "duster",
       "modelName": "Duster",
@@ -19420,6 +19989,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "kangoo",
       "slug": "kangoo-multix",
       "modelName": "Kangoo Multix",
@@ -19454,6 +20024,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "kangoo",
       "slug": "kangoo-van",
       "modelName": "Kangoo Van",
@@ -19487,6 +20058,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "master-kamyonet",
       "slug": "master-kamyonet",
       "modelName": "Master Kamyonet",
@@ -19519,6 +20091,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "master-minibus",
       "slug": "master-minibus",
       "modelName": "Master Minibüs",
@@ -19551,6 +20124,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "master-panelvan",
       "slug": "master-panelvan",
       "modelName": "Master Panelvan",
@@ -19583,6 +20157,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "megane",
       "slug": "megane-sedan",
       "modelName": "Megane Sedan",
@@ -19623,6 +20198,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "r5-e-tech",
       "slug": "r5-e-tech",
       "modelName": "R5 E-Tech",
@@ -19646,6 +20222,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "rafale",
       "slug": "rafale",
       "modelName": "Rafale",
@@ -19683,6 +20260,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "scenic-e-tech",
       "slug": "scenic-e-tech",
       "modelName": "Scenic E-Tech",
@@ -19706,6 +20284,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "trafic-combi",
       "slug": "trafic-combi",
       "modelName": "Trafic Combi",
@@ -19738,6 +20317,7 @@
     {
       "brand": "renault",
       "brandName": "Renault",
+      "brandLogo": "logos/renault.webp",
       "model": "trafic-panelvan",
       "slug": "trafic-panelvan",
       "modelName": "Trafic Panelvan",
@@ -19770,6 +20350,7 @@
     {
       "brand": "seat",
       "brandName": "Seat",
+      "brandLogo": "logos/seat.webp",
       "model": "arona",
       "slug": "arona",
       "modelName": "Arona",
@@ -19801,6 +20382,7 @@
     {
       "brand": "seat",
       "brandName": "Seat",
+      "brandLogo": "logos/seat.webp",
       "model": "ateca",
       "slug": "ateca",
       "modelName": "Ateca",
@@ -19838,6 +20420,7 @@
     {
       "brand": "seat",
       "brandName": "Seat",
+      "brandLogo": "logos/seat.webp",
       "model": "ibiza",
       "slug": "ibiza",
       "modelName": "Ibiza",
@@ -19869,6 +20452,7 @@
     {
       "brand": "seat",
       "brandName": "Seat",
+      "brandLogo": "logos/seat.webp",
       "model": "leon",
       "slug": "leon",
       "modelName": "Leon",
@@ -19906,6 +20490,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "elroq",
       "slug": "elroq",
       "modelName": "Elroq",
@@ -19928,6 +20513,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "enyaq",
       "slug": "enyaq",
       "modelName": "Enyaq",
@@ -19950,6 +20536,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "enyaq-coupe",
       "slug": "enyaq-coupe",
       "modelName": "Enyaq Coupé",
@@ -19973,6 +20560,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "fabia",
       "slug": "fabia",
       "modelName": "Fabia",
@@ -20004,6 +20592,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "kamiq",
       "slug": "kamiq",
       "modelName": "Kamiq",
@@ -20035,6 +20624,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "karoq",
       "slug": "karoq",
       "modelName": "Karoq",
@@ -20072,6 +20662,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "kodiaq",
       "slug": "kodiaq",
       "modelName": "Kodiaq",
@@ -20105,6 +20696,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "octavia",
       "slug": "octavia",
       "modelName": "Octavia",
@@ -20149,6 +20741,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "scala",
       "slug": "scala",
       "modelName": "Scala",
@@ -20180,6 +20773,7 @@
     {
       "brand": "skoda",
       "brandName": "Skoda",
+      "brandLogo": "logos/skoda.webp",
       "model": "superb",
       "slug": "superb",
       "modelName": "Superb",
@@ -20225,6 +20819,7 @@
     {
       "brand": "subaru",
       "brandName": "Subaru",
+      "brandLogo": "logos/subaru.webp",
       "model": "crosstrek",
       "slug": "crosstrek",
       "modelName": "Crosstrek",
@@ -20256,6 +20851,7 @@
     {
       "brand": "subaru",
       "brandName": "Subaru",
+      "brandLogo": "logos/subaru.webp",
       "model": "forester",
       "slug": "forester",
       "modelName": "Forester",
@@ -20287,6 +20883,7 @@
     {
       "brand": "suzuki",
       "brandName": "Suzuki",
+      "brandLogo": "logos/suzuki.webp",
       "model": "s-cross",
       "slug": "s-cross-hibrit",
       "modelName": "S-CROSS HİBRİT",
@@ -20320,6 +20917,7 @@
     {
       "brand": "suzuki",
       "brandName": "Suzuki",
+      "brandLogo": "logos/suzuki.webp",
       "model": "swift",
       "slug": "swift-hibrit",
       "modelName": "SWIFT HİBRİT",
@@ -20353,6 +20951,7 @@
     {
       "brand": "suzuki",
       "brandName": "Suzuki",
+      "brandLogo": "logos/suzuki.webp",
       "model": "vitara",
       "slug": "vitara-hibrit",
       "modelName": "VITARA HİBRİT",
@@ -20386,6 +20985,7 @@
     {
       "brand": "swm",
       "brandName": "SWM",
+      "brandLogo": "logos/swm.webp",
       "model": "g01-pro",
       "slug": "g01-pro",
       "modelName": "G01 PRO",
@@ -20418,6 +21018,7 @@
     {
       "brand": "tesla",
       "brandName": "Tesla",
+      "brandLogo": "logos/tesla.webp",
       "model": "model-y",
       "slug": "model-y",
       "modelName": "Model Y",
@@ -20441,6 +21042,7 @@
     {
       "brand": "togg",
       "brandName": "Togg",
+      "brandLogo": "logos/togg.webp",
       "model": "t10f",
       "slug": "t10f",
       "modelName": "T10F",
@@ -20463,6 +21065,7 @@
     {
       "brand": "togg",
       "brandName": "Togg",
+      "brandLogo": "logos/togg.webp",
       "model": "t10x",
       "slug": "t10x",
       "modelName": "T10X",
@@ -20485,6 +21088,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "c-hr",
       "slug": "c-hr",
       "modelName": "C-HR",
@@ -20517,6 +21121,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "corolla",
       "slug": "corolla",
       "modelName": "Corolla",
@@ -20555,6 +21160,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "corolla-cross",
       "slug": "corolla-cross",
       "modelName": "Corolla Cross",
@@ -20587,6 +21193,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "corolla-hatchback-hybrid",
       "slug": "corolla-hatchback-hybrid",
       "modelName": "Corolla Hatchback Hybrid",
@@ -20619,6 +21226,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "gr-yaris",
       "slug": "gr-yaris",
       "modelName": "GR Yaris",
@@ -20651,6 +21259,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "hilux",
       "slug": "hilux",
       "modelName": "Hilux",
@@ -20682,6 +21291,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "land-cruiser-prado",
       "slug": "land-cruiser-prado",
       "modelName": "Land Cruiser Prado",
@@ -20714,6 +21324,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "proace-cargo",
       "slug": "proace-cargo",
       "modelName": "Proace Cargo",
@@ -20746,6 +21357,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "proace-city",
       "slug": "proace-city",
       "modelName": "Proace City",
@@ -20778,6 +21390,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "proace-city-cargo",
       "slug": "proace-city-cargo",
       "modelName": "Proace City Cargo",
@@ -20811,6 +21424,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "proace-max",
       "slug": "proace-max",
       "modelName": "Proace Max",
@@ -20843,6 +21457,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "proace-max-kamyonet",
       "slug": "proace-max-kamyonet",
       "modelName": "Proace Max Kamyonet",
@@ -20875,6 +21490,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "proace-verso",
       "slug": "proace-verso",
       "modelName": "Proace Verso",
@@ -20907,6 +21523,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "yaris",
       "slug": "yaris",
       "modelName": "Yaris",
@@ -20938,6 +21555,7 @@
     {
       "brand": "toyota",
       "brandName": "Toyota",
+      "brandLogo": "logos/toyota.webp",
       "model": "yaris-cross",
       "slug": "yaris-cross",
       "modelName": "Yaris Cross",
@@ -20970,6 +21588,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "golf",
       "slug": "golf",
       "modelName": "Golf",
@@ -21007,6 +21626,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "golf-gti",
       "slug": "golf-gti",
       "modelName": "Golf GTI",
@@ -21045,6 +21665,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "golf-r",
       "slug": "golf-r",
       "modelName": "Golf R",
@@ -21083,6 +21704,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "id-4",
       "slug": "id-4",
       "modelName": "ID.4",
@@ -21106,6 +21728,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "passat",
       "slug": "passat",
       "modelName": "Passat",
@@ -21150,6 +21773,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "t-cross",
       "slug": "t-cross",
       "modelName": "T-Cross",
@@ -21181,6 +21805,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "taigo",
       "slug": "taigo",
       "modelName": "Taigo",
@@ -21212,6 +21837,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "tayron",
       "slug": "tayron",
       "modelName": "Tayron",
@@ -21255,6 +21881,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "tiguan",
       "slug": "tiguan",
       "modelName": "Tiguan",
@@ -21299,6 +21926,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "touareg",
       "slug": "touareg",
       "modelName": "Touareg",
@@ -21342,6 +21970,7 @@
     {
       "brand": "volkswagen",
       "brandName": "Volkswagen",
+      "brandLogo": "logos/volkswagen.webp",
       "model": "t-roc",
       "slug": "yeni-t-roc",
       "modelName": "Yeni T-Roc",
@@ -21375,6 +22004,7 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "brandLogo": "logos/volvo.webp",
       "model": "ec40",
       "slug": "ec40",
       "modelName": "EC40",
@@ -21397,6 +22027,7 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "brandLogo": "logos/volvo.webp",
       "model": "es90",
       "slug": "es90",
       "modelName": "ES90",
@@ -21419,6 +22050,7 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "brandLogo": "logos/volvo.webp",
       "model": "ex30",
       "slug": "ex30",
       "modelName": "EX30",
@@ -21441,6 +22073,7 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "brandLogo": "logos/volvo.webp",
       "model": "ex40",
       "slug": "ex40",
       "modelName": "EX40",
@@ -21463,6 +22096,7 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "brandLogo": "logos/volvo.webp",
       "model": "ex60",
       "slug": "ex60",
       "modelName": "EX60",
@@ -21485,6 +22119,7 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "brandLogo": "logos/volvo.webp",
       "model": "v60",
       "slug": "v60",
       "modelName": "V60",
@@ -21522,6 +22157,7 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "brandLogo": "logos/volvo.webp",
       "model": "xc60",
       "slug": "xc60",
       "modelName": "XC60",
@@ -21559,6 +22195,7 @@
     {
       "brand": "volvo",
       "brandName": "Volvo",
+      "brandLogo": "logos/volvo.webp",
       "model": "xc90",
       "slug": "xc90",
       "modelName": "XC90",

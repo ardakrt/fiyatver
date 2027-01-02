@@ -8,6 +8,7 @@ from pathlib import Path
 from extra_tr_generations import EXTRA_TR_GENERATIONS
 
 STUDIO_ROOT = Path(r"e:\fiyatver\python_scrapers\studio_images")
+LOGOS_ROOT = Path(r"e:\fiyatver\fiyatver-web\public\logos")
 USED_MANIFEST = STUDIO_ROOT / "ikinci-el" / "manifest.json"
 OUT_CATALOG = STUDIO_ROOT / "yakitta_vehicle_catalog.json"
 RAW_SCRAPE = Path(r"C:\Users\ardak\.gemini\antigravity\brain\7666d24a-88b6-450e-82b4-f7ec51dc241a\scratch\tank_scrape_raw.json")
@@ -836,10 +837,13 @@ def main() -> None:
         item["tankL"] = tank_l
         item["tankSource"] = source
         body_style = infer_body_style(item["slug"], item["modelName"], item.get("generation", ""))
+        logo_file = LOGOS_ROOT / f"{item['brand']}.webp"
+        assert logo_file.exists(), f"Missing brand logo: {logo_file}"
         used_out.append(
             {
                 "brand": item["brand"],
                 "brandName": item["brandName"],
+                "brandLogo": f"logos/{item['brand']}.webp",
                 "model": item["model"],
                 "modelName": item["modelName"],
                 "generation": item["generation"],
@@ -859,18 +863,29 @@ def main() -> None:
         )
 
     assert not used_missing, f"Missing used tankL: {used_missing}"
-    used_manifest["schemaVersion"] = 2
-    USED_MANIFEST.write_text(json.dumps(used_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    # 1b. Append verified extra Turkish older & 2023-2026 bridge generations to catalog["used"]
+    # 1b. Append verified extra Turkish older & 2023-2026 bridge generations to catalog["used"],
+    #     and auto-promote any extra generation whose own studio WebP exists on disk into manifest.json!
     existing_used_slugs = {(u["brand"], u["slug"]) for u in used_out}
+    manifest_by_file = {it["file"]: it for it in used_manifest["items"]}
     extra_added = 0
+    promoted_studio = 0
     for ex in EXTRA_TR_GENERATIONS:
-        assert (ex["brand"], ex["slug"]) not in existing_used_slugs, f"Duplicate extra slug {ex['brand']}/{ex['slug']}"
+        if (ex["brand"], ex["slug"]) in existing_used_slugs:
+            # Already promoted into manifest.json on an earlier run; skip duplicate!
+            continue
         d = ex["tankL"]["default"]
         assert 30 <= d <= 110, f"Out-of-bounds extra tankL for {ex['brand']}/{ex['slug']}"
-        used_out.append(
-            {
+        logo_file = LOGOS_ROOT / f"{ex['brand']}.webp"
+        assert logo_file.exists(), f"Missing brand logo: {logo_file}"
+
+        rel_studio = f"{ex['brand']}/{ex['slug']}.webp"
+        own_studio_path = STUDIO_ROOT / "ikinci-el" / rel_studio
+        has_own_studio = own_studio_path.exists()
+        img_val = f"ikinci-el/{rel_studio}" if has_own_studio else ex.get("image")
+
+        if has_own_studio and rel_studio not in manifest_by_file:
+            manifest_by_file[rel_studio] = {
                 "brand": ex["brand"],
                 "brandName": ex["brandName"],
                 "model": ex["model"],
@@ -879,11 +894,30 @@ def main() -> None:
                 "slug": ex["slug"],
                 "minYear": ex["minYear"],
                 "maxYear": ex["maxYear"],
+                "plate": ex["modelName"].upper(),
+                "file": rel_studio,
+                "sizeKb": round(own_studio_path.stat().st_size / 1024, 1),
+                "tankL": ex["tankL"],
+                "tankSource": "oem-verified",
+            }
+            promoted_studio += 1
+
+        used_out.append(
+            {
+                "brand": ex["brand"],
+                "brandName": ex["brandName"],
+                "brandLogo": f"logos/{ex['brand']}.webp",
+                "model": ex["model"],
+                "modelName": ex["modelName"],
+                "generation": ex["generation"],
+                "slug": ex["slug"],
+                "minYear": ex["minYear"],
+                "maxYear": ex["maxYear"],
                 "bodyStyle": ex["bodyStyle"],
                 "aliases": build_aliases(ex["model"], ex["slug"], ex["modelName"], ex.get("aliases")),
-                "plate": None,
-                "image": ex.get("image"),
-                "hasStudioImage": False,
+                "plate": ex["modelName"].upper() if has_own_studio else None,
+                "image": img_val,
+                "hasStudioImage": has_own_studio,
                 "isElectricOnly": False,
                 "tankL": ex["tankL"],
                 "tankVariants": ex["tankVariants"],
@@ -892,6 +926,13 @@ def main() -> None:
         )
         existing_used_slugs.add((ex["brand"], ex["slug"]))
         extra_added += 1
+
+    # Save updated ikinci-el/manifest.json sorted cleanly
+    manifest_items = sorted(manifest_by_file.values(), key=lambda x: (x["brand"], x["model"], x["minYear"], x["slug"]))
+    used_manifest["schemaVersion"] = 2
+    used_manifest["totalImages"] = len(manifest_items)
+    used_manifest["items"] = manifest_items
+    USED_MANIFEST.write_text(json.dumps(used_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     used_out.sort(key=lambda x: (x["brand"], x["model"], x["minYear"], x["slug"]))
 
@@ -942,10 +983,14 @@ def main() -> None:
         canonical_model = ZERO_MODEL_OVERRIDES.get(slug_key, z["slug"])
         body_style = infer_body_style(z["slug"], z["modelName"])
 
+        logo_file = LOGOS_ROOT / f"{z['brand']}.webp"
+        assert logo_file.exists(), f"Missing brand logo: {logo_file}"
+
         zero_out.append(
             {
                 "brand": z["brand"],
                 "brandName": z["brandName"],
+                "brandLogo": f"logos/{z['brand']}.webp",
                 "model": canonical_model,
                 "slug": z["slug"],
                 "modelName": z["modelName"],
@@ -991,10 +1036,11 @@ def main() -> None:
         "summary": {
             "totalVehicles": len(all_entries),
             "totalBrands": len(all_brands),
+            "brandLogosVerifiedCount": len(all_brands),
             "distinctModels": len(by_bm),
             "usedCount": len(used_out),
-            "usedStudioImagedCount": 148,
-            "usedExtraGenerationsCount": extra_added,
+            "usedStudioImagedCount": len(manifest_items),
+            "usedExtraGenerationsCount": sum(1 for u in used_out if not u["hasStudioImage"]),
             "usedFromUltimateSpecs": used_from_us,
             "usedFromOemVerified": used_from_oem + extra_added,
             "zeroCount": len(zero_out),
